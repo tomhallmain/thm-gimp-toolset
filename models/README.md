@@ -34,7 +34,7 @@ Model files are stored in subdirectories:
 ## Automatic Download
 
 When you first use a model, it will be automatically downloaded:
-- **CLIP**: Downloads from OpenAI (handled by `clip` library)
+- **CLIP**: Downloads from OpenAI (handled by `open-clip-torch` library)
 - **MobileSAM**: Downloads from GitHub (~40MB, may take a few minutes)
 
 ## Manual Download

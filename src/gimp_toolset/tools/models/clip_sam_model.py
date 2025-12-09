@@ -12,7 +12,7 @@ from typing import Optional
 
 try:
     import torch
-    import clip
+    import open_clip
     from segment_anything import sam_model_registry, SamPredictor
     from segment_anything.utils.transforms import ResizeLongestSide
     MODELS_AVAILABLE = True
@@ -53,18 +53,26 @@ class CLIPSAMModel:
         
         self._clip_model = None
         self._clip_preprocess = None
+        self._clip_tokenizer = None
         self._sam_predictor = None
         self._device = "cuda" if torch.cuda.is_available() else "cpu"
         
     def _load_clip(self):
         """Load CLIP model for text-image matching."""
         if self._clip_model is None:
-            model_name = "ViT-B/32"  # Lightweight CLIP model
-            self._clip_model, self._clip_preprocess = clip.load(
-                model_name, device=self._device, download_root=str(self.models_dir / "clip")
+            # Use ViT-B/32 (equivalent to OpenAI's CLIP ViT-B/32)
+            model_name = "ViT-B-32"
+            pretrained = "openai"  # Use OpenAI pretrained weights
+            
+            self._clip_model, self._clip_preprocess, _ = open_clip.create_model_and_transforms(
+                model_name, 
+                pretrained=pretrained,
+                cache_dir=str(self.models_dir / "clip")
             )
+            self._clip_tokenizer = open_clip.get_tokenizer(model_name)
+            self._clip_model = self._clip_model.to(self._device)
             self._clip_model.eval()
-        return self._clip_model, self._clip_preprocess
+        return self._clip_model, self._clip_preprocess, self._clip_tokenizer
     
     def _load_sam(self):
         """Load MobileSAM model for segmentation."""
@@ -131,14 +139,14 @@ class CLIPSAMModel:
             Binary mask array (0-255, uint8)
         """
         # Load models
-        clip_model, clip_preprocess = self._load_clip()
+        clip_model, clip_preprocess, clip_tokenizer = self._load_clip()
         sam_predictor = self._load_sam()
         
         # Convert image to tensor
         image_tensor = clip_preprocess(image).unsqueeze(0).to(self._device)
         
         # Encode text prompt
-        text_tokens = clip.tokenize([prompt]).to(self._device)
+        text_tokens = clip_tokenizer([prompt]).to(self._device)
         with torch.no_grad():
             text_features = clip_model.encode_text(text_tokens)
             text_features = text_features / text_features.norm(dim=-1, keepdim=True)
