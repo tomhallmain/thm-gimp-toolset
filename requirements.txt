@@ -1,0 +1,25 @@
+# Generated from pyproject.toml
+# To regenerate: Update pyproject.toml dependencies, then manually update this file
+# Or use: pip install -e .  (which reads from pyproject.toml)
+
+# Core dependencies
+numpy>=1.21.0
+pillow>=9.0.0
+
+# Model dependencies (install with: pip install -e '.[models]')
+# These are optional - plugin works without them using placeholder models
+# torch>=2.0.0
+# torchvision>=0.15.0
+# transformers>=4.30.0
+# clip-by-openai>=1.0
+# segment-anything>=1.0
+# opencv-python>=4.8.0
+# scikit-image>=0.21.0
+# shapely>=2.0.0
+
+# Development dependencies (install with: pip install -e '.[dev]')
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
+# black>=23.0.0
+# flake8>=6.0.0
+
