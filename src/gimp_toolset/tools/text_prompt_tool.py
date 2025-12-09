@@ -3,14 +3,12 @@ Core AI logic for text-to-mask conversion.
 
 This module provides the main interface for converting text prompts
 into segmentation masks using AI models.
+
+Note: Heavy dependencies (numpy, PIL, etc.) are imported lazily
+to avoid loading them in GIMP's Python process until needed.
 """
 
-import numpy as np
-from PIL import Image
 from pathlib import Path
-
-from .model_manager import ModelManager
-from .selection_converter import mask_to_polygon_coordinates
 
 
 def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
@@ -33,7 +31,13 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
         ValueError: If model_name is invalid
         RuntimeError: If segmentation fails
     """
+    # Lazy imports - only load heavy dependencies when actually processing
+    import numpy as np
+    from PIL import Image
     import os
+    
+    from .model_manager import ModelManager
+    from .selection_converter import mask_to_polygon_coordinates
 
     # Validate inputs
     if not os.path.exists(image_path):

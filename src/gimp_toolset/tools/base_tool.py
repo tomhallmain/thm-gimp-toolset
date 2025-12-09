@@ -10,6 +10,10 @@ import tempfile
 import os
 from gi.repository import Gimp, GObject, GLib
 
+from ..utils.logging_setup import get_logger
+
+logger = get_logger("tools.base_tool")
+
 
 class BaseAITool(ABC):
     """Abstract base class for all AI tools in the toolset."""
@@ -82,21 +86,29 @@ class BaseAITool(ABC):
         Returns:
             GIMP procedure return values
         """
+        tool_name = self.__class__.__name__
+        logger.info(f"{tool_name}.run() called - run_mode: {run_mode}, n_drawables: {n_drawables}")
+        
         if run_mode == Gimp.RunMode.INTERACTIVE:
             # Show tool-specific dialog
+            logger.debug(f"{tool_name}: Showing interactive dialog")
             parameters = self.create_dialog(
                 procedure, run_mode, image, n_drawables, drawables
             )
             if not parameters:
+                logger.info(f"{tool_name}: User cancelled dialog")
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, GLib.Error()
                 )
+            logger.debug(f"{tool_name}: Dialog returned parameters: {parameters}")
         else:
             # Non-interactive mode (scripting)
+            logger.debug(f"{tool_name}: Non-interactive mode, parsing args")
             parameters = self._parse_args(args)
 
         # Validate inputs
         if not image or n_drawables == 0 or not drawables:
+            logger.error(f"{tool_name}: Invalid inputs - image: {image}, n_drawables: {n_drawables}")
             error = GLib.Error.new_literal(
                 Gimp.PDBStatusType.CALLING_ERROR, "Invalid image or drawable", 0
             )
@@ -106,16 +118,21 @@ class BaseAITool(ABC):
 
         # Create temporary workspace
         with tempfile.TemporaryDirectory() as tmpdir:
+            logger.debug(f"{tool_name}: Created temporary directory: {tmpdir}")
             try:
                 # Save current layer to temp file
+                logger.debug(f"{tool_name}: Saving layer to temporary file")
                 image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
+                logger.debug(f"{tool_name}: Layer saved to: {image_path}")
 
                 # Validate image file was created
                 if not os.path.exists(image_path):
                     raise RuntimeError("Failed to create temporary image file")
 
                 # Run AI processing
+                logger.info(f"{tool_name}: Starting AI processing with parameters: {parameters}")
                 output_files = self.process(image_path, parameters, tmpdir)
+                logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
 
                 # Validate process() returned results
                 if not output_files:
@@ -125,10 +142,13 @@ class BaseAITool(ABC):
                     raise RuntimeError("Processing returned invalid result format")
 
                 # Load results back into GIMP
+                logger.debug(f"{tool_name}: Loading results back into GIMP")
                 self._load_results_to_gimp(image, output_files)
+                logger.info(f"{tool_name}: Successfully loaded results into GIMP")
 
             except Exception as e:
                 error_msg = f"AI processing failed: {str(e)}"
+                logger.error(f"{tool_name}: {error_msg}", exc_info=True)
                 self._show_error(error_msg)
                 error = GLib.Error.new_literal(
                     Gimp.PDBStatusType.EXECUTION_ERROR, error_msg, 0
@@ -137,6 +157,7 @@ class BaseAITool(ABC):
                     Gimp.PDBStatusType.EXECUTION_ERROR, error
                 )
 
+        logger.info(f"{tool_name}: Tool execution completed successfully")
         return procedure.new_return_values(Gimp.PDBStatusType.SUCCESS, GLib.Error())
 
     def _save_layer_to_temp(self, image, drawable, tmpdir):

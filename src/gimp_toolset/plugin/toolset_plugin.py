@@ -1,16 +1,29 @@
 """
-Master plugin class that registers all AI tools for GIMP.
+Master plugin class that registers all AI tools for GIMP 3.0.
 
 This plugin acts as a registry and dispatcher for all tools in the toolset,
 allowing multiple tools to be exposed through a single plugin installation.
+
+Follows the official GIMP 3.0 Python plugin structure.
 """
 
 import importlib
-from gi.repository import Gimp, GObject, GLib
+import sys
+
+import gi
+gi.require_version('Gimp', '3.0')
+from gi.repository import Gimp
+gi.require_version('GimpUi', '3.0')
+from gi.repository import GimpUi
+from gi.repository import GLib
+
+from ..utils.logging_setup import get_logger
+
+logger = get_logger("plugin.toolset_plugin")
 
 
 class ToolsetPlugin(Gimp.PlugIn):
-    """Master plugin that registers all AI tools for GIMP."""
+    """Master plugin that registers all AI tools for GIMP 3.0."""
 
     # Tool registry - maps procedure names to tool modules
     _TOOL_REGISTRY = {
@@ -34,30 +47,40 @@ class ToolsetPlugin(Gimp.PlugIn):
         },
     }
 
-    def __init__(self):
-        """Initialize the plugin."""
-        super().__init__()
-
     def do_query_procedures(self):
         """Return list of all procedures exposed by this plugin."""
-        return list(self._TOOL_REGISTRY.keys())
+        procedures = list(self._TOOL_REGISTRY.keys())
+        logger.debug(f"do_query_procedures() called, returning {len(procedures)} procedures: {procedures}")
+        return procedures
+
+    def do_set_i18n(self, name):
+        """Handle internationalization - return False for default."""
+        return False
 
     def do_create_procedure(self, name):
         """Create a procedure for the requested tool."""
+        logger.debug(f"do_create_procedure() called with name: {name}")
         if name not in self._TOOL_REGISTRY:
+            logger.warning(f"Unknown procedure name requested: {name}")
             return None
 
         tool_info = self._TOOL_REGISTRY[name]
+        logger.debug(f"Creating procedure for tool: {name} (module: {tool_info['module']}, class: {tool_info['class']})")
 
-        # Create procedure with dynamic properties
-        procedure = Gimp.Procedure.new(
+        # Create procedure using Gimp.ImageProcedure.new (GIMP 3.0 style)
+        procedure = Gimp.ImageProcedure.new(
             self,
             name,
             Gimp.PDBProcType.PLUGIN,
             self._create_tool_runner(name),
             None,
         )
+
+        # Set procedure properties
+        procedure.set_image_types("*")  # Accept any image type
         procedure.set_menu_label(tool_info["menu_label"])
+        procedure.add_menu_path(tool_info["menu_path"])
+
         procedure.set_documentation(
             f"AI-powered {name.replace('-', ' ')} tool",
             "Part of GIMP AI Toolset",
@@ -65,48 +88,7 @@ class ToolsetPlugin(Gimp.PlugIn):
         )
         procedure.set_attribution("GIMP Toolset Plugin", "", "0.1.0")
 
-        # Add to appropriate menu
-        procedure.set_menu_path(tool_info["menu_path"])
-
-        # Add standard arguments
-        procedure.add_argument(
-            Gimp.ProcedureArgument.new(
-                "run-mode",
-                Gimp.RunMode,
-                "Run mode",
-                "The run mode",
-                Gimp.RunMode.INTERACTIVE,
-            )
-        )
-        procedure.add_argument(
-            Gimp.ProcedureArgument.new(
-                "image",
-                Gimp.Image,
-                "Image",
-                "Input image",
-            )
-        )
-        procedure.add_argument(
-            Gimp.ProcedureArgument.new(
-                "drawables",
-                Gimp.ObjectArray,
-                "Drawables",
-                "Input drawables",
-            )
-        )
-
-        # Tool-specific properties will be added dynamically by the tool class
-        # when it's instantiated
-
-        procedure.add_return_value(
-            Gimp.ProcedureArgument.new(
-                "image",
-                Gimp.Image,
-                "Image",
-                "Output image",
-            )
-        )
-
+        logger.info(f"Successfully created procedure '{name}' with menu path: {tool_info['menu_path']}")
         return procedure
 
     def _create_tool_runner(self, tool_name):
@@ -117,29 +99,46 @@ class ToolsetPlugin(Gimp.PlugIn):
             tool_name: Name of the tool to run
 
         Returns:
-            Function that runs the tool
+            Function that runs the tool (GIMP 3.0 signature)
         """
 
-        def tool_runner(procedure, run_mode, image, n_drawables, drawables, args, data):
-            """Run the specified tool."""
+        def tool_runner(procedure, run_mode, image, drawables, config, run_data):
+            """
+            Run the specified tool.
+            
+            GIMP 3.0 signature: (procedure, run_mode, image, drawables, config, run_data)
+            Tools currently use: (procedure, run_mode, image, n_drawables, drawables, args, data)
+            We adapt between the two signatures here.
+            """
+            logger.info(f"tool_runner() called for tool: {tool_name}, run_mode: {run_mode}")
             try:
                 # Dynamically load the tool module
                 tool_info = self._TOOL_REGISTRY[tool_name]
+                logger.debug(f"Loading module: {tool_info['module']}")
                 module = importlib.import_module(tool_info["module"])
+                logger.debug(f"Getting class: {tool_info['class']}")
                 tool_class = getattr(module, tool_info["class"])
 
-                # Create tool instance and run it
+                # Create tool instance
+                logger.debug(f"Instantiating {tool_info['class']}")
                 tool = tool_class()
+                logger.info(f"Running tool: {tool_name}")
+
+                # Adapt GIMP 3.0 signature to tool's expected signature
+                # GIMP 3.0: drawables is already an array, config replaces args, run_data replaces data
+                # Tools expect: n_drawables (int), drawables (array), args, data
+                n_drawables = len(drawables) if drawables else 0
+                
+                # Call tool with adapted signature
                 return tool.run(
-                    procedure, run_mode, image, n_drawables, drawables, args, data
+                    procedure, run_mode, image, n_drawables, drawables, config, run_data
                 )
             except Exception as e:
-                error = GLib.Error.new_literal(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, str(e), 0
-                )
+                logger.error(f"Error running tool {tool_name}: {e}", exc_info=True)
+                Gimp.message(f"Error in {tool_name}: {str(e)}")
                 return procedure.new_return_values(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, error
+                    Gimp.PDBStatusType.EXECUTION_ERROR,
+                    GLib.Error()
                 )
 
         return tool_runner
-

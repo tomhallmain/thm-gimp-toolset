@@ -3,13 +3,18 @@ Convert segmentation masks to GIMP selection polygons.
 
 This module handles the conversion from numpy mask arrays to
 polygon coordinates that GIMP can use for selections.
+
+Note: numpy is imported lazily to avoid loading it in GIMP's Python process.
 """
 
-import numpy as np
-from typing import List, Tuple
+from __future__ import annotations  # Defer evaluation of type hints
+
+from typing import List, Tuple, Any
 
 
-def mask_to_polygon_coordinates(mask: np.ndarray, simplify: bool = True) -> List[List[Tuple[int, int]]]:
+def mask_to_polygon_coordinates(mask, simplify: bool = True) -> List[List[Tuple[int, int]]]:
+    # Lazy import numpy - only when actually converting
+    import numpy as np
     """
     Convert a binary mask to polygon coordinates.
 
@@ -145,16 +150,18 @@ def simplify_polygon(polygon: List[Tuple[int, int]], tolerance: float = 2.0) -> 
         return simplified
 
 
-def mask_to_selection_channel(mask: np.ndarray) -> np.ndarray:
+def mask_to_selection_channel(mask) -> Any:
     """
     Convert mask to GIMP selection channel format.
 
     Args:
-        mask: Binary mask array
+        mask: Binary mask array (numpy array)
 
     Returns:
         Selection channel array (0-255, where 255 is fully selected)
     """
+    # Lazy import numpy - only when actually converting
+    import numpy as np
     # Convert binary mask to 8-bit selection channel
     selection_channel = (mask * 255).astype(np.uint8)
     return selection_channel

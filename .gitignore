@@ -49,6 +49,7 @@ models/checkpoints/
 models/weights/
 
 # Temporary files
+temp_*
 *.tmp
 *.temp
 *.log

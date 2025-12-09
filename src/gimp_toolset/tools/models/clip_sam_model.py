@@ -3,18 +3,20 @@ CLIP + MobileSAM model implementation.
 
 This module provides text-prompted segmentation using CLIP for text-image
 matching and MobileSAM for efficient segmentation.
+
+Note: Heavy dependencies (numpy, PIL, torch, etc.) are imported lazily
+to avoid loading them in GIMP's Python process until needed.
 """
 
-import numpy as np
-from PIL import Image
 from pathlib import Path
 from typing import Optional
 
+# Check availability but don't import yet
 try:
-    import torch
-    import open_clip
-    from segment_anything import sam_model_registry, SamPredictor
-    from segment_anything.utils.transforms import ResizeLongestSide
+    import importlib
+    importlib.import_module('torch')
+    importlib.import_module('open_clip')
+    importlib.import_module('segment_anything')
     MODELS_AVAILABLE = True
 except ImportError:
     MODELS_AVAILABLE = False
@@ -76,6 +78,13 @@ class CLIPSAMModel:
     
     def _load_sam(self):
         """Load MobileSAM model for segmentation."""
+        # Lazy imports
+        import torch
+        from segment_anything import sam_model_registry, SamPredictor
+        
+        if self._device is None:
+            self._device = "cuda" if torch.cuda.is_available() else "cpu"
+            
         if self._sam_predictor is None:
             # MobileSAM checkpoint path (models_dir is already clip-sam/)
             sam_checkpoint = self.models_dir / "sam" / "mobile_sam.pt"
@@ -108,7 +117,7 @@ class CLIPSAMModel:
         urllib.request.urlretrieve(url, checkpoint_path)
         print("Download complete!")
     
-    def segment(self, image: Image.Image, prompt: str) -> np.ndarray:
+    def segment(self, image, prompt: str):
         """
         Generate segmentation mask from text prompt.
         
@@ -121,10 +130,13 @@ class CLIPSAMModel:
         Returns:
             Binary mask array (0-255, uint8)
         """
+        # Lazy imports - only load when actually processing
+        import numpy as np
+        from PIL import Image
         # Use the CLIP-guided method for better results
         return self.segment_with_clip_guidance(image, prompt)
     
-    def segment_with_clip_guidance(self, image: Image.Image, prompt: str) -> np.ndarray:
+    def segment_with_clip_guidance(self, image, prompt: str):
         """
         Generate segmentation mask using CLIP for better text matching.
         
@@ -138,6 +150,10 @@ class CLIPSAMModel:
         Returns:
             Binary mask array (0-255, uint8)
         """
+        # Lazy imports - only load when actually processing
+        import numpy as np
+        from PIL import Image
+        import torch
         # Load models
         clip_model, clip_preprocess, clip_tokenizer = self._load_clip()
         sam_predictor = self._load_sam()

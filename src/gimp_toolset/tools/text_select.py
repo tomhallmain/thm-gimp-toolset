@@ -147,6 +147,7 @@ class TextSelectTool(BaseAITool):
 
         # Apply threshold if needed
         mask = result["mask"]
+        # Lazy import numpy - only when actually processing
         import numpy as np
 
         # Validate mask
