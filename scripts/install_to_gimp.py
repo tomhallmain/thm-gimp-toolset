@@ -2,8 +2,8 @@
 """
 Installation script for GIMP Toolset Plugin.
 
-This script finds GIMP's Python interpreter and installs the plugin
-into GIMP's Python environment.
+This script sets up a local virtual environment, installs dependencies,
+and creates a launcher script in GIMP's plugins directory.
 """
 
 import os
@@ -11,28 +11,27 @@ import sys
 import subprocess
 import platform
 import venv
+import re
 from pathlib import Path
 
 
-def find_gimp_python():
+def find_gimp_plugins_dir():
     """
-    Find GIMP's Python interpreter path.
+    Find GIMP's plugins directory.
 
     Returns:
-        Path to GIMP's Python executable, or None if not found
+        Path to GIMP's plugins directory, or None if not found
     """
     system = platform.system()
 
     if system == "Linux":
-        # Common Linux locations
+        # Common Linux locations for GIMP 3.0
         possible_paths = [
             "/usr/bin/gimp",
             "/usr/local/bin/gimp",
             os.path.expanduser("~/.local/bin/gimp"),
         ]
-        # GIMP's Python is usually at gimp --version or via gimp-console
-        # We'll need to check GIMP's plugin directory structure
-        gimp_config_dir = os.path.expanduser("~/.config/GIMP")
+        gimp_config_dir = os.path.expanduser("~/.config/GIMP/3.0")
         gimp_plugins_dir = os.path.join(gimp_config_dir, "plug-ins")
 
     elif system == "Windows":
@@ -52,7 +51,7 @@ def find_gimp_python():
             "/Applications/GIMP.app/Contents/MacOS/gimp",
             os.path.expanduser("~/Applications/GIMP.app/Contents/MacOS/gimp"),
         ]
-        gimp_config_dir = os.path.expanduser("~/Library/Application Support/GIMP")
+        gimp_config_dir = os.path.expanduser("~/Library/Application Support/GIMP/3.0")
         gimp_plugins_dir = os.path.join(gimp_config_dir, "plug-ins")
 
     else:
@@ -68,7 +67,7 @@ def find_gimp_python():
 
     if not gimp_exe:
         print("Could not find GIMP installation.")
-        print("Please install GIMP or specify the path manually.")
+        print("Please install GIMP 3.0 or specify the path manually.")
         return None
 
     print(f"Found GIMP at: {gimp_exe}")
@@ -114,6 +113,123 @@ def setup_venv(project_root):
     return python_exe
 
 
+def detect_cuda_version():
+    """
+    Detect CUDA version installed on the system.
+    
+    Returns:
+        Tuple of (cuda_version, has_gpu) where:
+        - cuda_version: String like "11.8", "12.1", "13.0", or None if not found
+        - has_gpu: Boolean indicating if NVIDIA GPU is detected
+    """
+    has_gpu = False
+    cuda_version = None
+    
+    # Try nvidia-smi to detect GPU and CUDA version
+    try:
+        result = subprocess.run(
+            ["nvidia-smi"],
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
+        if result.returncode == 0:
+            has_gpu = True
+            # Extract CUDA version from nvidia-smi output
+            # Format: "CUDA Version: 11.8" or similar
+            match = re.search(r"CUDA Version:\s*(\d+\.\d+)", result.stdout)
+            if match:
+                cuda_version = match.group(1)
+                print(f"Detected NVIDIA GPU with CUDA {cuda_version}")
+            else:
+                print("Detected NVIDIA GPU but could not determine CUDA version")
+    except (subprocess.TimeoutExpired, FileNotFoundError, subprocess.SubprocessError):
+        # nvidia-smi not available or timed out
+        pass
+    
+    # Try checking CUDA installation directly (Windows)
+    if platform.system() == "Windows" and not cuda_version:
+        cuda_paths = [
+            r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA",
+            r"C:\Program Files (x86)\NVIDIA GPU Computing Toolkit\CUDA",
+        ]
+        for base_path in cuda_paths:
+            if os.path.exists(base_path):
+                # Look for version directories
+                try:
+                    versions = [d for d in os.listdir(base_path) 
+                              if os.path.isdir(os.path.join(base_path, d)) 
+                              and re.match(r'^\d+\.\d+$', d)]
+                    if versions:
+                        # Get highest version
+                        versions.sort(key=lambda x: tuple(map(int, x.split('.'))))
+                        cuda_version = versions[-1]
+                        has_gpu = True
+                        print(f"Detected CUDA {cuda_version} installation")
+                        break
+                except OSError:
+                    pass
+    
+    # Try checking CUDA in common Linux locations
+    if platform.system() == "Linux" and not cuda_version:
+        cuda_paths = [
+            "/usr/local/cuda",
+            "/opt/cuda",
+        ]
+        for base_path in cuda_paths:
+            if os.path.exists(base_path):
+                # Check version file
+                version_file = os.path.join(base_path, "version.txt")
+                if os.path.exists(version_file):
+                    try:
+                        with open(version_file, 'r') as f:
+                            content = f.read()
+                            match = re.search(r"CUDA Version\s+(\d+\.\d+)", content)
+                            if match:
+                                cuda_version = match.group(1)
+                                has_gpu = True
+                                print(f"Detected CUDA {cuda_version} installation")
+                                break
+                    except (OSError, IOError):
+                        pass
+    
+    return cuda_version, has_gpu
+
+
+def get_pytorch_index_url(cuda_version=None):
+    """
+    Determine the correct PyTorch index URL based on CUDA version.
+    
+    Args:
+        cuda_version: CUDA version string (e.g., "11.8", "12.1", "13.0") or None
+        
+    Returns:
+        Tuple of (index_url, description)
+    """
+    if cuda_version:
+        # Map CUDA versions to PyTorch index URLs
+        major_minor = tuple(map(int, cuda_version.split('.')))
+        
+        if major_minor >= (13, 0):
+            # CUDA 13.0+ - PyTorch 2.9+ supports CUDA 13.0
+            # PyTorch binaries include CUDA runtime, so cu124 build works with CUDA 13.x driver
+            return ("https://download.pytorch.org/whl/cu124", "CUDA 13.0+")
+        elif major_minor >= (12, 4):
+            return ("https://download.pytorch.org/whl/cu124", "CUDA 12.4")
+        elif major_minor >= (12, 1):
+            return ("https://download.pytorch.org/whl/cu121", "CUDA 12.1")
+        elif major_minor >= (11, 8):
+            return ("https://download.pytorch.org/whl/cu118", "CUDA 11.8")
+        elif major_minor >= (11, 7):
+            return ("https://download.pytorch.org/whl/cu117", "CUDA 11.7")
+        else:
+            # Older CUDA versions - use 11.8 as fallback (most compatible)
+            return ("https://download.pytorch.org/whl/cu118", f"CUDA {cuda_version} (using 11.8 build)")
+    
+    # No CUDA detected - use CPU version
+    return ("https://download.pytorch.org/whl/cpu", "CPU-only")
+
+
 def install_dependencies(venv_python, project_root):
     """
     Install project dependencies into the virtual environment.
@@ -133,7 +249,38 @@ def install_dependencies(venv_python, project_root):
             cwd=project_root
         )
         
-        # Install the package in editable mode
+        # Detect CUDA version and GPU availability
+        print("\nDetecting system configuration for PyTorch...")
+        cuda_version, has_gpu = detect_cuda_version()
+        
+        # Determine PyTorch installation URL
+        index_url, description = get_pytorch_index_url(cuda_version)
+        
+        print(f"\nInstalling PyTorch ({description})...")
+        if has_gpu and cuda_version:
+            print(f"  GPU detected with CUDA {cuda_version}")
+        elif has_gpu:
+            print("  GPU detected but CUDA version unclear - using CUDA 11.8 build")
+        else:
+            print("  No GPU detected - installing CPU-only version")
+            print("  (For GPU support, install CUDA and reinstall PyTorch)")
+        
+        try:
+            subprocess.check_call(
+                [str(venv_python), "-m", "pip", "install", "torch", "torchvision", 
+                 "--index-url", index_url],
+                cwd=project_root
+            )
+            print("PyTorch installed successfully!")
+        except subprocess.CalledProcessError as e:
+            print(f"Warning: Failed to install PyTorch: {e}")
+            print("You may need to install PyTorch manually based on your system.")
+            print("Visit: https://pytorch.org/get-started/locally/")
+            response = input("Continue with other dependencies? (y/n): ")
+            if response.lower() != 'y':
+                return False
+        
+        # Install the package in editable mode (other dependencies)
         subprocess.check_call(
             [str(venv_python), "-m", "pip", "install", "-e", str(project_root)],
             cwd=project_root
@@ -177,7 +324,7 @@ def install_plugin():
 
     # Step 3: Find GIMP plugins directory
     print("\n[Step 3/3] Installing plugin launcher to GIMP...")
-    plugins_dir = find_gimp_python()
+    plugins_dir = find_gimp_plugins_dir()
     if not plugins_dir:
         print("Installation failed: Could not find GIMP plugins directory")
         return False
@@ -185,14 +332,15 @@ def install_plugin():
     # Create plugins directory if it doesn't exist
     os.makedirs(plugins_dir, exist_ok=True)
 
-    # Create symlink or copy plugin file
-    # The main plugin entry point is gimp_toolset.py in the project root
-    plugin_file = project_root / "gimp_toolset.py"
+    # Create launcher script
     target_file = Path(plugins_dir) / "gimp_toolset.py"
 
+    # Detect Python version for venv path
+    python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    
     # Create a launcher script that sets up the Python path to include
     # the project directory and venv before importing the plugin
-    launcher_content = f'''#!/usr/bin/env python3
+    launcher_content = '''#!/usr/bin/env python3
 """
 GIMP Toolset Plugin Launcher
 
@@ -208,22 +356,24 @@ from pathlib import Path
 project_root = Path(r"{project_root}")
 sys.path.insert(0, str(project_root / "src"))
 
-# Add venv site-packages if it exists
-venv_site_packages = project_root / "venv" / "Lib" / "site-packages"
-if venv_site_packages.exists():
-    sys.path.insert(0, str(venv_site_packages))
+# Add venv site-packages if it exists (Windows)
+venv_site_packages_win = project_root / "venv" / "Lib" / "site-packages"
+if venv_site_packages_win.exists():
+    sys.path.insert(0, str(venv_site_packages_win))
 
-# Alternative venv path for Unix-like systems
-venv_site_packages_unix = project_root / "venv" / "lib" / "python3.10" / "site-packages"
-if venv_site_packages_unix.exists():
-    sys.path.insert(0, str(venv_site_packages_unix))
+# Add venv site-packages for Unix-like systems (check multiple Python versions)
+for py_version in ["{python_version}", "3.10", "3.11", "3.12", "3.13"]:
+    venv_site_packages_unix = project_root / "venv" / "lib" / f"python{{py_version}}" / "site-packages"
+    if venv_site_packages_unix.exists():
+        sys.path.insert(0, str(venv_site_packages_unix))
+        break
 
 # Now import and register the plugin
 from gimp_toolset.plugin.toolset_plugin import ToolsetPlugin
 
 # GIMP will instantiate this plugin
 plugin = ToolsetPlugin()
-'''
+'''.format(project_root=project_root, python_version=python_version)
 
     try:
         # Write the launcher script

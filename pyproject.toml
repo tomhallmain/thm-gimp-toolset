@@ -23,15 +23,11 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
 ]
 
+# Note: torch and torchvision must be installed separately based on your system
+# See README.md for PyTorch installation instructions
 dependencies = [
     "numpy>=1.21.0",
     "pillow>=9.0.0",
-]
-
-[project.optional-dependencies]
-models = [
-    "torch>=2.0.0",
-    "torchvision>=0.15.0",
     "transformers>=4.30.0",
     "clip-by-openai>=1.0",
     "segment-anything>=1.0",

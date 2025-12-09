@@ -33,8 +33,12 @@ python scripts/install_to_gimp.py
 
 The installation script automatically:
 - ✅ Creates a virtual environment in `venv/`
-- ✅ Installs all dependencies from `pyproject.toml`
+- ✅ Detects your system's CUDA version and GPU availability
+- ✅ Installs the appropriate PyTorch build (CUDA or CPU)
+- ✅ Installs all other required dependencies from `pyproject.toml`
 - ✅ Creates a plugin launcher in GIMP's plugins directory
+
+**Note:** The script automatically detects NVIDIA GPUs and CUDA versions. If no GPU is detected, it installs the CPU-only version of PyTorch.
 
 ## Installation
 
@@ -67,10 +71,42 @@ python scripts/install_to_gimp.py
 
 ### About Dependencies
 
-This project uses **`pyproject.toml`** as the source of truth for dependencies (modern Python standard). A **`requirements.txt`** file is also provided for convenience.
+This project uses **`pyproject.toml`** as the source of truth for dependencies (modern Python standard, PEP 621). A **`requirements.txt`** file is also provided for convenience with core dependencies only.
 
-- **To add a dependency**: Update `pyproject.toml`, then update `requirements.txt` manually (or use `scripts/generate_requirements.py` if you have tomli)
-- **To install**: Use `pip install -e .` (reads from `pyproject.toml`) or `pip install -r requirements.txt`
+**Important: PyTorch Installation**
+
+The installation script automatically detects your system's CUDA version and installs the appropriate PyTorch build. However, if you're installing manually, PyTorch (`torch` and `torchvision`) must be installed separately based on your system configuration.
+
+**Automatic installation (recommended):**
+The `install_to_gimp.py` script automatically:
+- Detects NVIDIA GPU and CUDA version using `nvidia-smi`
+- Installs PyTorch with CUDA support if GPU detected
+- Falls back to CPU-only version if no GPU found
+
+**Manual installation (if needed):**
+```bash
+# CPU-only (works everywhere):
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# CUDA 11.8 (common):
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# CUDA 12.1:
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# CUDA 12.4 / 13.0:
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+
+# Then install project dependencies:
+pip install -e .  # or pip install -r requirements.txt
+```
+
+**Dependency Categories:**
+- **Core dependencies** (required): Listed in `pyproject.toml` under `[project.dependencies]` and `requirements.txt`
+- **PyTorch** (required, install separately): Must be installed based on your system - see above
+- **Development dependencies** (optional): Listed in `pyproject.toml` under `[project.optional-dependencies.dev]` - only needed for development/testing
+
+**To add a dependency**: Update `pyproject.toml` (and optionally `requirements.txt` for core dependencies)
 
 ## Project Structure
 
@@ -199,22 +235,21 @@ The plugin provides multiple AI-powered tools accessible from GIMP's menu:
 
 ## AI Models
 
-The plugin uses optional AI models for enhanced functionality:
+The plugin requires AI models for core functionality:
 
 - **CLIP + MobileSAM**: Text-prompted segmentation (lightweight, ~200MB total)
 - Models are automatically downloaded on first use
 - Models are cached locally in the `models/` directory
-- If models aren't installed, tools use placeholder functionality
 
-To enable full AI features, install model dependencies:
+Model dependencies are installed automatically with the plugin. If you need to install them separately:
 
 ```bash
 # Activate venv
 venv\Scripts\activate  # Windows
 source venv/bin/activate  # Unix/Mac
 
-# Install model dependencies
-pip install -e '.[models]'
+# Install dependencies (includes model dependencies)
+pip install -e .
 ```
 
 ## Documentation
