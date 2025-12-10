@@ -181,19 +181,8 @@ class TextSelectTool(BaseAITool):
         # if refine_edges:
         #     mask = self._refine_edges(mask)
 
-        # Import here to avoid loading in GIMP's Python process
-        from .selection_converter import mask_to_polygon_coordinates
-        
-        # Convert mask to polygon coordinates for GIMP selection
-        try:
-            polygons = mask_to_polygon_coordinates(mask)
-        except Exception as e:
-            print(f"Warning: Failed to convert mask to polygons: {e}")
-            polygons = []
-
         return {
             "mask": output_mask,
-            "polygons": polygons,
             "confidence": result.get("confidence", 0.0),
         }
 
@@ -203,7 +192,7 @@ class TextSelectTool(BaseAITool):
 
         Args:
             image: GIMP image object
-            output_files: Dictionary containing mask and polygon data
+            output_files: Dictionary containing mask file path
 
         Raises:
             RuntimeError: If no valid selection data is available
@@ -211,22 +200,11 @@ class TextSelectTool(BaseAITool):
         from ..plugin.gimp_bridge import GimpBridge
         from ..plugin.dialog_manager import DialogManager
 
-        # Try to create selection from polygons first (more precise)
-        polygons = output_files.get("polygons", [])
-        if polygons and len(polygons) > 0:
-            try:
-                GimpBridge.create_selection_from_polygons(image, polygons)
-                return
-            except Exception as e:
-                print(f"Warning: Failed to create selection from polygons: {e}")
-                # Fall through to mask-based selection
-
-        # Fallback: create selection from mask file
+        # Create selection from mask file
         mask_path = output_files.get("mask")
         if mask_path and os.path.exists(mask_path):
             try:
-                # Use the simplified method which works well for binary masks
-                GimpBridge.create_selection_from_mask_file_simple(image, mask_path)
+                GimpBridge.create_selection_from_mask(image, mask_path)
                 return
             except Exception as e:
                 print(f"Warning: Failed to create selection from mask: {e}")

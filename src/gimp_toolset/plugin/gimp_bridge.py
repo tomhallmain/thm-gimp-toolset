@@ -146,115 +146,6 @@ class GimpBridge:
             return True
 
     @staticmethod
-    def create_selection_from_polygons(image, polygons, operation=Gimp.ChannelOps.ADD):
-        """
-        Create a GIMP selection from polygon coordinates.
-
-        Args:
-            image: GIMP image object
-            polygons: List of polygons, where each polygon is a list of (x, y) tuples
-            operation: Selection operation (ADD, SUBTRACT, REPLACE, INTERSECT)
-                      Default is ADD to combine multiple polygons
-
-        Raises:
-            ValueError: If polygons list is empty or invalid
-            RuntimeError: If selection creation fails
-        """
-        if not polygons:
-            raise ValueError("Cannot create selection from empty polygon list")
-
-        if not image:
-            raise ValueError("Invalid image object")
-
-        valid_polygons = [p for p in polygons if p and len(p) >= 3]
-        if not valid_polygons:
-            raise ValueError("No valid polygons (need at least 3 points each)")
-
-        try:
-            pdb = GimpBridge._get_pdb()
-
-            # Get the procedure
-            procedure = pdb.lookup_procedure("gimp-image-select-polygon")
-            if not procedure:
-                logger.error("Procedure 'gimp-image-select-polygon' not found in PDB")
-                # Try alternative name for GIMP 3.0
-                procedure = pdb.lookup_procedure("plug-in-sel2poly")
-                if not procedure:
-                    raise RuntimeError("Could not find polygon selection procedure")
-
-            # First polygon replaces the selection, subsequent ones add to it
-            for i, polygon in enumerate(valid_polygons):
-                # Determine operation: first polygon replaces, others add
-                op = Gimp.ChannelOps.REPLACE if i == 0 else operation
-
-                # Convert polygon to flat array [x1, y1, x2, y2, ...]
-                points = []
-                for x, y in polygon:
-                    points.append(float(x))
-                    points.append(float(y))
-
-                # Create config and run the procedure
-                config = procedure.create_config()
-                
-                # Debug: List available properties
-                try:
-                    pspecs = config.list_properties()
-                    prop_names = [pspec.name for pspec in pspecs]
-                    logger.debug(f"Available properties for gimp-image-select-polygon: {prop_names}")
-                except Exception as e:
-                    logger.debug(f"Could not list properties: {e}")
-                
-                # Note: gimp-image-select-polygon doesn't accept run-mode property
-                config.set_property("image", image)
-                config.set_property("operation", op)
-                
-                # For GIMP 3.0, the property might be named differently
-                # Try common property names for polygon points
-                property_set = False
-                for prop_name in ["points", "num-points", "point-array", "coords", "coordinates"]:
-                    try:
-                        # Try Python's array module first
-                        import array as py_array
-                        points_array = py_array.array('d', points)
-                        config.set_property(prop_name, points_array)
-                        logger.debug(f"Successfully set property '{prop_name}' with array")
-                        property_set = True
-                        break
-                    except Exception as e:
-                        logger.debug(f"Property '{prop_name}' failed: {e}")
-                        try:
-                            # Try as list
-                            config.set_property(prop_name, points)
-                            logger.debug(f"Successfully set property '{prop_name}' with list")
-                            property_set = True
-                            break
-                        except Exception as e2:
-                            logger.debug(f"Property '{prop_name}' with list also failed: {e2}")
-                            continue
-                
-                if not property_set:
-                    logger.error("Could not set points property - procedure may have different API")
-                    # Skip this polygon
-                    continue
-
-                # Run the procedure
-                result = procedure.run(config)
-                
-                if result and result.length() > 0:
-                    # In GIMP 3.0, the result value is already the enum
-                    status = result.index(0)
-                    if status != Gimp.PDBStatusType.SUCCESS:
-                        logger.warning(f"Polygon selection procedure returned failure for polygon {i}: {status}")
-                else:
-                    logger.warning(f"Polygon selection procedure returned empty result for polygon {i}")
-
-        except Exception as e:
-            error_msg = f"Failed to create selection from polygons: {e}"
-            logger.error(error_msg, exc_info=True)
-            raise RuntimeError(error_msg) from e
-
-
-    @staticmethod
     def load_image_as_layer(image, file_path, layer_name=None):
         """
         Load an image file as a new layer.
@@ -362,36 +253,44 @@ class GimpBridge:
             )
             image.insert_layer(new_layer, None, 0)
             
-            # Copy pixel data
+            # FIXED: Copy pixel data using correct Gegl.Buffer.copy() signature
             try:
-                # Try to copy using pixel region
+                # Get the source buffer and destination buffer
                 src_buffer = source_layer.get_buffer()
                 dest_buffer = new_layer.get_buffer()
-                dest_buffer.copy(src_buffer)
+                
+                # Create rectangles for source and destination
+                src_rect = Gegl.Rectangle.new(0, 0, width, height)
+                dst_rect = Gegl.Rectangle.new(0, 0, width, height)
+                
+                # Use the correct 5-argument signature:
+                # copy(src_buffer, src_rect, abyss_policy, dst_buffer, dst_rect)
+                # Use CLAMP abyss policy (handles out-of-bounds by clamping to edges)
+                Gegl.Buffer.copy(src_buffer, src_rect, Gegl.AbyssPolicy.CLAMP, dest_buffer, dst_rect)
+                
                 new_layer.update(0, 0, width, height)
-                logger.debug("Copied pixel data using buffer copy")
+                logger.debug("Copied pixel data using buffer copy with correct signature")
+                
             except Exception as e:
                 logger.debug(f"Could not copy pixel data using buffer: {e}")
-                # Try alternative copy method
+                # Try alternative: Use edit-copy-visible
                 try:
-                    # Try to use gimp-edit-copy and gimp-edit-paste
-                    copy_proc = pdb.lookup_procedure("gimp-edit-copy")
-                    paste_proc = pdb.lookup_procedure("gimp-edit-paste")
-                    
-                    if copy_proc and paste_proc:
-                        # Copy from source layer
+                    copy_proc = pdb.lookup_procedure("gimp-edit-copy-visible")
+                    if copy_proc:
                         copy_config = copy_proc.create_config()
-                        copy_config.set_property("drawable", source_layer)
-                        copy_proc.run(copy_config)
+                        copy_config.set_property("image", loaded_image)
+                        copy_result = copy_proc.run(copy_config)
                         
-                        # Paste to new layer
-                        paste_config = paste_proc.create_config()
-                        paste_config.set_property("image", image)
-                        paste_config.set_property("drawable", new_layer)
-                        paste_config.set_property("floating", False)
-                        paste_proc.run(paste_config)
-                        new_layer.update(0, 0, width, height)
-                        logger.debug("Copied layer using copy-paste method")
+                        if copy_result and copy_result.length() > 0 and copy_result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                            # Paste to new layer
+                            paste_proc = pdb.lookup_procedure("gimp-edit-paste")
+                            if paste_proc:
+                                paste_config = paste_proc.create_config()
+                                paste_config.set_property("drawable", new_layer)
+                                paste_config.set_property("floating", False)
+                                paste_proc.run(paste_config)
+                                new_layer.update(0, 0, width, height)
+                                logger.debug("Copied layer using copy-visible/paste method")
                 except Exception as e2:
                     logger.warning(f"Could not copy layer: {e2}")
             
@@ -452,8 +351,7 @@ class GimpBridge:
         """
         Create a GIMP selection from a mask image file.
         
-        This is the preferred method - more reliable than polygon-based selection.
-        Uses a separate image approach to avoid layer insertion issues.
+        SIMPLIFIED VERSION: Load mask as layer, then use color-based selection
         
         Args:
             image: GIMP image object
@@ -474,9 +372,118 @@ class GimpBridge:
         
         try:
             logger.info(f"Creating selection from mask: {mask_path}")
+            pdb = GimpBridge._get_pdb()
             
-            # Use a more reliable method: load mask into separate image, then copy selection
-            return GimpBridge._create_selection_via_separate_image(image, mask_path)
+            # SIMPLE APPROACH: Load mask as layer directly in the main image
+            mask_layer = GimpBridge.load_image_as_layer(image, mask_path, "temp_mask")
+            if not mask_layer:
+                raise RuntimeError("Failed to load mask as layer")
+            
+            # Verify the mask layer has content by checking dimensions
+            width = mask_layer.get_width()
+            height = mask_layer.get_height()
+            logger.debug(f"Mask layer dimensions: {width}x{height}")
+            
+            # METHOD 1: Use gimp-image-select-color to select white pixels
+            try:
+                select_color_proc = pdb.lookup_procedure("gimp-image-select-color")
+                if select_color_proc:
+                    config = select_color_proc.create_config()
+                    config.set_property("image", image)
+                    config.set_property("operation", Gimp.ChannelOps.REPLACE)
+                    config.set_property("drawable", mask_layer)
+                    
+                    # Create white color
+                    white_color = Gegl.Color.new("rgb(1.0, 1.0, 1.0)")
+                    config.set_property("color", white_color)
+                    
+                    # Set threshold if property exists
+                    try:
+                        config.set_property("threshold", 10.0)
+                    except:
+                        logger.debug("threshold property not available")
+                    
+                    result = select_color_proc.run(config)
+                    if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                        logger.info("Selection created via gimp-image-select-color")
+                        logger.debug("Mask layer left in image for reference")
+                        return True
+            except Exception as e:
+                logger.debug(f"Color selection failed: {e}")
+            
+            # METHOD 2: Use gimp-image-select-contiguous-color (magic wand)
+            try:
+                select_contiguous_proc = pdb.lookup_procedure("gimp-image-select-contiguous-color")
+                if select_contiguous_proc:
+                    config = select_contiguous_proc.create_config()
+                    config.set_property("image", image)
+                    config.set_property("operation", Gimp.ChannelOps.REPLACE)
+                    config.set_property("drawable", mask_layer)
+                    
+                    # Try to find a white pixel (start from top-left)
+                    x, y = 0, 0
+                    # Try a few locations if (0,0) is black
+                    for test_x, test_y in [(0, 0), (width//2, height//2), (width-1, height-1)]:
+                        if test_x < width and test_y < height:
+                            x, y = test_x, test_y
+                            break
+                    
+                    config.set_property("x", float(x))
+                    config.set_property("y", float(y))
+                    
+                    # Set low threshold
+                    try:
+                        config.set_property("threshold", 10.0)
+                    except:
+                        pass
+                    
+                    result = select_contiguous_proc.run(config)
+                    if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                        logger.info("Selection created via contiguous color")
+                        logger.debug("Mask layer left in image for reference")
+                        return True
+            except Exception as e:
+                logger.debug(f"Contiguous color selection failed: {e}")
+            
+            # METHOD 3: Convert layer to channel and load as selection
+            try:
+                layer_to_channel_proc = pdb.lookup_procedure("gimp-layer-to-channel")
+                if layer_to_channel_proc:
+                    channel_config = layer_to_channel_proc.create_config()
+                    channel_config.set_property("layer", mask_layer)
+                    channel_result = layer_to_channel_proc.run(channel_config)
+                    
+                    if channel_result and channel_result.length() > 0:
+                        channel = channel_result.index(0)
+                        if channel:
+                            load_channel_proc = pdb.lookup_procedure("gimp-selection-load")
+                            if load_channel_proc:
+                                load_config = load_channel_proc.create_config()
+                                load_config.set_property("image", image)
+                                load_config.set_property("channel", channel)
+                                load_result = load_channel_proc.run(load_config)
+                                
+                                # Remove the channel
+                                try:
+                                    delete_proc = pdb.lookup_procedure("gimp-item-delete")
+                                    if delete_proc:
+                                        delete_config = delete_proc.create_config()
+                                        delete_config.set_property("item", channel)
+                                        delete_proc.run(delete_config)
+                                except Exception as e:
+                                    logger.debug(f"Could not delete channel: {e}")
+                                
+                                if load_result and load_result.length() > 0 and load_result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                                    logger.info("Selection created via channel method")
+                                    logger.debug("Mask layer left in image for reference")
+                                    return True
+            except Exception as e:
+                logger.debug(f"Channel method failed: {e}")
+            
+            # If we get here, all methods failed
+            # Keep the mask layer in the image even on failure
+            logger.debug("All selection methods failed, mask layer left in image")
+            raise RuntimeError("All selection creation methods failed")
             
         except Exception as e:
             error_msg = f"Failed to create selection from mask: {e}"
@@ -636,33 +643,87 @@ class GimpBridge:
                     raise
             
             # Now create selection from the temp layer in the main image
-            select_item_proc = pdb.lookup_procedure("gimp-image-select-item")
-            if select_item_proc:
-                select_config = select_item_proc.create_config()
-                select_config.set_property("image", image)
-                select_config.set_property("operation", Gimp.ChannelOps.REPLACE)
-                select_config.set_property("item", temp_layer)
-                select_result = select_item_proc.run(select_config)
-                
-                # Clean up temp layer
-                try:
-                    remove_proc = pdb.lookup_procedure("gimp-image-remove-layer")
-                    if remove_proc:
-                        remove_config = remove_proc.create_config()
-                        remove_config.set_property("image", image)
-                        remove_config.set_property("layer", temp_layer)
-                        remove_proc.run(remove_config)
-                except Exception as e:
-                    logger.debug(f"Could not remove temp layer: {e}")
-                
-                mask_image.delete()
-                
-                if select_result and select_result.length() > 0:
-                    if select_result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                        logger.info(f"Successfully created selection from mask: {mask_path}")
-                        return True
-                    else:
-                        logger.debug(f"Selection creation failed with status: {select_result.index(0)}")
+            # Try multiple approaches to create the selection
+            
+            # APPROACH 1: Convert layer to channel, then load channel as selection
+            try:
+                layer_to_channel_proc = pdb.lookup_procedure("gimp-layer-to-channel")
+                if layer_to_channel_proc:
+                    channel_config = layer_to_channel_proc.create_config()
+                    channel_config.set_property("layer", temp_layer)
+                    channel_result = layer_to_channel_proc.run(channel_config)
+                    
+                    if channel_result and channel_result.length() > 0:
+                        channel = channel_result.index(0)
+                        if channel:
+                            # Load channel as selection
+                            load_channel_proc = pdb.lookup_procedure("gimp-selection-load")
+                            if load_channel_proc:
+                                load_config = load_channel_proc.create_config()
+                                load_config.set_property("image", image)
+                                load_config.set_property("channel", channel)
+                                load_result = load_channel_proc.run(load_config)
+                                
+                                # Clean up mask image
+                                mask_image.delete()
+                                
+                                # Remove temp layer
+                                try:
+                                    remove_proc = pdb.lookup_procedure("gimp-image-remove-layer")
+                                    if remove_proc:
+                                        remove_config = remove_proc.create_config()
+                                        remove_config.set_property("image", image)
+                                        remove_config.set_property("layer", temp_layer)
+                                        remove_proc.run(remove_config)
+                                except Exception as e:
+                                    logger.debug(f"Could not remove temp layer: {e}")
+                                
+                                if load_result and load_result.length() > 0:
+                                    if load_result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                                        logger.info(f"Successfully created selection from mask via channel: {mask_path}")
+                                        return True
+                                    else:
+                                        logger.debug(f"Selection load failed with status: {load_result.index(0)}")
+            except Exception as e:
+                logger.debug(f"Channel-based selection failed: {e}")
+            
+            # APPROACH 2: Use gimp-image-select-item (fallback)
+            try:
+                select_item_proc = pdb.lookup_procedure("gimp-image-select-item")
+                if select_item_proc:
+                    select_config = select_item_proc.create_config()
+                    select_config.set_property("image", image)
+                    select_config.set_property("operation", Gimp.ChannelOps.REPLACE)
+                    select_config.set_property("item", temp_layer)
+                    select_result = select_item_proc.run(select_config)
+                    
+                    # Clean up mask image first (we don't need it anymore)
+                    mask_image.delete()
+                    
+                    if select_result and select_result.length() > 0:
+                        if select_result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                            logger.debug("Selection created successfully via select-item, keeping temp layer visible")
+                            # Don't remove the temp layer immediately - let user see it
+                            # They can remove it manually if needed
+                            logger.info(f"Successfully created selection from mask: {mask_path}")
+                            logger.debug("Note: Temporary mask layer left in image for reference")
+                            return True
+                        else:
+                            logger.debug(f"Selection creation failed with status: {select_result.index(0)}")
+            except Exception as e:
+                logger.debug(f"Select-item approach failed: {e}")
+            
+            # If both approaches failed, clean up
+            mask_image.delete()
+            try:
+                remove_proc = pdb.lookup_procedure("gimp-image-remove-layer")
+                if remove_proc:
+                    remove_config = remove_proc.create_config()
+                    remove_config.set_property("image", image)
+                    remove_config.set_property("layer", temp_layer)
+                    remove_proc.run(remove_config)
+            except:
+                pass
         except Exception as e:
             logger.debug(f"Layer copy approach failed: {e}", exc_info=True)
             # Clean up on failure
