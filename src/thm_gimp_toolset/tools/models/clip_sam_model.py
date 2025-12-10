@@ -56,8 +56,8 @@ class CLIPSAMModel:
             )
         
         if models_dir is None:
-            # Get project root (assuming we're in src/gimp_toolset/tools/models/)
-            # Go up: models -> tools -> gimp_toolset -> src -> project_root
+            # Get project root (assuming we're in src/thm_gimp_toolset/tools/models/)
+            # Go up: models -> tools -> thm_gimp_toolset -> src -> project_root
             project_root = Path(__file__).parent.parent.parent.parent.parent
             models_dir = project_root / "models"
         

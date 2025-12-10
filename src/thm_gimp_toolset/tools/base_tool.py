@@ -146,7 +146,7 @@ class BaseTool(ABC):
                 
                 # Copy input image to debug directory for inspection
                 try:
-                    # Get project root (assuming we're in src/gimp_toolset/tools/)
+                    # Get project root (assuming we're in src/thm_gimp_toolset/tools/)
                     project_root = Path(__file__).parent.parent.parent.parent
                     debug_dir = project_root / "debug" / "input_images"
                     debug_dir.mkdir(parents=True, exist_ok=True)

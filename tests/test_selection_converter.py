@@ -5,7 +5,7 @@ Tests for selection converter module.
 import numpy as np
 import pytest
 
-from gimp_toolset.tools.selection_converter import (
+from thm_gimp_toolset.tools.selection_converter import (
     mask_to_polygon_coordinates,
     mask_to_selection_channel,
 )

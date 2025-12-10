@@ -23,7 +23,7 @@ def _cleanup_old_logs(log_dir: Path, logger: logging.Logger) -> None:
         logger: Logger instance to use for logging cleanup operations
     """
     try:
-        log_files: List[Path] = list(log_dir.glob("gimp_toolset_*.log"))
+        log_files: List[Path] = list(log_dir.glob("thm_gimp_toolset_*.log"))
         if len(log_files) <= 10:
             return
 
@@ -32,7 +32,7 @@ def _cleanup_old_logs(log_dir: Path, logger: logging.Logger) -> None:
         
         for log_file in log_files:
             try:
-                # Extract date from filename (format: gimp_toolset_YYYY-MM-DD.log)
+                # Extract date from filename (format: thm_gimp_toolset_YYYY-MM-DD.log)
                 date_str: str = log_file.stem.split("_")[-1]
                 file_date: datetime = datetime.strptime(date_str, "%Y-%m-%d")
             except (ValueError, IndexError):
@@ -57,7 +57,7 @@ def get_logger(module_name: str) -> logging.Logger:
         A configured logger instance for the module
     """
     # Create logger with module name
-    logger: logging.Logger = logging.getLogger(f"gimp_toolset.{module_name}")
+    logger: logging.Logger = logging.getLogger(f"thm_gimp_toolset.{module_name}")
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
 
@@ -77,14 +77,14 @@ def get_logger(module_name: str) -> logging.Logger:
         if sys.platform == "win32"
         else os.path.expanduser("~/.local/share")
     )
-    log_dir: Path = Path(appdata_dir) / "gimp_toolset" / "logs"
+    log_dir: Path = Path(appdata_dir) / "thm_gimp_toolset" / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
 
     # Clean up old logs before creating new one
     _cleanup_old_logs(log_dir, logger)
 
     date_str: str = datetime.now().strftime("%Y-%m-%d")
-    log_file: Path = log_dir / f"gimp_toolset_{date_str}.log"
+    log_file: Path = log_dir / f"thm_gimp_toolset_{date_str}.log"
 
     # Add file handler
     fh: logging.FileHandler = logging.FileHandler(

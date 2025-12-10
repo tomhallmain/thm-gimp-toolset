@@ -162,7 +162,7 @@ import traceback
 from pathlib import Path
 
 # Add the project root to the path
-# This script is in src/gimp_toolset/plugin/, so go up 3 levels
+# This script is in src/thm_gimp_toolset/plugin/, so go up 3 levels
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(script_dir)))
 src_dir = os.path.join(project_root, "src")
@@ -190,15 +190,15 @@ def main():
         # Import and run the specific tool worker function
         # These are pure Python functions in tools/ that don't require GIMP
         if args.tool == "text_select":
-            from gimp_toolset.tools.text_select_worker import text_select_process
+            from thm_gimp_toolset.tools.text_select_worker import text_select_process
             outputs = text_select_process(args.input, parameters, args.output_dir)
             
         elif args.tool == "background_remove":
-            from gimp_toolset.tools.background_remove_worker import background_remove_process
+            from thm_gimp_toolset.tools.background_remove_worker import background_remove_process
             outputs = background_remove_process(args.input, parameters, args.output_dir)
             
         elif args.tool == "super_resolution":
-            from gimp_toolset.tools.super_resolution_worker import super_resolution_process
+            from thm_gimp_toolset.tools.super_resolution_worker import super_resolution_process
             outputs = super_resolution_process(args.input, parameters, args.output_dir)
             
         else:

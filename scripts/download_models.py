@@ -25,7 +25,7 @@ def download_models():
     print("=" * 60)
     
     try:
-        from gimp_toolset.tools.model_manager import ModelManager
+        from thm_gimp_toolset.tools.model_manager import ModelManager
         
         # Initialize model manager
         models_dir = project_root / "models"

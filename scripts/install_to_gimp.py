@@ -303,7 +303,7 @@ def install_dependencies(venv_python, project_root):
             cwd=project_root
         )
         
-        # Install MobileSAM package (required for CLIP-SAM model)
+        # Install MobileSAM package (required for CLIP + MobileSAM model)
         # Note: mobile_sam is not on PyPI, must install from GitHub
         print("\nInstalling MobileSAM package (required for CLIP-SAM model)...")
         try:
@@ -434,10 +434,10 @@ def install_plugin(recreate_venv=False, reinstall_deps=False):
 
     # GIMP 3.0 requires plugins to be in subdirectories
     # Create plugin subdirectory
-    plugin_subdir = Path(plugins_dir) / "gimp_toolset"
+    plugin_subdir = Path(plugins_dir) / "thm_gimp_toolset"
     os.makedirs(plugin_subdir, exist_ok=True)
 
-    # Remove old plugin file if it exists (from previous installations)
+    # Remove old plugin files if they exist (from previous installations)
     old_plugin_file = Path(plugins_dir) / "gimp_toolset.py"
     if old_plugin_file.exists():
         try:
@@ -445,9 +445,17 @@ def install_plugin(recreate_venv=False, reinstall_deps=False):
             print(f"Removed old plugin file: {old_plugin_file}")
         except Exception as e:
             print(f"Warning: Could not remove old plugin file: {e}")
+    
+    old_plugin_subdir = Path(plugins_dir) / "gimp_toolset"
+    if old_plugin_subdir.exists():
+        try:
+            shutil.rmtree(old_plugin_subdir)
+            print(f"Removed old plugin directory: {old_plugin_subdir}")
+        except Exception as e:
+            print(f"Warning: Could not remove old plugin directory: {e}")
 
     # Create launcher script in the subdirectory
-    target_file = plugin_subdir / "gimp_toolset.py"
+    target_file = plugin_subdir / "thm_gimp_toolset.py"
 
     # Detect Python version for venv path
     python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
@@ -456,7 +464,7 @@ def install_plugin(recreate_venv=False, reinstall_deps=False):
     # the project directory and venv before importing the plugin
     launcher_content = '''#!/usr/bin/env python3
 """
-GIMP Toolset Plugin Launcher
+THM GIMP Toolset Plugin Launcher
 
 This launcher sets up the Python environment and loads the plugin.
 It ensures the project's virtual environment and source code are accessible.
@@ -474,10 +482,10 @@ try:
     
     # Try to set up logging
     try:
-        from gimp_toolset.utils.logging_setup import get_logger
+        from thm_gimp_toolset.utils.logging_setup import get_logger
         logger = get_logger("launcher")
         logger.info("=" * 60)
-        logger.info("GIMP Toolset Plugin Launcher starting...")
+        logger.info("THM GIMP Toolset Plugin Launcher starting...")
         logger.info("Project root: " + str(project_root))
         logger.info("Python version: " + sys.version)
         logger.info("Python executable: " + sys.executable)
@@ -524,7 +532,7 @@ from gi.repository import Gimp
 try:
     if logger:
         logger.info("Importing ToolsetPlugin...")
-    from gimp_toolset.plugin.toolset_plugin import ToolsetPlugin
+    from thm_gimp_toolset.plugin.toolset_plugin import ToolsetPlugin
     if logger:
         logger.info("ToolsetPlugin imported successfully")
         logger.info("Calling Gimp.main() to register plugin...")
@@ -563,7 +571,7 @@ except Exception as e:
     print("Installation complete!")
     print("\nNext steps:")
     print("  1. Restart GIMP")
-    print("  2. The plugin should appear in: Filters > AI Tools > Selection > Select by Text Prompt...")
+    print("  2. The plugin should appear in: Filters > THM GIMP Toolset > Select by Text Prompt...")
     print("\nTo activate the virtual environment for development:")
     if platform.system() == "Windows":
         print(f"     {project_root / 'venv' / 'Scripts' / 'activate'}")

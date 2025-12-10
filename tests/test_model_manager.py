@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import shutil
 
-from gimp_toolset.tools.model_manager import ModelManager
+from thm_gimp_toolset.tools.model_manager import ModelManager
 
 
 def test_model_manager_initialization():

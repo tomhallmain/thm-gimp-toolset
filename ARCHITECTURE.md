@@ -20,7 +20,7 @@ The THM GIMP Toolset is built using a **Bridge Pattern** with clear separation b
 ```
 gimp-toolset/
 ├── src/
-│   └── gimp_toolset/
+│   └── thm_gimp_toolset/
 │       ├── __init__.py           # Main plugin registration
 │       ├── plugin/
 │       │   ├── __init__.py
@@ -86,7 +86,7 @@ sequenceDiagram
 
 ## Key Components
 
-### 1. Plugin Layer (`src/gimp_toolset/plugin/`)
+### 1. Plugin Layer (`src/thm_gimp_toolset/plugin/`)
 
 #### ToolsetPlugin (Master Plugin)
 - Extends `Gimp.PlugIn`
@@ -113,7 +113,7 @@ sequenceDiagram
 - Handles JSON communication between GIMP and subprocess
 - Provides timeout and error handling
 
-### 2. Tool Layer (`src/gimp_toolset/tools/`)
+### 2. Tool Layer (`src/thm_gimp_toolset/tools/`)
 
 #### BaseTool (Abstract Base Class)
 - Defines common interface for all tools
@@ -166,7 +166,7 @@ The `ToolsetPlugin` uses a registry pattern to manage multiple tools:
 ```python
 _TOOL_REGISTRY = {
     "text-select": {
-        "module": "gimp_toolset.plugin.gimp_tools.text_select_tool",
+        "module": "thm_gimp_toolset.plugin.gimp_tools.text_select_tool",
         "class": "TextSelectTool",
         "menu_label": "Select by Text Prompt...",
         "menu_path": "<Image>/Filters/THM GIMP Toolset/",

@@ -22,7 +22,7 @@ class ModelManager:
             models_dir: Directory to store models (default: project models/)
         """
         if models_dir is None:
-            # Get project root (assuming we're in src/gimp_toolset/tools/)
+            # Get project root (assuming we're in src/thm_gimp_toolset/tools/)
             project_root = Path(__file__).parent.parent.parent.parent
             models_dir = project_root / "models"
 

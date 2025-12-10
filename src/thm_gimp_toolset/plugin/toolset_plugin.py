@@ -29,19 +29,19 @@ class ToolsetPlugin(Gimp.PlugIn):
     # These are GIMP-specific wrappers in plugin/gimp_tools/
     _TOOL_REGISTRY = {
         "text-select": {
-            "module": "gimp_toolset.plugin.gimp_tools.text_select_tool",
+            "module": "thm_gimp_toolset.plugin.gimp_tools.text_select_tool",
             "class": "TextSelectTool",
             "menu_label": "Select by Text Prompt...",
             "menu_path": "<Image>/Filters/THM GIMP Toolset/",
         },
         "remove-background": {
-            "module": "gimp_toolset.plugin.gimp_tools.background_remove_tool",
+            "module": "thm_gimp_toolset.plugin.gimp_tools.background_remove_tool",
             "class": "BackgroundRemoveTool",
             "menu_label": "Remove Background...",
             "menu_path": "<Image>/Filters/THM GIMP Toolset/",
         },
         "super-resolution": {
-            "module": "gimp_toolset.plugin.gimp_tools.super_resolution_tool",
+            "module": "thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool",
             "class": "SuperResolutionTool",
             "menu_label": "Super Resolution / Upscale...",
             "menu_path": "<Image>/Filters/THM GIMP Toolset/",

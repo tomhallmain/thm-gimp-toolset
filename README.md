@@ -116,13 +116,13 @@ pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install
 ```
 gimp-toolset/
 ├── venv/                    # Virtual environment (created automatically)
-├── src/gimp_toolset/        # Main package
+├── src/thm_gimp_toolset/   # Main package
 │   ├── plugin/              # GIMP interface layer
 │   └── tools/               # ML processing layer
 ├── models/                  # Local model storage (gitignored)
 ├── tests/                   # Unit tests
 ├── scripts/                 # Development utilities
-└── gimp_toolset.py          # Plugin entry point
+└── thm_gimp_toolset.py      # Plugin entry point
 ```
 
 ## Development
@@ -131,7 +131,7 @@ gimp-toolset/
 
 Since the plugin uses your local source code and venv:
 
-1. **Edit code** in `src/gimp_toolset/`
+1. **Edit code** in `src/thm_gimp_toolset/`
 2. **Restart GIMP** (or reload plugins if GIMP supports it)
 3. Changes are immediately available - no reinstallation needed!
 
@@ -174,7 +174,7 @@ pip install <package-name>
    gimp --version
    ```
 
-2. **Check plugin launcher**: Verify `gimp_toolset.py` exists in GIMP's plugins directory
+2. **Check plugin launcher**: Verify `thm_gimp_toolset.py` exists in GIMP's plugins directory
    - Windows: `%APPDATA%\GIMP\3.0\plug-ins\`
    - Linux: `~/.config/GIMP/3.0/plug-ins/`
    - Mac: `~/Library/Application Support/GIMP/3.0/plug-ins/`
@@ -196,7 +196,7 @@ If you see import errors, ensure:
 ### GIMP can't find the plugin
 
 - Verify the launcher script exists in GIMP's plugins directory
-- Check file permissions (Unix/Mac): `chmod +x gimp_toolset.py`
+- Check file permissions (Unix/Mac): `chmod +x thm_gimp_toolset.py`
 - Restart GIMP completely
 - Check that the launcher script points to the correct project path
 
