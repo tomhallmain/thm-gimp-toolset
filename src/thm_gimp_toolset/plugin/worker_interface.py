@@ -174,6 +174,10 @@ if src_dir not in sys.path:
 # This prevents GIMP imports in __init__.py
 os.environ["GIMP_TOOLSET_WORKER_MODE"] = "1"
 
+# Set up logging before importing anything else
+from thm_gimp_toolset.utils.logging_setup import get_logger
+logger = get_logger("plugin.worker_script")
+
 def main():
     try:
         import argparse

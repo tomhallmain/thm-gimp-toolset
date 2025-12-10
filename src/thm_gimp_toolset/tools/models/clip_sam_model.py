@@ -231,32 +231,67 @@ class CLIPSAMModel:
         image_np = np.array(image)
         sam_predictor.set_image(image_np)
         
-        # Use CLIP to find high-similarity regions
-        # Extract image features
-        with torch.no_grad():
-            image_features = clip_model.encode_image(image_tensor)
-            image_features = image_features / image_features.norm(dim=-1, keepdim=True)
-        
-        # Calculate similarity
-        similarity = (image_features @ text_features.T).item()
-        
-        # For now, use center point as prompt
-        # TODO: Implement full CLIP-based region finding by:
-        # 1. Dividing image into patches
-        # 2. Computing CLIP features for each patch
-        # 3. Finding patches with high text similarity
-        # 4. Using those as prompts for SAM
-        
         h, w = image_np.shape[:2]
         
-        # Use multiple points for better results
-        # Center point plus corners weighted by similarity
-        input_points = np.array([
-            [w // 2, h // 2],  # Center
-        ])
-        input_labels = np.array([1])
+        # Implement CLIP-based region finding:
+        # 1. Divide image into patches
+        # 2. Compute CLIP features for each patch
+        # 3. Find patches with high text similarity
+        # 4. Use those as prompts for SAM
         
-        # Generate mask with SAM
+        # Determine patch grid size based on image dimensions
+        # Use a grid that gives reasonable patch sizes (aim for ~64-128px patches)
+        target_patch_size = 96
+        grid_h = max(4, min(16, h // target_patch_size))
+        grid_w = max(4, min(16, w // target_patch_size))
+        
+        patch_h = h // grid_h
+        patch_w = w // grid_w
+        
+        # Extract patches and compute CLIP features
+        patch_features = []
+        patch_centers = []
+        
+        with torch.no_grad():
+            for i in range(grid_h):
+                for j in range(grid_w):
+                    # Extract patch
+                    y_start = i * patch_h
+                    y_end = min((i + 1) * patch_h, h)
+                    x_start = j * patch_w
+                    x_end = min((j + 1) * patch_w, w)
+                    
+                    patch = image.crop((x_start, y_start, x_end, y_end))
+                    
+                    # Compute CLIP features for patch
+                    patch_tensor = clip_preprocess(patch).unsqueeze(0).to(device)
+                    patch_feat = clip_model.encode_image(patch_tensor)
+                    patch_feat = patch_feat / patch_feat.norm(dim=-1, keepdim=True)
+                    
+                    patch_features.append(patch_feat)
+                    
+                    # Store patch center coordinates (for SAM point prompts)
+                    center_x = (x_start + x_end) // 2
+                    center_y = (y_start + y_end) // 2
+                    patch_centers.append([center_x, center_y])
+        
+        # Stack patch features and compute similarities
+        patch_features_tensor = torch.cat(patch_features, dim=0)  # [num_patches, feature_dim]
+        
+        # Calculate similarity between each patch and text prompt
+        similarities = (patch_features_tensor @ text_features.T).squeeze(1)  # [num_patches]
+        similarities_np = similarities.cpu().numpy()
+        
+        # Select top patches with highest similarity
+        # Use top 5-10 patches, but ensure we have at least 3
+        num_points = min(max(3, grid_h * grid_w // 4), 10)
+        top_indices = np.argsort(similarities_np)[-num_points:][::-1]
+        
+        # Get center coordinates of top patches
+        input_points = np.array([patch_centers[idx] for idx in top_indices])
+        input_labels = np.ones(len(input_points), dtype=np.int32)
+        
+        # Generate mask with SAM using multiple high-similarity points
         masks, scores, logits = sam_predictor.predict(
             point_coords=input_points,
             point_labels=input_labels,

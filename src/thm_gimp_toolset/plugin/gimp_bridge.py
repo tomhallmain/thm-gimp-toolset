@@ -140,6 +140,10 @@ class GimpBridge:
             logger.debug(f"Image validation passed: {width}x{height}, mean={mean_value:.1f}, std={std_value:.1f}, unique={unique_values}")
             return True
             
+        except ImportError:
+            # PIL not available - skip validation
+            logger.debug("PIL not available, skipping image validation")
+            return True
         except Exception as e:
             logger.warning(f"Could not validate image (assuming valid): {e}")
             # If validation fails, assume it's valid (don't block on validation errors)
