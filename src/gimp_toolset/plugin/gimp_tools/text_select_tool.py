@@ -98,58 +98,52 @@ class TextSelectTool(BaseAITool):
         
         Args:
             image: GIMP image object
-            output_files: Dictionary containing mask and polygon data
+            output_files: Dictionary containing mask file path
         
         Raises:
             RuntimeError: If no valid selection data is available
         """
-        # Try to create selection from polygons first (more precise)
-        polygons = output_files.get("polygons", [])
-        if polygons and len(polygons) > 0:
-            try:
-                GimpBridge.create_selection_from_polygons(image, polygons)
-                return
-            except Exception as e:
-                print(f"Warning: Failed to create selection from polygons: {e}")
-                # Fall through to mask-based selection
-        
-        # Fallback: create selection from mask file
+        # Create selection from mask file (preferred method)
         mask_path = output_files.get("mask")
-        if mask_path and os.path.exists(mask_path):
-            # Copy mask to debug directory for inspection
-            try:
-                # Get project root (assuming we're in src/gimp_toolset/plugin/gimp_tools/)
-                project_root = Path(__file__).parent.parent.parent.parent.parent
-                debug_dir = project_root / "debug" / "masks"
-                debug_dir.mkdir(parents=True, exist_ok=True)
-                
-                # Create a unique filename with timestamp
-                timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-                debug_mask_path = debug_dir / f"mask_{timestamp}.png"
-                
-                # Copy the mask file
-                shutil.copy2(mask_path, debug_mask_path)
-                logger.info(f"Debug: Copied mask to {debug_mask_path}")
-            except Exception as e:
-                logger.debug(f"Could not copy mask to debug directory: {e}")
-            
-            try:
-                # Use the simplified method which works well for binary masks
-                GimpBridge.create_selection_from_mask_file_simple(image, mask_path)
-                return
-            except Exception as e:
-                logger.warning(f"Failed to create selection from mask: {e}")
+        if not mask_path or not os.path.exists(mask_path):
+            DialogManager.show_info_dialog(
+                "No Selection Created",
+                "The tool processed the image but no mask file was generated.\n"
+                "This may happen if:\n"
+                "- The prompt didn't match anything in the image\n"
+                "- The mask was empty\n\n"
+                "Try adjusting your text prompt or threshold settings."
+            )
+            raise RuntimeError("No mask file available")
         
-        # If we get here, no selection was created
-        # Show user-friendly message
-        DialogManager.show_info_dialog(
-            "No Selection Created",
-            "The tool processed the image but could not create a selection.\n"
-            "This may happen if:\n"
-            "- The prompt didn't match anything in the image\n"
-            "- The mask was empty\n"
-            "- No contour libraries are available\n\n"
-            "Try adjusting your text prompt or threshold settings."
-        )
-        raise RuntimeError("Failed to create selection from results")
+        # Copy mask to debug directory for inspection
+        try:
+            # Get project root (assuming we're in src/gimp_toolset/plugin/gimp_tools/)
+            project_root = Path(__file__).parent.parent.parent.parent.parent
+            debug_dir = project_root / "debug" / "masks"
+            debug_dir.mkdir(parents=True, exist_ok=True)
+            
+            # Create a unique filename with timestamp
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            debug_mask_path = debug_dir / f"mask_{timestamp}.png"
+            
+            # Copy the mask file
+            shutil.copy2(mask_path, debug_mask_path)
+            logger.info(f"Debug: Copied mask to {debug_mask_path}")
+        except Exception as e:
+            logger.debug(f"Could not copy mask to debug directory: {e}")
+        
+        try:
+            # Use the mask-based selection method
+            GimpBridge.create_selection_from_mask(image, mask_path)
+            logger.info("Successfully created selection from mask")
+        except Exception as e:
+            logger.error(f"Failed to create selection from mask: {e}", exc_info=True)
+            DialogManager.show_info_dialog(
+                "Selection Creation Failed",
+                f"Could not create selection from mask:\n{str(e)}\n\n"
+                "The mask file was generated but GIMP could not convert it to a selection.\n"
+                "Please check the debug/masks directory for the generated mask."
+            )
+            raise RuntimeError(f"Failed to create selection from mask: {e}")
 

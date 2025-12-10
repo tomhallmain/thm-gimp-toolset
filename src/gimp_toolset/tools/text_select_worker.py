@@ -23,7 +23,7 @@ def text_select_process(image_path, parameters, output_dir):
         Dictionary mapping output type names to file paths:
         {
             "mask": "/path/to/mask.png",
-            "polygons": [[(x1, y1), ...], ...],  # Optional
+            "confidence": 0.0-1.0,  # Optional confidence score
         }
     """
     text_prompt = parameters.get("text-prompt", "a cat")
@@ -69,19 +69,9 @@ def text_select_process(image_path, parameters, output_dir):
     output_mask = os.path.join(output_dir, "selection_mask.png")
     Image.fromarray(mask, mode="L").save(output_mask)
     
-    # Convert mask to polygon coordinates (optional, for better selection quality)
-    polygons = []
-    try:
-        from .selection_converter import mask_to_polygon_coordinates
-        polygons = mask_to_polygon_coordinates(mask)
-    except Exception as e:
-        # Polygons are optional - log but don't fail
-        print(f"Warning: Failed to convert mask to polygons: {e}")
-        polygons = []
-    
+    # Return only mask file - polygons are no longer used (mask-based selection is more reliable)
     return {
         "mask": output_mask,
-        "polygons": polygons,
         "confidence": result.get("confidence", 0.0),
     }
 
