@@ -98,7 +98,10 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 
 # Then install project dependencies:
-pip install -e .  # or pip install -r requirements.txt
+pip install -e .
+
+# Install MobileSAM package (required for CLIP-SAM model):
+pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install -r requirements.txt
 ```
 
 **Dependency Categories:**

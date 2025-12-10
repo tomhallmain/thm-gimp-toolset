@@ -8,9 +8,13 @@ for all AI-powered tools in the GIMP toolset.
 from abc import ABC, abstractmethod
 import tempfile
 import os
+import shutil
+import datetime
+from pathlib import Path
 from gi.repository import Gimp, GObject, GLib
 
 from ..utils.logging_setup import get_logger
+from ..plugin.worker_interface import WorkerInterface
 
 logger = get_logger("tools.base_tool")
 
@@ -55,20 +59,23 @@ class BaseAITool(ABC):
         """
         pass
 
-    @abstractmethod
-    def process(self, image_path, parameters, output_dir):
+    def _get_worker_tool_name(self):
         """
-        Execute the AI processing.
-
-        Args:
-            image_path: Path to input image file
-            parameters: Dictionary of tool-specific parameters
-            output_dir: Directory to save output files
-
+        Get the tool name for worker subprocess.
+        Converts class name like "TextSelectTool" to "text_select".
+        
         Returns:
-            Dictionary mapping output type names to file paths
+            Tool name string for worker interface
         """
-        pass
+        class_name = self.__class__.__name__
+        # Convert CamelCase to snake_case
+        import re
+        s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', class_name)
+        tool_name = re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1).lower()
+        # Remove "_tool" suffix if present (e.g., "text_select_tool" -> "text_select")
+        if tool_name.endswith("_tool"):
+            tool_name = tool_name[:-5]
+        return tool_name
 
     def run(self, procedure, run_mode, image, n_drawables, drawables, args, data):
         """
@@ -125,13 +132,48 @@ class BaseAITool(ABC):
                 image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
                 logger.debug(f"{tool_name}: Layer saved to: {image_path}")
 
-                # Validate image file was created
+                # Validate image file was created and is not blank
                 if not os.path.exists(image_path):
                     raise RuntimeError("Failed to create temporary image file")
+                
+                # Validate the saved image is not blank before sending to worker
+                from ..plugin.gimp_bridge import GimpBridge
+                if not GimpBridge._validate_saved_image(image_path):
+                    raise RuntimeError(
+                        "Failed to save layer: The saved image appears to be blank. "
+                        "This may indicate an issue with layer copying or export."
+                    )
+                
+                # Copy input image to debug directory for inspection
+                try:
+                    # Get project root (assuming we're in src/gimp_toolset/tools/)
+                    project_root = Path(__file__).parent.parent.parent.parent
+                    debug_dir = project_root / "debug" / "input_images"
+                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    
+                    # Create a unique filename with timestamp
+                    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                    debug_image_path = debug_dir / f"input_{timestamp}.png"
+                    
+                    # Copy the input image file
+                    shutil.copy2(image_path, debug_image_path)
+                    logger.info(f"Debug: Copied input image to {debug_image_path}")
+                except Exception as e:
+                    logger.debug(f"Could not copy input image to debug directory: {e}")
 
-                # Run AI processing
+                # Run AI processing in subprocess
                 logger.info(f"{tool_name}: Starting AI processing with parameters: {parameters}")
-                output_files = self.process(image_path, parameters, tmpdir)
+                
+                # Get tool name for worker (e.g., "text_select" from "TextSelectTool")
+                worker_tool_name = self._get_worker_tool_name()
+                
+                # Run tool in isolated subprocess
+                output_files = WorkerInterface.run_tool_in_subprocess(
+                    tool_name=worker_tool_name,
+                    input_file=image_path,
+                    parameters=parameters,
+                    output_dir=tmpdir
+                )
                 logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
 
                 # Validate process() returned results

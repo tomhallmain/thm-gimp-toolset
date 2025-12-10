@@ -9,8 +9,8 @@ import os
 from gi.repository import GObject
 
 from .base_tool import BaseAITool
-from .text_prompt_tool import create_selection_from_prompt
-from .selection_converter import mask_to_polygon_coordinates
+# Note: text_prompt_tool imports are done inside process() method
+# to avoid loading heavy dependencies in GIMP's Python process
 
 
 class TextSelectTool(BaseAITool):
@@ -135,6 +135,10 @@ class TextSelectTool(BaseAITool):
         threshold = parameters.get("threshold", 0.5)
         refine_edges = parameters.get("refine-edges", True)
 
+        # Import here to avoid loading in GIMP's Python process
+        # This method is called from the worker subprocess
+        from .text_prompt_tool import create_selection_from_prompt
+        
         # Call the text prompt tool to generate segmentation
         try:
             result = create_selection_from_prompt(image_path, text_prompt)
@@ -177,6 +181,9 @@ class TextSelectTool(BaseAITool):
         # if refine_edges:
         #     mask = self._refine_edges(mask)
 
+        # Import here to avoid loading in GIMP's Python process
+        from .selection_converter import mask_to_polygon_coordinates
+        
         # Convert mask to polygon coordinates for GIMP selection
         try:
             polygons = mask_to_polygon_coordinates(mask)

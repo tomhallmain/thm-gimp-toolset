@@ -303,12 +303,73 @@ def install_dependencies(venv_python, project_root):
             cwd=project_root
         )
         
+        # Install MobileSAM package (required for CLIP-SAM model)
+        # Note: mobile_sam is not on PyPI, must install from GitHub
+        print("\nInstalling MobileSAM package (required for CLIP-SAM model)...")
+        try:
+            subprocess.check_call(
+                [str(venv_python), "-m", "pip", "install", 
+                 "git+https://github.com/ChaoningZhang/MobileSAM.git"],
+                cwd=project_root
+            )
+            print("MobileSAM package installed successfully!")
+        except subprocess.CalledProcessError as e:
+            print(f"Warning: Failed to install MobileSAM package: {e}")
+            print("The plugin will use placeholder models until MobileSAM is installed.")
+            print("Install manually with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git")
+            # Don't fail installation, just warn
+        
         print("Dependencies installed successfully!")
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error installing dependencies: {e}")
         print("You may need to install them manually:")
         print(f"  {venv_python} -m pip install -e {project_root}")
+        return False
+
+
+def download_models_optional(venv_python):
+    """
+    Optionally download AI models during installation.
+    
+    Args:
+        venv_python: Path to Python executable in venv
+        
+    Returns:
+        True if models downloaded successfully, False otherwise
+    """
+    try:
+        # Run the download script in the venv
+        script_dir = Path(__file__).parent
+        download_script = script_dir / "download_models.py"
+        
+        if not download_script.exists():
+            # Script doesn't exist, skip
+            return False
+        
+        # Run download script
+        result = subprocess.run(
+            [str(venv_python), str(download_script)],
+            capture_output=True,
+            text=True,
+            timeout=600  # 10 minute timeout for model downloads
+        )
+        
+        if result.returncode == 0:
+            print(result.stdout)
+            return True
+        else:
+            # Don't fail installation if model download fails
+            print("Model download failed (will download on first use):")
+            if result.stderr:
+                print(result.stderr[:500])  # Print first 500 chars of error
+            return False
+            
+    except subprocess.TimeoutExpired:
+        print("Model download timed out (will download on first use)")
+        return False
+    except Exception as e:
+        print(f"Could not download models: {e} (will download on first use)")
         return False
 
 
@@ -353,8 +414,16 @@ def install_plugin(recreate_venv=False, reinstall_deps=False):
             print("  Dependencies already installed in existing virtual environment.")
             print("  (Use --reinstall-deps to reinstall dependencies)")
 
-    # Step 3: Find GIMP plugins directory
-    print("\n[Step 3/3] Installing plugin launcher to GIMP...")
+    # Step 3: Download models (optional, can be skipped)
+    print("\n[Step 3/4] Downloading AI models (optional)...")
+    download_models_success = download_models_optional(venv_python)
+    if download_models_success:
+        print("✓ Models downloaded successfully")
+    else:
+        print("⚠ Model download skipped or failed (models will download on first use)")
+    
+    # Step 4: Find GIMP plugins directory
+    print("\n[Step 4/4] Installing plugin launcher to GIMP...")
     plugins_dir = find_gimp_plugins_dir()
     if not plugins_dir:
         print("Installation failed: Could not find GIMP plugins directory")

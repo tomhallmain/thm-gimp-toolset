@@ -7,7 +7,7 @@ like saving layers, creating selections, and loading images.
 
 import os
 import array
-from gi.repository import Gimp, GObject, Gio, GLib
+from gi.repository import Gimp, GObject, Gio, GLib, Gegl
 
 from ..utils.logging_setup import get_logger
 
@@ -26,222 +26,124 @@ class GimpBridge:
     def save_layer_to_file(image, drawable, file_path):
         """
         Save a GIMP layer to a PNG file.
-
+        
         Args:
             image: GIMP image object
-            drawable: GIMP drawable object
+            drawable: GIMP drawable object (layer)
             file_path: Path to save the file
-
         Returns:
             True if successful, False otherwise
         """
         try:
             logger.debug(f"Saving layer to file: {file_path}")
+            
+            # Method 1: Try the simplest approach first - export the drawable directly
             pdb = GimpBridge._get_pdb()
-
-            # GIMP 3.0 uses 'file-png-export' instead of 'file-png-save'
-            procedure = pdb.lookup_procedure("file-png-export")
-            if not procedure:
-                logger.error("Procedure 'file-png-export' not found in PDB")
-                # Try listing available procedures for debugging
-                try:
-                    all_procedures = pdb.get_procedures()
-                    png_procedures = [p.get_name() for p in all_procedures if 'png' in p.get_name().lower()]
-                    logger.debug(f"Available PNG procedures: {png_procedures[:20]}")
-                except Exception as e:
-                    logger.debug(f"Could not list procedures: {e}")
+            export_proc = pdb.lookup_procedure("file-png-export")
+            
+            if not export_proc:
+                logger.error("Procedure 'file-png-export' not found")
                 return False
             
-            logger.debug("Found procedure: file-png-export")
-
-            logger.debug("Creating config for file-png-export")
-            # Create config with parameters using GIMP 3.0 API
-            # file-png-export uses Gio.File (not Gimp.File which doesn't exist)
-            config = procedure.create_config()
+            # Create a simple export config
+            export_config = export_proc.create_config()
+            export_config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
+            export_config.set_property("image", image)
             
-            # Debug: List available properties
+            # Some versions of GIMP require drawable to be set
             try:
-                pspecs = config.list_properties()
-                prop_names = [pspec.name for pspec in pspecs]
-                logger.debug(f"Available properties for file-png-export: {prop_names}")
-            except Exception as e:
-                logger.debug(f"Could not list properties: {e}")
+                export_config.set_property("drawable", drawable)
+            except:
+                pass  # Some versions don't have this property
             
-            config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
-            config.set_property("image", image)
-            
-            # GIMP 3.0 uses Gio.File, not Gimp.File (which doesn't exist)
             gio_file = Gio.File.new_for_path(file_path)
-            logger.debug(f"Created Gio.File from path: {file_path}")
+            export_config.set_property("file", gio_file)
             
-            config.set_property("file", gio_file)
-            
-            # file-png-export exports the whole image, not a single layer
-            # We need to create a temporary image with just this layer
-            temp_image = None
+            # Set PNG options
             try:
-                # Get drawable dimensions
-                width = drawable.get_width()
-                height = drawable.get_height()
-                
-                # Get the drawable's format (GIMP 3.0 uses get_format() instead of get_type())
-                # Determine image base type from format or use image's base type
-                try:
-                    drawable_format = drawable.get_format()
-                    logger.debug(f"Drawable format: {drawable_format}")
-                    
-                    # Try to determine image base type from format
-                    format_str = str(drawable_format)
-                    if "RGB" in format_str:
-                        base_type = Gimp.ImageBaseType.RGB
-                    elif "GRAY" in format_str:
-                        base_type = Gimp.ImageBaseType.GRAY
-                    elif "INDEXED" in format_str:
-                        base_type = Gimp.ImageBaseType.INDEXED
-                    else:
-                        base_type = image.get_base_type()  # Fallback to image's base type
-                except AttributeError:
-                    # Fallback: use image's base type
-                    base_type = image.get_base_type()
-                    logger.debug(f"Using image base type: {base_type}")
-                
-                # Create a temporary image with the same base type
-                temp_image = Gimp.Image.new(width, height, base_type)
-                
-                # Determine layer type based on base type and alpha channel
-                try:
-                    has_alpha = drawable.has_alpha()
-                    logger.debug(f"Drawable has alpha: {has_alpha}")
-                    
-                    # Determine layer type based on base type and alpha
-                    if base_type == Gimp.ImageBaseType.RGB:
-                        layer_type = Gimp.ImageType.RGBA_IMAGE if has_alpha else Gimp.ImageType.RGB_IMAGE
-                    elif base_type == Gimp.ImageBaseType.GRAY:
-                        layer_type = Gimp.ImageType.GRAYA_IMAGE if has_alpha else Gimp.ImageType.GRAY_IMAGE
-                    elif base_type == Gimp.ImageBaseType.INDEXED:
-                        layer_type = Gimp.ImageType.INDEXEDA_IMAGE if has_alpha else Gimp.ImageType.INDEXED_IMAGE
-                    else:
-                        layer_type = Gimp.ImageType.RGBA_IMAGE  # Default
-                except Exception as e:
-                    logger.debug(f"Could not determine layer type: {e}")
-                    # Fallback to RGB with alpha
-                    layer_type = Gimp.ImageType.RGBA_IMAGE
-                
-                # Create a new layer in the temp image
-                temp_layer = Gimp.Layer.new(
-                    temp_image,
-                    drawable.get_name() or "Exported Layer",
-                    width,
-                    height,
-                    layer_type,
-                    100.0,  # opacity
-                    Gimp.LayerMode.NORMAL
-                )
-                temp_image.insert_layer(temp_layer, None, 0)
-                
-                # Copy pixel data from original drawable to temp layer
-                # In GIMP 3.0, we need to use the drawable's buffer
-                try:
-                    # Get the drawable's buffer
-                    src_buffer = drawable.get_buffer()
-                    dest_buffer = temp_layer.get_buffer()
-                    
-                    # Copy the entire buffer
-                    dest_buffer.copy(src_buffer)
-                    
-                    # Update the layer
-                    temp_layer.update(0, 0, width, height)
-                    logger.debug("Copied pixel data using buffer copy")
-                except Exception as e:
-                    logger.debug(f"Could not copy using buffer: {e}")
-                    # Fallback: try copy() method
-                    try:
-                        drawable.copy(temp_layer)
-                        temp_layer.update(0, 0, width, height)
-                        logger.debug("Copied drawable using copy() method")
-                    except Exception as e2:
-                        logger.warning(f"Could not copy drawable: {e2}")
-                        # Continue anyway - temp image might be empty but export might still work
-                
-                # Use temp_image for export
-                config.set_property("image", temp_image)
-                logger.debug(f"Created temporary image {width}x{height} for layer export")
-                
+                export_config.set_property("compression", 0)  # No compression for speed
+                export_config.set_property("interlaced", False)
+                export_config.set_property("save-transparent", True)
             except Exception as e:
-                logger.error(f"Could not create temporary image: {e}", exc_info=True)
-                if temp_image:
-                    try:
-                        temp_image.delete()
-                    except:
-                        pass
-                return False
+                logger.debug(f"Could not set some PNG properties: {e}")
             
-            # Set PNG export properties (optional)
-            try:
-                config.set_property("compression", 0)  # 0-9 compression level
-            except Exception as e:
-                logger.debug(f"Could not set compression property: {e}")
-            try:
-                config.set_property("interlaced", False)
-            except Exception as e:
-                logger.debug(f"Could not set interlaced property: {e}")
-            try:
-                config.set_property("save-transparent", True)
-            except Exception as e:
-                logger.debug(f"Could not set save-transparent property: {e}")
-
-            logger.debug("Running file-png-export procedure")
-            # Run the procedure
-            result = procedure.run(config)
+            # Run export
+            export_result = export_proc.run(export_config)
             
-            logger.debug(f"Procedure returned result: {result}")
-            
-            # Clean up temporary image if we created one
-            if 'temp_image' in locals() and temp_image:
-                try:
-                    temp_image.delete()
-                    logger.debug("Cleaned up temporary image")
-                except Exception as e:
-                    logger.debug(f"Could not delete temp image: {e}")
-            
-            # Check result - in GIMP 3.0, the result is already a PDBStatusType enum
-            if result and result.length() > 0:
-                # In GIMP 3.0, the result value is already the enum, not wrapped
-                status = result.index(0)
-                logger.debug(f"Procedure status: {status}")
-                
-                # Check if it's the SUCCESS enum value
-                if status == Gimp.PDBStatusType.SUCCESS:
-                    # Verify file was actually created
-                    if os.path.exists(file_path):
+            success = False
+            if export_result and export_result.length() > 0:
+                status = export_result.index(0)
+                if status == Gimp.PDBStatusType.SUCCESS and os.path.exists(file_path):
+                    # Validate the saved image is not blank
+                    if GimpBridge._validate_saved_image(file_path):
                         logger.info(f"Successfully saved layer to: {file_path}")
-                        return True
+                        success = True
                     else:
-                        logger.error(f"Procedure returned SUCCESS but file not created: {file_path}")
-                        return False
+                        logger.error(f"Saved image appears to be blank: {file_path}")
+                        success = False
                 else:
-                    error_msg = f"Procedure returned failure status: {status}"
-                    if result.length() > 1:
-                        try:
-                            error_detail = result.index(1)
-                            error_msg += f", Error: {error_detail}"
-                        except:
-                            pass
-                    logger.error(error_msg)
-                    return False
-            else:
-                logger.error("Procedure returned empty result")
-                return False
-
+                    logger.error(f"Export failed with status: {status}")
+                    success = False
+            
+            return success
+            
         except Exception as e:
             logger.error(f"Error saving layer to file: {e}", exc_info=True)
-            # Clean up temp image on error
-            if 'temp_image' in locals() and temp_image:
-                try:
-                    temp_image.delete()
-                except:
-                    pass
             return False
+    
+    @staticmethod
+    def _validate_saved_image(file_path):
+        """
+        Validate that a saved image file is not blank.
+        
+        Args:
+            file_path: Path to the image file
+            
+        Returns:
+            True if image appears valid (not blank), False otherwise
+        """
+        try:
+            from PIL import Image
+            import numpy as np
+            
+            img = Image.open(file_path)
+            width, height = img.size
+            
+            if width == 0 or height == 0:
+                logger.warning(f"Image has zero dimensions: {width}x{height}")
+                return False
+            
+            # Convert to grayscale to check content
+            img_gray = img.convert('L')
+            pixels = np.array(img_gray)
+            
+            # Check if image is mostly one color (likely blank)
+            pixel_values = pixels.flatten()
+            unique_values = len(np.unique(pixel_values))
+            
+            # If there are very few unique pixel values, it might be blank
+            if unique_values < 10:
+                # Check if it's all the same color
+                if np.std(pixel_values) < 5:
+                    logger.warning(f"Image appears to be blank (all pixels similar): {file_path}")
+                    return False
+            
+            # Check if image has reasonable variance (not all black or all white)
+            mean_value = np.mean(pixel_values)
+            std_value = np.std(pixel_values)
+            
+            # If mean is extreme and std is low, it's likely blank
+            if (mean_value < 10 or mean_value > 245) and std_value < 10:
+                logger.warning(f"Image appears to be blank (mean={mean_value:.1f}, std={std_value:.1f}): {file_path}")
+                return False
+            
+            logger.debug(f"Image validation passed: {width}x{height}, mean={mean_value:.1f}, std={std_value:.1f}, unique={unique_values}")
+            return True
+            
+        except Exception as e:
+            logger.warning(f"Could not validate image (assuming valid): {e}")
+            # If validation fails, assume it's valid (don't block on validation errors)
+            return True
 
     @staticmethod
     def create_selection_from_polygons(image, polygons, operation=Gimp.ChannelOps.ADD):
@@ -293,7 +195,7 @@ class GimpBridge:
 
                 # Create config and run the procedure
                 config = procedure.create_config()
-                config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
+                # Note: gimp-image-select-polygon doesn't accept run-mode property
                 config.set_property("image", image)
                 config.set_property("operation", op)
                 config.set_property("num-points", len(polygon))
@@ -386,8 +288,17 @@ class GimpBridge:
             result = procedure.run(config)
             
             if result and result.length() > 0:
-                # In GIMP 3.0, the result value is already the object
-                layer = result.index(0)
+                # In GIMP 3.0, result[0] is status, result[1] is the layer
+                if result.length() > 1:
+                    layer = result.index(1)
+                else:
+                    # Some procedures might return layer directly
+                    layer = result.index(0)
+                    # Check if it's actually a status enum
+                    if isinstance(layer, Gimp.PDBStatusType):
+                        logger.error("Procedure returned status instead of layer")
+                        return None
+                
                 if layer and layer_name:
                     try:
                         layer.set_name(layer_name)
@@ -434,7 +345,13 @@ class GimpBridge:
                 raise RuntimeError("No image returned from load")
             
             # Get the first layer from the loaded image
-            layers = loaded_image.list_layers()
+            # Use get_layers() for GIMP 3.0
+            layers_result = loaded_image.get_layers()
+            if isinstance(layers_result, tuple) and len(layers_result) > 0:
+                layers = layers_result[0] if len(layers_result[0]) > 0 else []
+            else:
+                layers = layers_result if isinstance(layers_result, list) else []
+            
             if not layers or len(layers) == 0:
                 loaded_image.delete()
                 raise RuntimeError("Loaded image has no layers")
@@ -526,48 +443,124 @@ class GimpBridge:
             if not layer:
                 raise RuntimeError("Failed to load mask as layer")
 
-            # Get the by-color-select procedure
-            procedure = pdb.lookup_procedure("gimp-by-color-select")
-            if not procedure:
-                logger.error("Procedure 'gimp-by-color-select' not found")
-                raise RuntimeError("Could not find by-color-select procedure")
-
-            # Create config for by-color-select
-            config = procedure.create_config()
-            config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
-            config.set_property("drawable", layer)
+            # In GIMP 3.0, we can create a selection from a channel
+            # First, create a channel from the mask layer
+            # Then load that channel as a selection
             
-            # Create RGB color for white
-            white_color = Gimp.RGB()
-            white_color.set(1.0, 1.0, 1.0)
-            config.set_property("color", white_color)
+            # Try to use gimp-selection-load with a channel
+            # For a grayscale mask, we can use the layer's alpha channel or create a channel
             
-            config.set_property("threshold", 10.0)
-            config.set_property("operation", Gimp.ChannelOps.REPLACE)
-            config.set_property("antialias", False)
-            config.set_property("feather", False)
-            config.set_property("feather-radius", 0.0)
-            config.set_property("sample-merged", False)
+            # Try multiple approaches to create selection from mask
+            
+            # APPROACH 1: Channel-based selection (most reliable for binary masks)
+            try:
+                # Create a channel from the mask layer
+                channel_proc = pdb.lookup_procedure("gimp-layer-to-channel")
+                if channel_proc:
+                    channel_config = channel_proc.create_config()
+                    channel_config.set_property("layer", layer)
+                    channel_result = channel_proc.run(channel_config)
+                    
+                    if channel_result and channel_result.length() > 0:
+                        channel = channel_result.index(0)
+                        
+                        # Load the channel as a selection
+                        load_proc = pdb.lookup_procedure("gimp-selection-load")
+                        if load_proc:
+                            load_config = load_proc.create_config()
+                            load_config.set_property("channel", channel)
+                            load_result = load_proc.run(load_config)
+                            
+                            # Delete the channel (optional cleanup)
+                            try:
+                                delete_proc = pdb.lookup_procedure("gimp-item-delete")
+                                if delete_proc:
+                                    delete_config = delete_proc.create_config()
+                                    delete_config.set_property("item", channel)
+                                    delete_proc.run(delete_config)
+                            except Exception as e:
+                                logger.debug(f"Could not delete channel: {e}")
+                            
+                            logger.info("Successfully created selection from mask via channel method")
+                            
+                            # Remove the temporary mask layer
+                            try:
+                                remove_procedure = pdb.lookup_procedure("gimp-image-remove-layer")
+                                if remove_procedure:
+                                    remove_config = remove_procedure.create_config()
+                                    remove_config.set_property("image", image)
+                                    remove_config.set_property("layer", layer)
+                                    remove_procedure.run(remove_config)
+                            except Exception as e:
+                                logger.debug(f"Could not remove mask layer: {e}")
+                            
+                            return
+            except Exception as e:
+                logger.debug(f"Channel method failed: {e}")
+            
+            # APPROACH 2: Try contiguous color selection (if channel method failed)
+            try:
+                procedure = pdb.lookup_procedure("gimp-image-select-contiguous-color")
+                if procedure:
+                    # Debug: List available properties
+                    try:
+                        config = procedure.create_config()
+                        pspecs = config.list_properties()
+                        prop_names = [pspec.name for pspec in pspecs]
+                        logger.debug(f"Available properties for gimp-image-select-contiguous-color: {prop_names}")
+                    except Exception as e:
+                        logger.debug(f"Could not list properties: {e}")
+                    
+                    config = procedure.create_config()
+                    config.set_property("image", image)
+                    config.set_property("drawable", layer)
+                    
+                    # In GIMP 3.0, use Gegl.Color instead of Gimp.RGB
+                    white_color = Gegl.Color.new("rgb(1.0, 1.0, 1.0)")
+                    config.set_property("color", white_color)
+                    
+                    config.set_property("threshold", 10.0)
+                    config.set_property("operation", Gimp.ChannelOps.REPLACE)
+                    config.set_property("antialias", False)
+                    config.set_property("feather", False)
+                    config.set_property("feather-radius", 0.0)
+                    config.set_property("sample-merged", False)
 
-            # Run the procedure
-            result = procedure.run(config)
-            if not result or result.length() == 0 or result.index(0) != Gimp.PDBStatusType.SUCCESS:
-                logger.error("By-color-select procedure failed")
-
-            # Remove the temporary mask layer
-            remove_procedure = pdb.lookup_procedure("gimp-image-remove-layer")
-            if not remove_procedure:
-                logger.error("Procedure 'gimp-image-remove-layer' not found")
-                return
-
-            remove_config = remove_procedure.create_config()
-            remove_config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
-            remove_config.set_property("image", image)
-            remove_config.set_property("layer", layer)
-
-            remove_result = remove_procedure.run(remove_config)
-            if not remove_result or remove_result.length() == 0 or remove_result.index(0) != Gimp.PDBStatusType.SUCCESS:
-                logger.warning("Failed to remove mask layer")
+                    # Run the procedure
+                    result = procedure.run(config)
+                    if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
+                        logger.info("Successfully created selection via contiguous color method")
+                        
+                        # Remove the temporary mask layer
+                        try:
+                            remove_procedure = pdb.lookup_procedure("gimp-image-remove-layer")
+                            if remove_procedure:
+                                remove_config = remove_procedure.create_config()
+                                remove_config.set_property("image", image)
+                                remove_config.set_property("layer", layer)
+                                remove_procedure.run(remove_config)
+                        except Exception as e:
+                            logger.debug(f"Could not remove mask layer: {e}")
+                        
+                        return
+                    else:
+                        logger.debug("Contiguous color selection failed")
+            except Exception as e:
+                logger.debug(f"Contiguous color method failed: {e}")
+            
+            # Clean up: remove the mask layer if we haven't already
+            try:
+                remove_procedure = pdb.lookup_procedure("gimp-image-remove-layer")
+                if remove_procedure:
+                    remove_config = remove_procedure.create_config()
+                    remove_config.set_property("image", image)
+                    remove_config.set_property("layer", layer)
+                    remove_procedure.run(remove_config)
+            except Exception as e:
+                logger.debug(f"Could not remove mask layer: {e}")
+            
+            # If we get here, all methods failed
+            raise RuntimeError("All selection creation methods failed")
 
         except Exception as e:
             error_msg = f"Failed to create selection from mask: {e}"

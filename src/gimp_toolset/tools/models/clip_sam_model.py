@@ -10,16 +10,28 @@ to avoid loading them in GIMP's Python process until needed.
 
 from pathlib import Path
 from typing import Optional
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Check availability but don't import yet
 try:
     import importlib
     importlib.import_module('torch')
     importlib.import_module('open_clip')
-    importlib.import_module('segment_anything')
-    MODELS_AVAILABLE = True
+    # MobileSAM requires the mobile_sam package (not segment-anything)
+    # The mobile_sam package has the correct architecture for MobileSAM checkpoints
+    try:
+        importlib.import_module('mobile_sam')
+        USE_MOBILE_SAM_PACKAGE = True
+        MODELS_AVAILABLE = True
+    except ImportError:
+        # mobile_sam not installed - models won't work
+        USE_MOBILE_SAM_PACKAGE = False
+        MODELS_AVAILABLE = False
 except ImportError:
     MODELS_AVAILABLE = False
+    USE_MOBILE_SAM_PACKAGE = False
 
 
 class CLIPSAMModel:
@@ -57,11 +69,24 @@ class CLIPSAMModel:
         self._clip_preprocess = None
         self._clip_tokenizer = None
         self._sam_predictor = None
-        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        self._device = None  # Will be determined lazily when needed
+    
+    def _get_device(self):
+        """Get the device (cuda or cpu), determining it lazily."""
+        if self._device is None:
+            import torch
+            self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        return self._device
         
     def _load_clip(self):
         """Load CLIP model for text-image matching."""
+        # Lazy imports
+        import open_clip
+        
         if self._clip_model is None:
+            # Determine device if not already set
+            device = self._get_device()
+            
             # Use ViT-B/32 (equivalent to OpenAI's CLIP ViT-B/32)
             model_name = "ViT-B-32"
             pretrained = "openai"  # Use OpenAI pretrained weights
@@ -72,7 +97,7 @@ class CLIPSAMModel:
                 cache_dir=str(self.models_dir / "clip")
             )
             self._clip_tokenizer = open_clip.get_tokenizer(model_name)
-            self._clip_model = self._clip_model.to(self._device)
+            self._clip_model = self._clip_model.to(device)
             self._clip_model.eval()
         return self._clip_model, self._clip_preprocess, self._clip_tokenizer
     
@@ -80,10 +105,9 @@ class CLIPSAMModel:
         """Load MobileSAM model for segmentation."""
         # Lazy imports
         import torch
-        from segment_anything import sam_model_registry, SamPredictor
         
-        if self._device is None:
-            self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        # Determine device if not already set
+        device = self._get_device()
             
         if self._sam_predictor is None:
             # MobileSAM checkpoint path (models_dir is already clip-sam/)
@@ -94,9 +118,42 @@ class CLIPSAMModel:
                 self._download_mobile_sam(sam_checkpoint)
             
             # Load MobileSAM
-            sam = sam_model_registry["vit_t"](checkpoint=str(sam_checkpoint))
-            sam.to(device=self._device)
-            self._sam_predictor = SamPredictor(sam)
+            # MobileSAM has a different architecture than standard SAM, so it needs special handling
+            try:
+                if USE_MOBILE_SAM_PACKAGE:
+                    # Use mobile_sam package which properly supports MobileSAM architecture
+                    from mobile_sam import sam_model_registry, SamPredictor
+                    model_type = "vit_t"
+                    sam = sam_model_registry[model_type](checkpoint=str(sam_checkpoint))
+                else:
+                    # Standard segment_anything doesn't support MobileSAM architecture
+                    # We need to use the mobile_sam package or handle it differently
+                    logger.warning(
+                        "Standard segment-anything package doesn't support MobileSAM architecture. "
+                        "MobileSAM requires the 'mobile_sam' package. "
+                        "Install it with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
+                    )
+                    raise RuntimeError(
+                        "MobileSAM checkpoint requires the 'mobile_sam' package. "
+                        "The standard 'segment-anything' package cannot load MobileSAM checkpoints. "
+                        "Install with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
+                    )
+                
+                sam.to(device=device)
+                sam.eval()  # Set to evaluation mode
+                self._sam_predictor = SamPredictor(sam)
+                logger.info(f"Loaded MobileSAM using model type: {model_type}")
+            except KeyError as e:
+                raise RuntimeError(
+                    f"MobileSAM model type '{model_type}' not found in SAM registry: {e}. "
+                    f"Available types: {list(sam_model_registry.keys())}"
+                ) from e
+            except Exception as e:
+                raise RuntimeError(
+                    f"Failed to load MobileSAM checkpoint from {sam_checkpoint}: {e}. "
+                    f"Note: MobileSAM requires the 'mobile_sam' package, not 'segment-anything'. "
+                    f"Install with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
+                ) from e
         
         return self._sam_predictor
     
@@ -158,11 +215,14 @@ class CLIPSAMModel:
         clip_model, clip_preprocess, clip_tokenizer = self._load_clip()
         sam_predictor = self._load_sam()
         
+        # Get device
+        device = self._get_device()
+        
         # Convert image to tensor
-        image_tensor = clip_preprocess(image).unsqueeze(0).to(self._device)
+        image_tensor = clip_preprocess(image).unsqueeze(0).to(device)
         
         # Encode text prompt
-        text_tokens = clip_tokenizer([prompt]).to(self._device)
+        text_tokens = clip_tokenizer([prompt]).to(device)
         with torch.no_grad():
             text_features = clip_model.encode_text(text_tokens)
             text_features = text_features / text_features.norm(dim=-1, keepdim=True)

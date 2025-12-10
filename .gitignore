@@ -47,6 +47,7 @@ models/*.onnx
 models/*.h5
 models/checkpoints/
 models/weights/
+models/clip-sam/
 
 # Temporary files
 temp_*
@@ -54,6 +55,9 @@ temp_*
 *.temp
 *.log
 .cache/
+
+# Debug output
+debug/
 
 # OS
 .DS_Store

@@ -26,21 +26,22 @@ class ToolsetPlugin(Gimp.PlugIn):
     """Master plugin that registers all AI tools for GIMP 3.0."""
 
     # Tool registry - maps procedure names to tool modules
+    # These are GIMP-specific wrappers in plugin/gimp_tools/
     _TOOL_REGISTRY = {
         "text-select": {
-            "module": "gimp_toolset.tools.text_select",
+            "module": "gimp_toolset.plugin.gimp_tools.text_select_tool",
             "class": "TextSelectTool",
             "menu_label": "Select by Text Prompt...",
             "menu_path": "<Image>/Filters/AI Tools/Selection/",
         },
         "remove-background": {
-            "module": "gimp_toolset.tools.background_remove",
+            "module": "gimp_toolset.plugin.gimp_tools.background_remove_tool",
             "class": "BackgroundRemoveTool",
             "menu_label": "Remove Background...",
             "menu_path": "<Image>/Filters/AI Tools/Editing/",
         },
         "super-resolution": {
-            "module": "gimp_toolset.tools.super_resolution",
+            "module": "gimp_toolset.plugin.gimp_tools.super_resolution_tool",
             "class": "SuperResolutionTool",
             "menu_label": "Super Resolution / Upscale...",
             "menu_path": "<Image>/Filters/AI Tools/Enhancement/",

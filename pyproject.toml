@@ -30,6 +30,8 @@ dependencies = [
     "pillow>=9.0.0",
     "transformers>=4.30.0",
     "open-clip-torch>=2.20.0",
+    # Note: MobileSAM requires the mobile_sam package, not segment-anything
+    # segment-anything is kept for compatibility but mobile_sam is preferred
     "segment-anything>=1.0",
     "opencv-python>=4.8.0",
     "scikit-image>=0.21.0",
