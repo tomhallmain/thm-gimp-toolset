@@ -28,15 +28,15 @@ if os.environ.get("GIMP_TOOLSET_WORKER_MODE") == "1":
         "simplify_polygon",
     ]
 else:
-    # GIMP environment - import BaseAITool for GIMP wrappers to extend
+    # GIMP environment - import BaseTool for GIMP wrappers to extend
     # Note: Actual tool implementations are in plugin/gimp_tools/
-    from .base_tool import BaseAITool
+    from .base_tool import BaseTool
     from .text_prompt_tool import create_selection_from_prompt
     from .model_manager import ModelManager
     from .selection_converter import mask_to_polygon_coordinates, simplify_polygon
     
     __all__ = [
-        "BaseAITool",
+        "BaseTool",
         "create_selection_from_prompt",
         "ModelManager",
         "mask_to_polygon_coordinates",

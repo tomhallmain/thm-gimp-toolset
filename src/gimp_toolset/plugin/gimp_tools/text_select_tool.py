@@ -9,7 +9,7 @@ import datetime
 from pathlib import Path
 from gi.repository import GObject
 
-from ...tools.base_tool import BaseAITool
+from ...tools.base_tool import BaseTool
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ...utils.logging_setup import get_logger
@@ -17,7 +17,7 @@ from ...utils.logging_setup import get_logger
 logger = get_logger("plugin.gimp_tools.text_select_tool")
 
 
-class TextSelectTool(BaseAITool):
+class TextSelectTool(BaseTool):
     """GIMP-specific wrapper for text-prompted selection tool."""
     
     def get_properties(self):

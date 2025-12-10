@@ -8,10 +8,10 @@ upscaling images while preserving details.
 import os
 from gi.repository import GObject
 
-from .base_tool import BaseAITool
+from .base_tool import BaseTool
 
 
-class SuperResolutionTool(BaseAITool):
+class SuperResolutionTool(BaseTool):
     """AI-powered super-resolution/upscaling tool."""
 
     def get_properties(self):

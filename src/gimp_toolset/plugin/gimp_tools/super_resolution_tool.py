@@ -6,12 +6,12 @@ Handles GIMP UI and delegates AI processing to worker subprocess.
 import os
 from gi.repository import GObject
 
-from ...tools.base_tool import BaseAITool
+from ...tools.base_tool import BaseTool
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 
 
-class SuperResolutionTool(BaseAITool):
+class SuperResolutionTool(BaseTool):
     """GIMP-specific wrapper for super resolution tool."""
     
     def get_properties(self):
@@ -30,7 +30,7 @@ class SuperResolutionTool(BaseAITool):
             "model": (
                 str,
                 "Model",
-                "AI model to use for upscaling",
+                "Model to use for upscaling",
                 "esrgan",
                 GObject.ParamFlags.READWRITE,
             ),

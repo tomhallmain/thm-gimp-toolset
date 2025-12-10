@@ -1,5 +1,5 @@
 """
-Master plugin class that registers all AI tools for GIMP 3.0.
+Master plugin class that registers all tools for GIMP 3.0.
 
 This plugin acts as a registry and dispatcher for all tools in the toolset,
 allowing multiple tools to be exposed through a single plugin installation.
@@ -23,7 +23,7 @@ logger = get_logger("plugin.toolset_plugin")
 
 
 class ToolsetPlugin(Gimp.PlugIn):
-    """Master plugin that registers all AI tools for GIMP 3.0."""
+    """Master plugin that registers all tools for GIMP 3.0."""
 
     # Tool registry - maps procedure names to tool modules
     # These are GIMP-specific wrappers in plugin/gimp_tools/
@@ -32,19 +32,19 @@ class ToolsetPlugin(Gimp.PlugIn):
             "module": "gimp_toolset.plugin.gimp_tools.text_select_tool",
             "class": "TextSelectTool",
             "menu_label": "Select by Text Prompt...",
-            "menu_path": "<Image>/Filters/AI Tools/Selection/",
+            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
         },
         "remove-background": {
             "module": "gimp_toolset.plugin.gimp_tools.background_remove_tool",
             "class": "BackgroundRemoveTool",
             "menu_label": "Remove Background...",
-            "menu_path": "<Image>/Filters/AI Tools/Editing/",
+            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
         },
         "super-resolution": {
             "module": "gimp_toolset.plugin.gimp_tools.super_resolution_tool",
             "class": "SuperResolutionTool",
             "menu_label": "Super Resolution / Upscale...",
-            "menu_path": "<Image>/Filters/AI Tools/Enhancement/",
+            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
         },
     }
 
@@ -83,11 +83,11 @@ class ToolsetPlugin(Gimp.PlugIn):
         procedure.add_menu_path(tool_info["menu_path"])
 
         procedure.set_documentation(
-            f"AI-powered {name.replace('-', ' ')} tool",
-            "Part of GIMP AI Toolset",
+            f"{name.replace('-', ' ')} tool",
+            "Part of THM GIMP Toolset",
             name,
         )
-        procedure.set_attribution("GIMP Toolset Plugin", "", "0.1.0")
+        procedure.set_attribution("THM GIMP Toolset Plugin", "", "0.1.0")
 
         logger.info(f"Successfully created procedure '{name}' with menu path: {tool_info['menu_path']}")
         return procedure

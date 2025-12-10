@@ -8,12 +8,12 @@ based on natural language text prompts.
 import os
 from gi.repository import GObject
 
-from .base_tool import BaseAITool
+from .base_tool import BaseTool
 # Note: text_prompt_tool imports are done inside process() method
 # to avoid loading heavy dependencies in GIMP's Python process
 
 
-class TextSelectTool(BaseAITool):
+class TextSelectTool(BaseTool):
     """Text-prompt based object selection tool."""
 
     def get_properties(self):

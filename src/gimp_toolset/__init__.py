@@ -1,8 +1,8 @@
 """
-GIMP AI Toolset - Collection of AI-powered tools for GIMP.
+THM GIMP Toolset - Collection of tools for GIMP.
 
 A plugin toolkit for GIMP that enables text-prompted image selection
-and other AI-powered tools.
+and other tools.
 """
 
 __version__ = "0.1.0"

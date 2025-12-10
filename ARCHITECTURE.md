@@ -1,18 +1,19 @@
-# GIMP Toolset Architecture
+# THM GIMP Toolset Architecture
 
-This document describes the architecture and design decisions for the GIMP Toolset plugin.
+This document describes the architecture and design decisions for the THM GIMP Toolset plugin.
 
 ## Overview
 
-The GIMP Toolset is built using a **Bridge Pattern** with clear separation between Plugin and Tool layers. This architecture allows for a single plugin installation that provides multiple AI-powered tools, each with its own interface but sharing common infrastructure.
+The THM GIMP Toolset is built using a **Bridge Pattern** with clear separation between Plugin and Tool layers. This architecture allows for a single plugin installation that provides multiple tools, each with its own interface but sharing common infrastructure. Tools run in isolated subprocesses using a local virtual environment, keeping GIMP's Python environment clean.
 
 ## Architecture Principles
 
 1. **One Plugin, Multiple Tools**: A single master plugin registers multiple procedures
-2. **Clean Separation**: Plugin layer handles GIMP interaction, Tool layer handles AI processing
-3. **Extensibility**: Easy to add new tools by creating a class and registering it
-4. **No Global State**: Avoid scattered cache files and configuration files
-5. **Modern Standards**: Uses `pyproject.toml` for dependencies, Python 3.10+, GIMP 3.0 API
+2. **Clean Separation**: Plugin layer handles GIMP interaction, Tool layer handles processing
+3. **Subprocess Isolation**: Tools run in separate Python processes (venv) to avoid dependency conflicts
+4. **Extensibility**: Easy to add new tools by creating a class and registering it
+5. **No Global State**: Avoid scattered cache files and configuration files
+6. **Modern Standards**: Uses `pyproject.toml` for dependencies, Python 3.10+, GIMP 3.0 API
 
 ## Project Structure
 
@@ -26,15 +27,25 @@ gimp-toolset/
 │       │   ├── toolset_plugin.py # Master plugin class
 │       │   ├── dialog_manager.py # Handles tool-specific UIs
 │       │   ├── gimp_bridge.py    # GIMP API interactions
+│       │   ├── worker_interface.py # Subprocess management
+│       │   ├── gimp_tools/       # GIMP-specific tool wrappers
+│       │   │   ├── text_select_tool.py
+│       │   │   ├── background_remove_tool.py
+│       │   │   └── super_resolution_tool.py
 │       │   └── utils.py          # GIMP-specific utilities
 │       └── tools/
 │           ├── __init__.py
 │           ├── base_tool.py      # Abstract base class
 │           ├── text_select.py    # Text prompt selection tool
-│           ├── text_prompt_tool.py    # Core AI logic
+│           ├── text_select_worker.py # Worker subprocess entry point
+│           ├── background_remove.py
+│           ├── background_remove_worker.py
+│           ├── super_resolution.py
+│           ├── super_resolution_worker.py
 │           ├── model_manager.py  # Shared model loading
 │           └── selection_converter.py # Mask → GIMP selection
 ├── models/                       # Local model storage (gitignored)
+├── venv/                         # Local virtual environment (gitignored)
 ├── tests/                        # Unit tests
 ├── scripts/                      # Development utilities
 └── pyproject.toml                # Modern Python packaging
@@ -45,25 +56,33 @@ gimp-toolset/
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant G as GIMP
+    participant G as GIMP (Python)
     participant P as ToolsetPlugin
-    participant T as TextSelectTool
-    participant M as AI Model (e.g., CLIP-SAM)
+    participant W as WorkerInterface
+    participant V as Venv Subprocess
+    participant T as Tool Worker
+    participant M as Model (e.g., CLIP + MobileSAM)
     
     U->>G: Runs "Select by Text Prompt"
     G->>P: Calls plugin.run()
     P->>U: Shows dialog with text input
     U->>P: Enters "dog" and clicks OK
     P->>P: Saves current layer to temp file
-    P->>T: Calls tool.process()
+    P->>W: run_tool_in_subprocess()
+    W->>V: Spawns Python subprocess (venv)
+    V->>T: Calls worker function
     T->>M: Loads model (cached locally)
     T->>M: Query: segment("dog", image)
     M-->>T: Returns segmentation mask
-    T->>T: Converts mask to polygon coordinates
-    T->>P: Returns selection data
-    P->>G: Creates GIMP selection channel
+    T->>T: Saves mask to output file
+    T-->>V: Returns output file paths (JSON)
+    V-->>W: Subprocess completes
+    W-->>P: Returns output files dict
+    P->>G: Creates GIMP selection from mask
     G-->>U: Selection active on image
 ```
+
+**Key Point**: Processing happens in an isolated subprocess using the project's venv, keeping GIMP's Python environment clean and allowing tools to use dependencies that may conflict with GIMP's requirements.
 
 ## Key Components
 
@@ -74,6 +93,7 @@ sequenceDiagram
 - Registers all tools via `_TOOL_REGISTRY`
 - Dynamically loads and runs tools
 - Handles procedure registration with GIMP's PDB
+- Menu path: `Filters > THM GIMP Toolset`
 
 #### DialogManager
 - Creates consistent Gtk-based dialogs
@@ -86,24 +106,36 @@ sequenceDiagram
 - Loads images as layers
 - Abstracts GIMP API interactions
 
+#### WorkerInterface
+- Manages subprocess execution of tools
+- Finds and uses Python executable from venv
+- Creates temporary worker scripts
+- Handles JSON communication between GIMP and subprocess
+- Provides timeout and error handling
+
 ### 2. Tool Layer (`src/gimp_toolset/tools/`)
 
-#### BaseAITool (Abstract Base Class)
+#### BaseTool (Abstract Base Class)
 - Defines common interface for all tools
-- Handles execution flow (dialog → processing → results)
+- Handles execution flow (dialog → subprocess → results)
 - Manages temporary file workspace
 - Provides error handling
+- Delegates processing to worker subprocesses via WorkerInterface
+
+#### Tool Structure
+Each tool has two components:
+1. **GIMP Tool Wrapper** (`plugin/gimp_tools/`): Handles UI, dialog, and GIMP integration
+2. **Worker Function** (`tools/*_worker.py`): Pure Python function that runs in subprocess
 
 #### TextSelectTool
 - Implements text-prompted object selection
-- Uses AI models (CLIP-SAM, OWL-ViT, SEEM)
+- Uses CLIP + MobileSAM for segmentation (lightweight, ~200MB total)
 - Converts masks to GIMP selections
 - Supports threshold and edge refinement
 - Provides user feedback when no selection can be created
 
 #### BackgroundRemoveTool
-- AI-powered background removal
-- Supports transparency or color replacement
+- Background removal with transparency or color replacement
 - Edge smoothing controls
 - Loads results as new layer
 
@@ -134,10 +166,10 @@ The `ToolsetPlugin` uses a registry pattern to manage multiple tools:
 ```python
 _TOOL_REGISTRY = {
     "text-select": {
-        "module": "gimp_toolset.tools.text_select",
+        "module": "gimp_toolset.plugin.gimp_tools.text_select_tool",
         "class": "TextSelectTool",
         "menu_label": "Select by Text Prompt...",
-        "menu_path": "<Image>/Filters/AI Tools/Selection/",
+        "menu_path": "<Image>/Filters/THM GIMP Toolset/",
     },
     # Future tools can be added here easily
 }
@@ -151,7 +183,7 @@ _TOOL_REGISTRY = {
 
 ## Tool Interface
 
-All tools extend `BaseAITool` and implement:
+All tools extend `BaseTool` and implement:
 
 - `get_properties()`: Returns GObject property definitions for UI
 - `get_default_values()`: Returns default parameter values
@@ -171,27 +203,6 @@ The codebase implements comprehensive error handling and validation:
 
 All tools validate inputs early and provide clear error messages to users.
 
-## Critical Improvements Over GIMP-ML
-
-1. **No scattered cache files**: Uses `tempfile.NamedTemporaryFile()` with proper cleanup
-2. **Single responsibility tools**: Each tool does one thing well
-3. **Proper dependency management**: `pyproject.toml` with pinned versions
-4. **No global state**: Avoids the `gimp_ml_config.pkl` pattern
-5. **Modern model choices**: Uses 2023-2024 models, not outdated ones
-6. **Multi-tool architecture**: One plugin, multiple tools (not separate plugins)
-7. **Local venv**: Dependencies isolated in project directory
-
-## Future Enhancements
-
-Potential additions to the toolset:
-
-- **Style Transfer**: Apply artistic styles to images
-- **Inpainting**: AI-powered content removal and filling
-- **Colorization**: Colorize black & white photos
-- **Progress Indicators**: Visual feedback for long-running operations (model loading, processing)
-- **Performance Optimization**: Caching, batch processing, GPU acceleration
-- **Additional Models**: OWL-ViT, SEEM, and other segmentation models
-
 ## Design Decisions
 
 ### GIMP 3.0 Only
@@ -201,9 +212,11 @@ The plugin requires GIMP 3.0 for:
 - More modern plugin architecture
 - Future-proof for new features
 
-### Local Virtual Environment
-Dependencies are managed in a local `venv/` directory:
+### Local Virtual Environment & Subprocess Architecture
+Dependencies are managed in a local `venv/` directory and tools run in isolated subprocesses:
 - **Isolation**: Doesn't interfere with GIMP's Python or system Python
+- **Subprocess Execution**: Tools run in separate Python processes using venv
+- **Dependency Freedom**: Tools can use dependencies that conflict with GIMP's requirements
 - **Development**: Easy to add/remove packages during development
 - **Version Control**: `.gitignore` excludes `venv/`, keeping repo clean
 - **Portability**: Each developer has their own venv
@@ -225,12 +238,25 @@ A launcher script in GIMP's plugin directory:
 
 When adding new tools:
 
-1. **Create Tool Class**: Extend `BaseAITool` and implement required methods
-2. **Register Tool**: Add entry to `ToolsetPlugin._TOOL_REGISTRY`
-3. **Implement Processing**: Add AI model integration in `process()` method
-4. **Handle Results**: Implement `_load_results_to_gimp()` for tool-specific loading
-5. **Add Validation**: Validate inputs and handle errors gracefully
-6. **Test**: Ensure tool works with and without model dependencies
+1. **Create GIMP Tool Wrapper**: Extend `BaseTool` in `plugin/gimp_tools/` and implement required methods
+2. **Create Worker Function**: Implement pure Python worker function in `tools/*_worker.py` that runs in subprocess
+3. **Register Tool**: Add entry to `ToolsetPlugin._TOOL_REGISTRY` pointing to GIMP tool wrapper
+4. **Update Worker Interface**: Add tool name mapping in `WorkerInterface._create_worker_script()`
+5. **Implement Processing**: Add model integration in worker function
+6. **Handle Results**: Implement `_load_results_to_gimp()` in GIMP tool wrapper for tool-specific loading
+7. **Add Validation**: Validate inputs and handle errors gracefully
+8. **Test**: Ensure tool works with and without model dependencies
 
 See existing tools (`TextSelectTool`, `BackgroundRemoveTool`, `SuperResolutionTool`) for examples.
+
+### TODO: Future Enhancements
+
+Potential additions to the toolset:
+
+- **Style Transfer**: Apply artistic styles to images
+- **Inpainting**: Content removal and filling
+- **Colorization**: Colorize black & white photos
+- **Progress Indicators**: Visual feedback for long-running operations (model loading, processing)
+- **Performance Optimization**: Caching, batch processing, GPU acceleration
+- **Additional Models**: OWL-ViT, SEEM, and other segmentation models
 

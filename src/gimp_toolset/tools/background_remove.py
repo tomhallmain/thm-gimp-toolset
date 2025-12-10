@@ -8,10 +8,10 @@ creating transparent backgrounds or replacing them with solid colors.
 import os
 from gi.repository import GObject
 
-from .base_tool import BaseAITool
+from .base_tool import BaseTool
 
 
-class BackgroundRemoveTool(BaseAITool):
+class BackgroundRemoveTool(BaseTool):
     """AI-powered background removal tool."""
 
     def get_properties(self):

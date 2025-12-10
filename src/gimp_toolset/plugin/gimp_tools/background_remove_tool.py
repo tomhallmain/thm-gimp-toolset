@@ -6,12 +6,12 @@ Handles GIMP UI and delegates AI processing to worker subprocess.
 import os
 from gi.repository import GObject
 
-from ...tools.base_tool import BaseAITool
+from ...tools.base_tool import BaseTool
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 
 
-class BackgroundRemoveTool(BaseAITool):
+class BackgroundRemoveTool(BaseTool):
     """GIMP-specific wrapper for background removal tool."""
     
     def get_properties(self):

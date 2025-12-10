@@ -19,7 +19,7 @@ from ..plugin.worker_interface import WorkerInterface
 logger = get_logger("tools.base_tool")
 
 
-class BaseAITool(ABC):
+class BaseTool(ABC):
     """Abstract base class for all AI tools in the toolset."""
 
     @abstractmethod

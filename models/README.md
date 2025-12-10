@@ -1,18 +1,18 @@
 # Models Directory
 
-This directory stores downloaded AI models for the GIMP Toolset plugin.
+This directory stores downloaded models for the THM GIMP Toolset plugin.
 
 ## Model Files
 
 Model files will be automatically downloaded when first used (if model dependencies are installed). The following models are supported:
 
-- **CLIP-SAM**: CLIP + MobileSAM for open-vocabulary segmentation (lightweight, ~40MB)
+- **CLIP + MobileSAM**: CLIP + MobileSAM for open-vocabulary segmentation (lightweight, ~200MB total)
 - **OWL-ViT**: Open-Vocabulary Detection with Vision Transformer (coming soon)
 - **SEEM**: Segment Everything Everywhere Model (coming soon)
 
 ## Installation
 
-To enable AI models, install the optional model dependencies:
+To enable models, install the optional model dependencies:
 
 ```bash
 # Activate venv
@@ -45,7 +45,7 @@ If automatic download fails, you can download MobileSAM manually:
 
 ## Fallback Behavior
 
-If model dependencies are not installed, the plugin will use placeholder models that provide basic functionality (simple rectangular selections). This ensures the plugin works even without AI models installed.
+If model dependencies are not installed, the plugin will use placeholder models that provide basic functionality (simple rectangular selections). This ensures the plugin works even without models installed.
 
 ## Size
 

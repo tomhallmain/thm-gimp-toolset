@@ -1,7 +1,7 @@
 """
 GIMP-specific tool implementations.
 
-These classes extend BaseAITool and handle GIMP UI/interaction.
+These classes extend BaseTool and handle GIMP UI/interaction.
 They delegate AI processing to worker subprocesses.
 """
 

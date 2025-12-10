@@ -1,16 +1,16 @@
-# GIMP Toolset
+# THM GIMP Toolset
 
-A GIMP plugin toolkit that enables text-prompted image selection and other AI-powered tools using modern AI models (CLIP-SAM, OWL-ViT, or SEEM).
+A GIMP plugin toolkit that enables text-prompted image selection and other tools using modern models (CLIP + MobileSAM, OWL-ViT, or SEEM).
 
 ## Features
 
 - **Text-to-Selection**: Describe what you want to select in natural language
-- **Background Removal**: AI-powered automatic background removal with transparency or color replacement
+- **Background Removal**: Automatic background removal with transparency or color replacement
 - **Super Resolution**: Upscale images while preserving details
-- **Modern AI Models**: Uses state-of-the-art segmentation models (CLIP + MobileSAM)
+- **Modern Models**: Uses state-of-the-art segmentation models (CLIP + MobileSAM)
 - **Clean Architecture**: Bridge pattern with clear separation between plugin and tool layers
 - **Easy Installation**: Automated setup with virtual environment management
-- **Extensible**: Easy to add new AI-powered tools
+- **Extensible**: Easy to add new tools
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ cd gimp-toolset
 python scripts/install_to_gimp.py
 
 # 3. Restart GIMP
-# Plugin appears in: Filters > AI Tools > Selection > Select by Text Prompt...
+# Plugin appears in: Filters > THM GIMP Toolset > Select by Text Prompt...
 ```
 
 The installation script automatically:
@@ -65,7 +65,7 @@ pip install -e .
 # OR
 pip install -r requirements.txt
 
-# Install plugin launcher
+# Install models and plugin launcher
 python scripts/install_to_gimp.py
 ```
 
@@ -100,7 +100,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 # Then install project dependencies:
 pip install -e .
 
-# Install MobileSAM package (required for CLIP-SAM model):
+# Install MobileSAM package (required for CLIP + MobileSAM model):
 pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install -r requirements.txt
 ```
 
@@ -219,26 +219,26 @@ The installation creates a launcher script in GIMP's plugin directory that:
 
 ## Available Tools
 
-The plugin provides multiple AI-powered tools accessible from GIMP's menu:
+The plugin provides multiple tools accessible from GIMP's menu:
 
-- **Select by Text Prompt** (`Filters > AI Tools > Selection > Select by Text Prompt...`)
+- **Select by Text Prompt** (`Filters > THM GIMP Toolset > Select by Text Prompt...`)
   - Describe what to select in natural language
   - Adjustable confidence threshold
   - Edge refinement options
 
-- **Remove Background** (`Filters > AI Tools > Editing > Remove Background...`)
+- **Remove Background** (`Filters > THM GIMP Toolset > Remove Background...`)
   - Automatic background removal
   - Option to replace with solid color or transparency
   - Edge smoothing controls
 
-- **Super Resolution / Upscale** (`Filters > AI Tools > Enhancement > Super Resolution / Upscale...`)
+- **Super Resolution / Upscale** (`Filters > THM GIMP Toolset > Super Resolution / Upscale...`)
   - Upscale images 1.5x to 4x
   - Preserve fine details option
   - Multiple model support
 
-## AI Models
+## Models
 
-The plugin requires AI models for core functionality:
+The plugin uses models for core functionality:
 
 - **CLIP + MobileSAM**: Text-prompted segmentation (lightweight, ~200MB total)
 - Models are automatically downloaded on first use
