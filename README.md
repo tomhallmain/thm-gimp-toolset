@@ -28,7 +28,7 @@ cd gimp-toolset
 python scripts/install_to_gimp.py
 
 # 3. Restart GIMP
-# Plugin appears in: Filters > THM GIMP Toolset > Select by Text Prompt...
+# Plugin appears in: Tools > THM GIMP Toolset > Select by Text Prompt...
 ```
 
 The installation script automatically:
@@ -221,17 +221,17 @@ The installation creates a launcher script in GIMP's plugin directory that:
 
 The plugin provides multiple tools accessible from GIMP's menu:
 
-- **Select by Text Prompt** (`Filters > THM GIMP Toolset > Select by Text Prompt...`)
+- **Select by Text Prompt** (`Tools > THM GIMP Toolset > Select by Text Prompt...`)
   - Describe what to select in natural language
   - Adjustable confidence threshold
   - Edge refinement options
 
-- **Remove Background** (`Filters > THM GIMP Toolset > Remove Background...`)
+- **Remove Background** (`Tools > THM GIMP Toolset > Remove Background...`)
   - Automatic background removal
   - Option to replace with solid color or transparency
   - Edge smoothing controls
 
-- **Super Resolution / Upscale** (`Filters > THM GIMP Toolset > Super Resolution / Upscale...`)
+- **Super Resolution / Upscale** (`Tools > THM GIMP Toolset > Super Resolution / Upscale...`)
   - Upscale images 1.5x to 4x
   - Preserve fine details option
   - Multiple model support

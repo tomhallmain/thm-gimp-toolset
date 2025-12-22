@@ -93,7 +93,7 @@ sequenceDiagram
 - Registers all tools via `_TOOL_REGISTRY`
 - Dynamically loads and runs tools
 - Handles procedure registration with GIMP's PDB
-- Menu path: `Filters > THM GIMP Toolset`
+- Menu path: `Tools > THM GIMP Toolset`
 
 #### DialogManager
 - Creates consistent Gtk-based dialogs
@@ -169,7 +169,7 @@ _TOOL_REGISTRY = {
         "module": "thm_gimp_toolset.plugin.gimp_tools.text_select_tool",
         "class": "TextSelectTool",
         "menu_label": "Select by Text Prompt...",
-        "menu_path": "<Image>/Filters/THM GIMP Toolset/",
+        "menu_path": "<Image>/Tools/THM GIMP Toolset/",
     },
     # Future tools can be added here easily
 }

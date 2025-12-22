@@ -32,19 +32,19 @@ class ToolsetPlugin(Gimp.PlugIn):
             "module": "thm_gimp_toolset.plugin.gimp_tools.text_select_tool",
             "class": "TextSelectTool",
             "menu_label": "Select by Text Prompt...",
-            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
+            "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
         "remove-background": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.background_remove_tool",
             "class": "BackgroundRemoveTool",
             "menu_label": "Remove Background...",
-            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
+            "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
         "super-resolution": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool",
             "class": "SuperResolutionTool",
             "menu_label": "Super Resolution / Upscale...",
-            "menu_path": "<Image>/Filters/THM GIMP Toolset/",
+            "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
     }
 
@@ -81,6 +81,7 @@ class ToolsetPlugin(Gimp.PlugIn):
         procedure.set_image_types("*")  # Accept any image type
         procedure.set_menu_label(tool_info["menu_label"])
         procedure.add_menu_path(tool_info["menu_path"])
+        logger.info("Setting menu path: " + str(tool_info["menu_path"]))
 
         procedure.set_documentation(
             f"{name.replace('-', ' ')} tool",

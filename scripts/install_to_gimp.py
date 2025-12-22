@@ -571,7 +571,7 @@ except Exception as e:
     print("Installation complete!")
     print("\nNext steps:")
     print("  1. Restart GIMP")
-    print("  2. The plugin should appear in: Filters > THM GIMP Toolset > Select by Text Prompt...")
+    print("  2. The plugin should appear in: Tools > THM GIMP Toolset > Select by Text Prompt...")
     print("\nTo activate the virtual environment for development:")
     if platform.system() == "Windows":
         print(f"     {project_root / 'venv' / 'Scripts' / 'activate'}")
