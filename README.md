@@ -111,6 +111,22 @@ pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install
 
 **To add a dependency**: Update `pyproject.toml` (and optionally `requirements.txt` for core dependencies)
 
+
+## Assigning a Keyboard Shortcut
+
+In GIMP 3, complete the following steps to assign a tool from this plugin to a keyboard shortcut:
+- Navigate to Edit > Keyboard Shortcuts
+- In the popup window, search for the tool name, for example `text-select`
+- Assign the shortcut by clicking into the shortcut column and save.
+
+In choosing the keyboard shortcut, remember that GIMP has quite a few keybinds already registered for its internal methods. It is adviseable to find a keybind that will not conflict with any existing ones, for example `Ctrl+Alt+S` for text-select (in most cases).
+
+| Category & Likelihood | Suggested Key Combinations |
+|-----------------------|----------------------------|
+| Most Available (Complex combos) | Ctrl+Alt+[Letter/Number], Ctrl+Shift+Alt+[Key] |
+| Often Available (Ctrl+Shift combos) | Ctrl+Shift+[E, J, K, L, N, Q, U, Y], Ctrl+Shift+[F1-F12] |
+
+
 ## Project Structure
 
 ```
