@@ -12,6 +12,7 @@ from gi.repository import GObject
 from ...tools.base_tool import BaseTool
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
+from ..prompt_history_store import PromptHistoryStore
 from ...utils.logging_setup import get_logger
 
 logger = get_logger("plugin.gimp_tools.text_select_tool")
@@ -19,6 +20,9 @@ logger = get_logger("plugin.gimp_tools.text_select_tool")
 
 class TextSelectTool(BaseTool):
     """GIMP-specific wrapper for text-prompted selection tool."""
+    
+    HISTORY_PARAM_NAME = "prompt-history"
+    HISTORY_TOOL_KEY = "text_select"
     
     def get_properties(self):
         """
@@ -81,16 +85,66 @@ class TextSelectTool(BaseTool):
         Returns:
             Dictionary of parameters from dialog, or None if cancelled
         """
-        from ..dialog_manager import DialogManager
-        
         properties = self.get_properties()
         default_values = self.get_default_values()
-        
-        return DialogManager.create_parameter_dialog(
+
+        # Load persisted request history to pre-populate the form.
+        history_store = PromptHistoryStore(
+            tool_key=self.HISTORY_TOOL_KEY,
+            primary_field="text-prompt",
+        )
+        most_recent = history_store.get_most_recent_request()
+        if most_recent:
+            recent_prompt = str(most_recent.get("text-prompt", "")).strip()
+            if recent_prompt:
+                default_values["text-prompt"] = recent_prompt
+            try:
+                default_values["threshold"] = float(
+                    most_recent.get("threshold", default_values["threshold"])
+                )
+            except (TypeError, ValueError):
+                pass
+
+        # Add dropdown control for historical prompts.
+        # Keep default as empty string to avoid accidental selection confusion.
+        properties[self.HISTORY_PARAM_NAME] = (
+            "select",
+            "Prompt History",
+            "Select a previously used prompt (optional)",
+            "",
+            GObject.ParamFlags.READWRITE,
+        )
+        history_options = [""] + history_store.get_most_frequent_values(
+            limit=history_store.max_display_entries
+        )
+        default_values[self.HISTORY_PARAM_NAME] = ""
+
+        result = DialogManager.create_parameter_dialog(
             title="Text Selection Tool",
             properties=properties,
-            default_values=default_values
+            default_values=default_values,
+            select_options={self.HISTORY_PARAM_NAME: history_options},
+            linked_fields={
+                self.HISTORY_PARAM_NAME: {
+                    "target": "text-prompt",
+                    "ignore_empty": True,
+                }
+            },
         )
+
+        if not result:
+            return result
+
+        # UI-only field should not be forwarded to worker parameters.
+        result.pop(self.HISTORY_PARAM_NAME, None)
+
+        # Persist request for future defaults and frequency-ranked history.
+        try:
+            history_store.record_request(result)
+        except Exception as exc:
+            logger.warning("Failed to persist prompt history: %s", exc)
+
+        return result
     
     def _load_results_to_gimp(self, image, output_files):
         """

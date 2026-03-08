@@ -17,7 +17,12 @@ class DialogManager:
 
     @staticmethod
     def create_parameter_dialog(
-        title, properties, default_values, parent_window=None
+        title,
+        properties,
+        default_values,
+        parent_window=None,
+        select_options=None,
+        linked_fields=None,
     ):
         """
         Create a dialog with multiple parameters based on property definitions.
@@ -27,6 +32,8 @@ class DialogManager:
             properties: Dictionary mapping parameter names to GObject property definitions
             default_values: Dictionary mapping parameter names to default values
             parent_window: Optional parent Gtk window
+            select_options: Optional dict mapping param names to select values
+            linked_fields: Optional dict for source->target field updates
 
         Returns:
             Dictionary of parameter values, or None if cancelled
@@ -59,6 +66,8 @@ class DialogManager:
 
         # Store widgets to retrieve values later
         widgets = {}
+        select_options = select_options or {}
+        linked_fields = linked_fields or {}
 
         row = 0
         for param_name, param_def in properties.items():
@@ -132,6 +141,25 @@ class DialogManager:
                 grid.attach(check, 1, row, 1, 1)
                 widgets[param_name] = check
 
+            elif param_type == "select":
+                # Dropdown selector for pre-defined string options
+                combo = Gtk.ComboBoxText()
+                options = select_options.get(param_name, [])
+                for option in options:
+                    option_text = str(option)
+                    combo.append(option_text, option_text)
+
+                default_text = str(param_default) if param_default is not None else ""
+                if options:
+                    combo.set_active_id(default_text)
+                    if combo.get_active() < 0:
+                        combo.set_active(0)
+                if param_desc:
+                    combo.set_tooltip_text(param_desc)
+                combo.set_hexpand(True)
+                grid.attach(combo, 1, row, 1, 1)
+                widgets[param_name] = combo
+
             else:
                 # Fallback: text entry for unknown types
                 entry = Gtk.Entry()
@@ -141,6 +169,34 @@ class DialogManager:
                 widgets[param_name] = entry
 
             row += 1
+
+        # Wire field-link behavior after all widgets are created.
+        # Example use: selecting a history dropdown value populates text entry.
+        for source_name, link_config in linked_fields.items():
+            source_widget = widgets.get(source_name)
+            if not isinstance(source_widget, Gtk.ComboBoxText):
+                continue
+
+            target_name = link_config.get("target")
+            ignore_empty = bool(link_config.get("ignore_empty", True))
+            target_widget = widgets.get(target_name)
+            if not isinstance(target_widget, Gtk.Entry):
+                continue
+
+            def on_combo_changed(combo, entry_widget, skip_empty):
+                selected = combo.get_active_id()
+                if selected is None:
+                    selected = combo.get_active_text() or ""
+                if skip_empty and not selected:
+                    return
+                entry_widget.set_text(selected)
+
+            source_widget.connect(
+                "changed",
+                on_combo_changed,
+                target_widget,
+                ignore_empty,
+            )
 
         # Show all widgets
         grid.show_all()
@@ -160,6 +216,11 @@ class DialogManager:
                     result[param_name] = widget.get_value()
                 elif isinstance(widget, Gtk.CheckButton):
                     result[param_name] = widget.get_active()
+                elif isinstance(widget, Gtk.ComboBoxText):
+                    selected = widget.get_active_id()
+                    if selected is None:
+                        selected = widget.get_active_text() or ""
+                    result[param_name] = selected
                 else:
                     # Fallback
                     result[param_name] = str(widget)

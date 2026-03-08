@@ -9,10 +9,14 @@ from gi.repository import GObject
 from ...tools.base_tool import BaseTool
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
+from ..prompt_history_store import PromptHistoryStore
 
 
 class SuperResolutionTool(BaseTool):
     """GIMP-specific wrapper for super resolution tool."""
+    
+    HISTORY_PARAM_NAME = "model-history"
+    HISTORY_TOOL_KEY = "super_resolution"
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
@@ -55,12 +59,56 @@ class SuperResolutionTool(BaseTool):
         """Create and show tool-specific dialog."""
         properties = self.get_properties()
         default_values = self.get_default_values()
-        
-        return DialogManager.create_parameter_dialog(
+
+        history_store = PromptHistoryStore(
+            tool_key=self.HISTORY_TOOL_KEY,
+            primary_field="model",
+        )
+
+        # Pre-populate all known fields from the last request.
+        most_recent = history_store.get_most_recent_request()
+        if most_recent:
+            for key in default_values:
+                if key in most_recent:
+                    default_values[key] = most_recent[key]
+
+        # Optional dropdown for quick model reuse.
+        properties[self.HISTORY_PARAM_NAME] = (
+            "select",
+            "Model History",
+            "Select a previously used model (optional)",
+            "",
+            GObject.ParamFlags.READWRITE,
+        )
+        default_values[self.HISTORY_PARAM_NAME] = ""
+        model_options = [""] + history_store.get_most_frequent_values(
+            limit=history_store.max_display_entries
+        )
+
+        result = DialogManager.create_parameter_dialog(
             title="Super Resolution / Upscale",
             properties=properties,
-            default_values=default_values
+            default_values=default_values,
+            select_options={self.HISTORY_PARAM_NAME: model_options},
+            linked_fields={
+                self.HISTORY_PARAM_NAME: {
+                    "target": "model",
+                    "ignore_empty": True,
+                }
+            },
         )
+
+        if not result:
+            return result
+
+        result.pop(self.HISTORY_PARAM_NAME, None)
+
+        try:
+            history_store.record_request(result)
+        except Exception:
+            pass
+
+        return result
     
     def _load_results_to_gimp(self, image, output_files):
         """Load upscaled image back into GIMP as a new layer."""
