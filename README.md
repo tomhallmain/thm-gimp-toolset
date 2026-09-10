@@ -172,6 +172,10 @@ Tests are split into two directories:
 - `tests/integration/`: runs the real worker subprocess or uses the real
   ML packages, and skips when they are absent.
 
+The real-model text-select test is opt-in, because open_clip may download
+CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
+also needs `models/clip-sam/sam/mobile_sam.pt`.
+
 ### Code Formatting
 
 ```bash

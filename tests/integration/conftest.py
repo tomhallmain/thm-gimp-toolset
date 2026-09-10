@@ -12,8 +12,14 @@ MOBILE_SAM_CHECKPOINT = PROJECT_ROOT / "models" / "clip-sam" / "sam" / "mobile_s
 
 @pytest.fixture
 def child_python(monkeypatch):
-    """Run the worker subprocess under the interpreter running the tests."""
+    """
+    Run the worker subprocess under the interpreter running the tests, with
+    src/ on its PYTHONPATH so these tests don't depend on how the package
+    was installed. The worker's own path handling has a unit test.
+    """
     monkeypatch.setenv("GIMP_TOOLSET_PYTHON", sys.executable)
+    pythonpath = [str(PROJECT_ROOT / "src"), os.environ.get("PYTHONPATH", "")]
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, pythonpath)))
     return sys.executable
 
 

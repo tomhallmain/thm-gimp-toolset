@@ -3,49 +3,10 @@
 import itertools
 import shutil
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-import numpy as np
 import pytest
-from PIL import Image
-
-
-@pytest.fixture
-def png_factory(tmp_path):
-    """
-    Return ``make(kind, size=(64, 64), name=None)``, which writes a PNG under
-    ``tmp_path`` and returns its path.
-
-    Kinds: ``noise`` (RGB), ``uniform`` (mid-grey RGB), ``sparse_dot`` (white
-    RGB with a row of 10 black pixels), ``rgba_shape`` (transparent with an
-    opaque red square, side 1/10 of the shorter edge), ``transparent``.
-    """
-    rng = np.random.default_rng(0)
-    counter = itertools.count()
-
-    def make(kind, size=(64, 64), name=None):
-        width, height = size
-        if kind == "noise":
-            pixels = rng.integers(0, 256, (height, width, 3), dtype=np.uint8)
-        elif kind == "uniform":
-            pixels = np.full((height, width, 3), 128, dtype=np.uint8)
-        elif kind == "sparse_dot":
-            pixels = np.full((height, width, 3), 255, dtype=np.uint8)
-            pixels[height // 2, : min(10, width)] = 0
-        elif kind == "rgba_shape":
-            pixels = np.zeros((height, width, 4), dtype=np.uint8)
-            side = max(1, min(width, height) // 10)
-            top, left = (height - side) // 2, (width - side) // 2
-            pixels[top : top + side, left : left + side] = (255, 0, 0, 255)
-        elif kind == "transparent":
-            pixels = np.zeros((height, width, 4), dtype=np.uint8)
-        else:
-            raise ValueError(f"unknown png_factory kind: {kind}")
-        path = tmp_path / (name or f"{kind}_{next(counter)}.png")
-        Image.fromarray(pixels).save(path)
-        return path
-
-    return make
 
 
 @pytest.fixture
@@ -104,3 +65,16 @@ def history_path(monkeypatch, tmp_path):
     path = tmp_path / "prompt_history.json"
     monkeypatch.setattr(PromptHistoryStore, "_get_history_path", lambda self: path)
     return path
+
+
+@pytest.fixture
+def fake_clock(monkeypatch):
+    """
+    Give PromptHistoryStore a strictly increasing clock, so recency order
+    doesn't depend on timer resolution (consecutive time.time() calls can
+    return the same value on Windows).
+    """
+    from thm_gimp_toolset.plugin import prompt_history_store
+
+    ticks = itertools.count(1_000_000.0)
+    monkeypatch.setattr(prompt_history_store, "time", SimpleNamespace(time=lambda: next(ticks)))

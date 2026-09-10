@@ -1,0 +1,155 @@
+"""Unit tests for WorkerInterface with the subprocess mocked."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from thm_gimp_toolset.plugin import worker_interface
+from thm_gimp_toolset.plugin.worker_interface import WorkerInterface
+
+SRC_DIR = Path(worker_interface.__file__).resolve().parents[2]
+
+
+class _FakeRun:
+    """Stand-in for subprocess.run: records calls, returns ``reply(...)`` or raises ``error``."""
+
+    def __init__(self):
+        self.calls = []
+        self.returncode = 0
+        self.stdout = ""
+        self.error = None
+
+    def __call__(self, args, **kwargs):
+        self.calls.append((args, kwargs))
+        if self.error is not None:
+            raise self.error
+        return subprocess.CompletedProcess(args, self.returncode, stdout=self.stdout, stderr="")
+
+    def reply(self, payload, returncode=0):
+        self.stdout = json.dumps(payload)
+        self.returncode = returncode
+
+
+@pytest.fixture
+def fake_run(monkeypatch):
+    fake = _FakeRun()
+    monkeypatch.setattr(worker_interface.subprocess, "run", fake)
+    monkeypatch.setattr(WorkerInterface, "get_python_executable", staticmethod(lambda: sys.executable))
+    return fake
+
+
+def _run_tool(tmp_path):
+    return WorkerInterface.run_tool_in_subprocess(
+        "text_select", str(tmp_path / "in.png"), {"text-prompt": "a dog"}, str(tmp_path)
+    )
+
+
+def test_success_returns_outputs(fake_run, tmp_path, png_factory):
+    outputs = {
+        "mask": str(png_factory("uniform")),
+        "points": [[1, 2]],
+        "missing": str(tmp_path / "not-written.png"),
+    }
+    fake_run.reply({"success": True, "outputs": outputs})
+
+    assert _run_tool(tmp_path) == outputs
+
+
+def test_worker_error_is_raised_with_its_message(fake_run, tmp_path):
+    fake_run.reply({"success": False, "error": "boom"}, returncode=1)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        _run_tool(tmp_path)
+
+
+def test_unsuccessful_result_with_zero_exit_raises(fake_run, tmp_path):
+    fake_run.reply({"success": False, "error": "boom"})
+
+    with pytest.raises(RuntimeError):
+        _run_tool(tmp_path)
+
+
+def test_non_json_output_raises(fake_run, tmp_path):
+    fake_run.stdout = "not json"
+
+    with pytest.raises(RuntimeError):
+        _run_tool(tmp_path)
+
+
+def test_timeout_raises(fake_run, tmp_path):
+    fake_run.error = subprocess.TimeoutExpired(cmd="python", timeout=300)
+
+    with pytest.raises(RuntimeError):
+        _run_tool(tmp_path)
+
+
+@pytest.mark.parametrize("fails", [False, True], ids=["success", "failure"])
+def test_worker_script_is_removed(fake_run, tmp_path, fails):
+    if fails:
+        fake_run.reply({"success": False, "error": "boom"}, returncode=1)
+    else:
+        fake_run.reply({"success": True, "outputs": {}})
+
+    try:
+        _run_tool(tmp_path)
+    except RuntimeError:
+        pass
+
+    script = fake_run.calls[0][0][1]
+    assert not os.path.exists(script)
+
+
+def test_python_executable_from_environment(monkeypatch):
+    monkeypatch.setenv("GIMP_TOOLSET_PYTHON", sys.executable)
+
+    assert WorkerInterface.get_python_executable() == sys.executable
+
+
+def test_python_executable_falls_back_to_project_venv(monkeypatch):
+    monkeypatch.delenv("GIMP_TOOLSET_PYTHON", raising=False)
+    monkeypatch.setattr(
+        worker_interface.Path,
+        "exists",
+        lambda self: self.parts[-3:] == ("venv", "Scripts", "python.exe"),
+    )
+
+    result = WorkerInterface.get_python_executable()
+
+    assert result.endswith(os.path.join("venv", "Scripts", "python.exe"))
+
+
+def test_no_python_executable_found(monkeypatch):
+    monkeypatch.delenv("GIMP_TOOLSET_PYTHON", raising=False)
+    monkeypatch.setattr(worker_interface.Path, "exists", lambda self: False)
+
+    def no_interpreter(*args, **kwargs):
+        raise FileNotFoundError(args[0][0])
+
+    monkeypatch.setattr(worker_interface.subprocess, "run", no_interpreter)
+
+    assert WorkerInterface.get_python_executable() is None
+
+
+def test_run_without_python_executable_raises(monkeypatch, tmp_path):
+    monkeypatch.setattr(WorkerInterface, "get_python_executable", staticmethod(lambda: None))
+
+    with pytest.raises(RuntimeError):
+        _run_tool(tmp_path)
+
+
+@pytest.mark.xfail(
+    reason="the worker environment is inherited unchanged, so the worker only finds the "
+    "package through an editable install"
+)
+def test_worker_environment_points_at_src(fake_run, tmp_path):
+    fake_run.reply({"success": True, "outputs": {}})
+
+    _run_tool(tmp_path)
+
+    env = fake_run.calls[0][1].get("env") or {}
+    assert str(SRC_DIR) in env.get("PYTHONPATH", "").split(os.pathsep)
+    assert env.get("GIMP_TOOLSET_WORKER_MODE") == "1"

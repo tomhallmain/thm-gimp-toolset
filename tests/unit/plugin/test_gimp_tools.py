@@ -1,0 +1,156 @@
+"""Unit tests for the GIMP tool wrappers' dialogs and result loading."""
+
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+from tests import gi_stub
+from tests.helpers import FakePDB, pdb_result
+from thm_gimp_toolset.plugin.dialog_manager import DialogManager
+from thm_gimp_toolset.plugin.gimp_bridge import GimpBridge
+from thm_gimp_toolset.plugin.gimp_tools.background_remove_tool import BackgroundRemoveTool
+from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolutionTool
+from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
+from thm_gimp_toolset.plugin.prompt_history_store import PromptHistoryStore
+
+
+@pytest.fixture
+def parameter_dialog(monkeypatch):
+    """Replace DialogManager.create_parameter_dialog: set ``.result``, read ``.kwargs``."""
+    state = SimpleNamespace(result=None, kwargs=None)
+
+    def fake(**kwargs):
+        state.kwargs = kwargs
+        return state.result
+
+    monkeypatch.setattr(DialogManager, "create_parameter_dialog", staticmethod(fake))
+    return state
+
+
+def _open_dialog(tool):
+    return tool.create_dialog(None, None, None, 0, [])
+
+
+def _changed(value):
+    if isinstance(value, bool):
+        return not value
+    if isinstance(value, (int, float)):
+        return value + 1
+    return f"{value}-changed"
+
+
+def _text_select_history():
+    return PromptHistoryStore(tool_key=TextSelectTool.HISTORY_TOOL_KEY, primary_field="text-prompt")
+
+
+# --- create_dialog ----------------------------------------------------------
+
+
+def test_text_select_dialog_prefills_from_history_and_records_request(
+    history_path, fake_clock, parameter_dialog
+):
+    _text_select_history().record_request({"text-prompt": "dog", "threshold": 0.3})
+    history_key = TextSelectTool.HISTORY_PARAM_NAME
+    parameter_dialog.result = {
+        "text-prompt": "horse",
+        "threshold": 0.6,
+        "refine-edges": True,
+        history_key: "dog",
+    }
+
+    result = _open_dialog(TextSelectTool())
+
+    defaults = parameter_dialog.kwargs["default_values"]
+    assert (defaults["text-prompt"], defaults["threshold"]) == ("dog", 0.3)
+    options = parameter_dialog.kwargs["select_options"][history_key]
+    assert options[0] == ""
+    assert "dog" in options
+    assert history_key not in result
+    assert _text_select_history().get_most_recent_request()["text-prompt"] == "horse"
+
+
+def test_cancelled_text_select_dialog_records_nothing(history_path, fake_clock, parameter_dialog):
+    parameter_dialog.result = None
+
+    assert _open_dialog(TextSelectTool()) is None
+    assert _text_select_history().get_most_recent_request() is None
+
+
+@pytest.mark.parametrize(
+    "tool_class, primary_field",
+    [(BackgroundRemoveTool, "method"), (SuperResolutionTool, "model")],
+)
+def test_dialog_prefills_every_known_field_from_history(
+    history_path, fake_clock, parameter_dialog, tool_class, primary_field
+):
+    tool = tool_class()
+    stored = {key: _changed(value) for key, value in tool.get_default_values().items()}
+    PromptHistoryStore(tool_key=tool.HISTORY_TOOL_KEY, primary_field=primary_field).record_request(stored)
+    parameter_dialog.result = {**stored, tool.HISTORY_PARAM_NAME: ""}
+
+    result = _open_dialog(tool)
+
+    defaults = parameter_dialog.kwargs["default_values"]
+    assert {key: defaults[key] for key in stored} == stored
+    assert tool.HISTORY_PARAM_NAME not in result
+
+
+# --- _load_results_to_gimp --------------------------------------------------
+
+
+def test_text_select_loads_mask_as_selection(monkeypatch, png_factory):
+    calls = []
+    monkeypatch.setattr(
+        GimpBridge,
+        "create_selection_from_mask",
+        staticmethod(lambda image, mask_path: calls.append((image, mask_path))),
+    )
+    image, mask_path = MagicMock(name="image"), str(png_factory("uniform"))
+
+    TextSelectTool()._load_results_to_gimp(image, {"mask": mask_path})
+
+    assert calls == [(image, mask_path)]
+
+
+def test_background_remove_requires_output_image(tmp_path):
+    with pytest.raises(RuntimeError):
+        BackgroundRemoveTool()._load_results_to_gimp(
+            MagicMock(), {"image": str(tmp_path / "missing.png")}
+        )
+
+
+def test_background_remove_loads_output_as_layer(monkeypatch, png_factory):
+    calls = []
+    monkeypatch.setattr(
+        GimpBridge,
+        "load_image_as_layer",
+        staticmethod(lambda image, path, name=None: calls.append((image, path)) or MagicMock()),
+    )
+    image, output = MagicMock(name="image"), str(png_factory("noise"))
+
+    BackgroundRemoveTool()._load_results_to_gimp(image, {"image": output})
+
+    assert calls == [(image, output)]
+
+
+@pytest.mark.xfail(
+    reason="the upscaled result is added as a layer larger than the source canvas "
+    "rather than opened as a new image"
+)
+def test_super_resolution_opens_result_as_new_image(monkeypatch, png_factory):
+    added_layers = []
+    monkeypatch.setattr(
+        GimpBridge,
+        "load_image_as_layer",
+        staticmethod(lambda *args: added_layers.append(args) or MagicMock()),
+    )
+    pdb = FakePDB({"file-png-load": pdb_result(gi_stub.PDBStatusType.SUCCESS, MagicMock())})
+    monkeypatch.setattr(GimpBridge, "_get_pdb", staticmethod(lambda: pdb))
+
+    SuperResolutionTool()._load_results_to_gimp(
+        MagicMock(name="image"), {"image": str(png_factory("noise"))}
+    )
+
+    assert added_layers == []
+    assert gi_stub.Gimp.Display.new.call_count == 1

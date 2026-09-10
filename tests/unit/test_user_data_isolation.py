@@ -2,14 +2,10 @@
 
 import logging
 import os
-from pathlib import Path
 
+from tests.helpers import is_under
 from thm_gimp_toolset.plugin.prompt_history_store import PromptHistoryStore
 from thm_gimp_toolset.utils.logging_setup import get_logger
-
-
-def _is_under(path, directory):
-    return Path(path).resolve().is_relative_to(directory.resolve())
 
 
 def test_all_project_log_files_are_under_user_data_dir(user_data_dir):
@@ -24,10 +20,10 @@ def test_all_project_log_files_are_under_user_data_dir(user_data_dir):
         if isinstance(handler, logging.FileHandler) and handler.baseFilename != null_device
     ]
     assert log_files
-    outside = [entry for entry in log_files if not _is_under(entry[2], user_data_dir)]
+    outside = [entry for entry in log_files if not is_under(entry[2], user_data_dir)]
     assert not outside, f"log files outside {user_data_dir}: {outside}"
 
 
 def test_default_prompt_history_path_is_under_user_data_dir(user_data_dir):
     store = PromptHistoryStore(tool_key="isolation_check", primary_field="value")
-    assert _is_under(store._history_path, user_data_dir)
+    assert is_under(store._history_path, user_data_dir)
