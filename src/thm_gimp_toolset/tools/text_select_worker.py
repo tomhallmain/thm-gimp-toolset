@@ -16,7 +16,8 @@ def text_select_process(image_path, parameters, output_dir):
         parameters: Dictionary containing:
             - text-prompt: Text description of what to select
             - threshold: Confidence threshold (0.0-1.0)
-            - refine-edges: Whether to refine edges
+            - refine-edges: Whether to refine edges. Pending completion:
+              accepted but not yet applied to the mask.
         output_dir: Directory to save output files
     
     Returns:

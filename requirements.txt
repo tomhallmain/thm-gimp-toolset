@@ -1,6 +1,7 @@
-# Core dependencies (required)
-# Source of truth: pyproject.toml
-# To install: pip install -e .  (reads from pyproject.toml)
+# Mirrors pyproject.toml: [project.dependencies], then the "dev" extra.
+# Keep the two in sync (scripts/generate_requirements.py regenerates this
+# file from pyproject.toml, without these notes).
+# To install: pip install -e ".[dev]"  (reads pyproject.toml)
 # Or: pip install -r requirements.txt
 #
 # IMPORTANT: Install PyTorch separately first based on your system:
@@ -16,5 +17,8 @@ segment-anything>=1.0
 opencv-python>=4.8.0
 scikit-image>=0.21.0
 
-# Development dependencies (optional): pip install -e '.[dev]'
-
+# Development dependencies (pyproject.toml "dev" extra)
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+flake8>=6.0.0

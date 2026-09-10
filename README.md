@@ -71,7 +71,7 @@ python scripts/install_to_gimp.py
 
 ### About Dependencies
 
-This project uses **`pyproject.toml`** as the source of truth for dependencies (modern Python standard, PEP 621). A **`requirements.txt`** file is also provided for convenience with core dependencies only.
+This project uses **`pyproject.toml`** as the source of truth for dependencies (modern Python standard, PEP 621). A **`requirements.txt`** file is also provided for convenience. It mirrors `pyproject.toml`: the core dependencies followed by the `dev` extra (pytest and tools).
 
 **Important: PyTorch Installation**
 
@@ -107,9 +107,9 @@ pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install
 **Dependency Categories:**
 - **Core dependencies** (required): Listed in `pyproject.toml` under `[project.dependencies]` and `requirements.txt`
 - **PyTorch** (required, install separately): Must be installed based on your system - see above
-- **Development dependencies** (optional): Listed in `pyproject.toml` under `[project.optional-dependencies.dev]` - only needed for development/testing
+- **Development dependencies** (optional): Listed in `pyproject.toml` under `[project.optional-dependencies.dev]` and at the end of `requirements.txt` - only needed for development/testing (includes pytest)
 
-**To add a dependency**: Update `pyproject.toml` (and optionally `requirements.txt` for core dependencies)
+**To add a dependency**: Update `pyproject.toml`, then `requirements.txt` to match (or regenerate it with `python scripts/generate_requirements.py`)
 
 
 ## Assigning a Keyboard Shortcut
@@ -136,9 +136,9 @@ gimp-toolset/
 │   ├── plugin/              # GIMP interface layer
 │   └── tools/               # ML processing layer
 ├── models/                  # Local model storage (gitignored)
-├── tests/                   # Unit tests
+├── tests/                   # unit/ and integration/ tests
 ├── scripts/                 # Development utilities
-└── thm_gimp_toolset.py      # Plugin entry point
+└── thm_gimp_toolset_entry.py  # Plugin entry point
 ```
 
 ## Development
@@ -158,8 +158,19 @@ Since the plugin uses your local source code and venv:
 venv\Scripts\activate  # Windows
 source venv/bin/activate  # Unix/Mac
 
-pytest
+# Dev extras include pytest
+pip install -e ".[dev]"
+
+python scripts/run_tests.py                  # all tests
+python scripts/run_tests.py tests/unit       # unit tests only
+python scripts/run_tests.py -m integration   # integration tests only
 ```
+
+Tests are split into two directories:
+- `tests/unit/`: runs in-process, without GIMP. GIMP's Python bindings are
+  replaced by `tests/gi_stub.py`.
+- `tests/integration/`: runs the real worker subprocess or uses the real
+  ML packages, and skips when they are absent.
 
 ### Code Formatting
 

@@ -34,4 +34,3 @@ def test_mask_to_polygon_coordinates():
 
     # Should return a list (may be empty in placeholder implementation)
     assert isinstance(polygons, list)
-
