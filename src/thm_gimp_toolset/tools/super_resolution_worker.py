@@ -26,9 +26,9 @@ def super_resolution_process(image_path, parameters, output_dir):
     image = Image.open(image_path)
     
     # Simple placeholder: bicubic upscaling (will be replaced with actual AI)
-    scale_factor = parameters.get("scale_factor", 2)
+    scale_factor = float(parameters.get("scale-factor", 2))
     width, height = image.size
-    new_size = (width * scale_factor, height * scale_factor)
+    new_size = (max(1, round(width * scale_factor)), max(1, round(height * scale_factor)))
     upscaled = image.resize(new_size, Image.Resampling.BICUBIC)
     
     # Save result

@@ -149,7 +149,7 @@ Each tool has two components:
 - Handles model downloading and caching
 - Manages model lifecycle
 - Stores models in `models/` directory
-- Falls back to placeholder models if dependencies unavailable
+- Raises an error if the CLIP-SAM dependencies are missing or loading fails; placeholder models only stand in for unimplemented models (OWL-ViT, SEEM)
 - Validates model loading and provides clear error messages
 
 #### SelectionConverter
@@ -199,7 +199,7 @@ The codebase implements comprehensive error handling and validation:
 - **Error Propagation**: Exceptions include context and chain properly
 - **User Feedback**: Informative dialogs for failures and empty results
 - **Empty State Handling**: Graceful handling of empty masks, no polygons, etc.
-- **Model Loading**: Fallback to placeholder models if dependencies unavailable
+- **Model Loading**: A failed model load raises an error that is shown to the user
 
 All tools validate inputs early and provide clear error messages to users.
 
@@ -231,7 +231,7 @@ A launcher script in GIMP's plugin directory:
 ### Error Handling Strategy
 - **Fail Fast**: Validate inputs early with clear error messages
 - **User Feedback**: Informative dialogs explain failures and suggest solutions
-- **Graceful Degradation**: Tools work with placeholder functionality if models unavailable
+- **Visible Failures**: A missing or broken model is reported as an error, not replaced by placeholder output
 - **Exception Chaining**: Errors include context for debugging
 
 ## Development Guidelines

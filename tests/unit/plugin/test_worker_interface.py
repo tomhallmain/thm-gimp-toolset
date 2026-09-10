@@ -141,10 +141,6 @@ def test_run_without_python_executable_raises(monkeypatch, tmp_path):
         _run_tool(tmp_path)
 
 
-@pytest.mark.xfail(
-    reason="the worker environment is inherited unchanged, so the worker only finds the "
-    "package through an editable install"
-)
 def test_worker_environment_points_at_src(fake_run, tmp_path):
     fake_run.reply({"success": True, "outputs": {}})
 

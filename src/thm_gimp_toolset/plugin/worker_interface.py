@@ -93,7 +93,8 @@ class WorkerInterface:
                 capture_output=True,
                 text=True,
                 timeout=300,  # 5 minute timeout
-                cwd=str(Path(__file__).parent.parent.parent.parent)
+                cwd=str(Path(__file__).parent.parent.parent.parent),
+                env=WorkerInterface._worker_environment(),
             )
             
             logger.debug(f"Subprocess stdout: {result.stdout[:500]}")
@@ -153,32 +154,34 @@ class WorkerInterface:
                 pass
     
     @staticmethod
+    def _worker_environment():
+        """
+        Environment for the worker: src/ first on PYTHONPATH, so its imports
+        don't depend on how the package was installed, and worker mode set,
+        so the package skips its GIMP imports.
+        """
+        src_dir = str(Path(__file__).resolve().parents[2])
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [src_dir, env.get("PYTHONPATH")]))
+        env["GIMP_TOOLSET_WORKER_MODE"] = "1"
+        return env
+
+    @staticmethod
     def _create_worker_script():
         """Create a temporary worker script."""
+        # src/ on PYTHONPATH and worker mode come from _worker_environment().
         script_content = '''import sys
-import os
 import json
 import traceback
-from pathlib import Path
 
-# Add the project root to the path
-# This script is in src/thm_gimp_toolset/plugin/, so go up 3 levels
-script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(script_dir)))
-src_dir = os.path.join(project_root, "src")
-
-if src_dir not in sys.path:
-    sys.path.insert(0, src_dir)
-
-# Set environment variable to indicate we're in worker mode
-# This prevents GIMP imports in __init__.py
-os.environ["GIMP_TOOLSET_WORKER_MODE"] = "1"
-
-# Set up logging before importing anything else
 from thm_gimp_toolset.utils.logging_setup import get_logger
 logger = get_logger("plugin.worker_script")
 
 def main():
+    # stdout carries only the final JSON result; anything else written to
+    # stdout during the run, including by libraries, goes to stderr.
+    result_stream = sys.stdout
+    sys.stdout = sys.stderr
     try:
         import argparse
         parser = argparse.ArgumentParser()
@@ -213,7 +216,7 @@ def main():
             "success": True,
             "outputs": outputs
         }
-        print(json.dumps(result))
+        print(json.dumps(result), file=result_stream)
         
     except Exception as e:
         error_result = {
@@ -221,7 +224,7 @@ def main():
             "error": str(e),
             "traceback": traceback.format_exc()
         }
-        print(json.dumps(error_result))
+        print(json.dumps(error_result), file=result_stream)
         sys.exit(1)
 
 if __name__ == "__main__":

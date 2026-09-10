@@ -8,6 +8,7 @@ a requirements.txt file for convenience.
 Note: For Python 3.10, install tomli first: pip install tomli
 """
 
+import sys
 from pathlib import Path
 
 try:
@@ -66,6 +67,5 @@ def generate_requirements():
 
 
 if __name__ == "__main__":
-    import sys
     generate_requirements()
 

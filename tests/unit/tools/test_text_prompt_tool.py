@@ -69,10 +69,6 @@ def test_process_image_batch_returns_one_result_per_image(fake_model, png_factor
     assert len(results) == 2
 
 
-@pytest.mark.xfail(
-    reason="a polygon-conversion failure is reported with print() on stdout, which "
-    "the worker reserves for its JSON result"
-)
 def test_polygon_failure_writes_nothing_to_stdout(fake_model, png_factory, monkeypatch, capsys):
     fake_model.mask = box_mask((20, 20), (5, 5, 15, 15))
 

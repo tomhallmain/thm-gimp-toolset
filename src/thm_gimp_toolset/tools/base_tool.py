@@ -19,6 +19,19 @@ from ..plugin.worker_interface import WorkerInterface
 logger = get_logger("tools.base_tool")
 
 
+class ToolUserError(Exception):
+    """
+    A failure whose title and message are written for the user. BaseTool.run
+    shows it as the run's only dialog; other exceptions get a generic error
+    dialog.
+    """
+
+    def __init__(self, title, message):
+        super().__init__(message)
+        self.title = title
+        self.message = message
+
+
 class BaseTool(ABC):
     """Abstract base class for all AI tools in the toolset."""
 
@@ -108,6 +121,7 @@ class BaseTool(ABC):
                     Gimp.PDBStatusType.CANCEL, GLib.Error()
                 )
             logger.debug(f"{tool_name}: Dialog returned parameters: {parameters}")
+            self._store_in_config(args, parameters)
         else:
             # Non-interactive mode (scripting)
             logger.debug(f"{tool_name}: Non-interactive mode, parsing args")
@@ -188,6 +202,15 @@ class BaseTool(ABC):
                 self._load_results_to_gimp(image, output_files)
                 logger.info(f"{tool_name}: Successfully loaded results into GIMP")
 
+            except ToolUserError as e:
+                logger.error(f"{tool_name}: {e.title}: {e.message}")
+                self._show_message(e.title, e.message)
+                error = GLib.Error.new_literal(
+                    Gimp.PDBStatusType.EXECUTION_ERROR, e.message, 0
+                )
+                return procedure.new_return_values(
+                    Gimp.PDBStatusType.EXECUTION_ERROR, error
+                )
             except Exception as e:
                 error_msg = f"AI processing failed: {str(e)}"
                 logger.error(f"{tool_name}: {error_msg}", exc_info=True)
@@ -250,9 +273,29 @@ class BaseTool(ABC):
         Returns:
             Dictionary of parameters
         """
-        # TODO: Implement argument parsing
-        # For now, return default values
-        return self.get_default_values()
+        parameters = self.get_default_values()
+        if args is None:
+            return parameters
+        for name in self.get_properties():
+            try:
+                parameters[name] = args.get_property(name)
+            except Exception as e:
+                logger.debug(f"No config value for '{name}', using the default: {e}")
+        return parameters
+
+    def _store_in_config(self, config, parameters):
+        """
+        Write dialog values into the procedure config, so GIMP's stored last
+        values (used by Repeat Last) match what the user chose.
+        """
+        if config is None:
+            return
+        for name in self.get_properties():
+            if name in parameters:
+                try:
+                    config.set_property(name, parameters[name])
+                except Exception as e:
+                    logger.debug(f"Could not store '{name}' in the procedure config: {e}")
 
     def _show_error(self, message):
         """
@@ -264,4 +307,10 @@ class BaseTool(ABC):
         from ..plugin.dialog_manager import DialogManager
 
         DialogManager.show_error_dialog("Error", message)
+
+    def _show_message(self, title, message):
+        """Show an informational dialog to the user."""
+        from ..plugin.dialog_manager import DialogManager
+
+        DialogManager.show_info_dialog(title, message)
 

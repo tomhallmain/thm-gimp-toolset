@@ -14,10 +14,6 @@ def test_defaults_to_2x(png_factory, tmp_path):
     assert load_image(result["image"]).size == (200, 200)
 
 
-@pytest.mark.xfail(
-    reason="the worker reads 'scale_factor' but the dialog sends 'scale-factor', so it "
-    "always upscales 2x; a fractional factor would also give resize a non-integer size"
-)
 @pytest.mark.parametrize("scale, expected", [(3.0, 300), (1.5, 150)])
 def test_uses_dialog_scale_factor(png_factory, tmp_path, scale, expected):
     source = png_factory("noise", size=(100, 100))

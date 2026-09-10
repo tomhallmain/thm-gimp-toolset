@@ -58,10 +58,6 @@ def test_placeholder_segment_selects_centre_only():
     assert mask[-1, -1] == 0
 
 
-@pytest.mark.xfail(
-    reason="a clip-sam load failure is replaced by PlaceholderModel instead of raising, "
-    "so text-select silently selects a centred rectangle"
-)
 @pytest.mark.parametrize("error", [ImportError, RuntimeError])
 def test_clip_sam_load_failure_raises(manager, monkeypatch, error):
     def failing_model(*args, **kwargs):

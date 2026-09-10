@@ -73,10 +73,6 @@ def test_runner_reports_tool_errors(registered_tool, fake_procedure):
     assert gi_stub.Gimp.message.call_count == 1
 
 
-@pytest.mark.xfail(
-    reason="procedures register no arguments, so scripted and repeat-last runs cannot "
-    "pass parameters"
-)
 def test_text_select_registers_its_parameters_as_arguments():
     procedure = ToolsetPlugin().do_create_procedure("text-select")
 
@@ -86,3 +82,11 @@ def test_text_select_registers_its_parameters_as_arguments():
     assert "refine-edges" in _arguments(procedure, "add_boolean_argument")
     registered = {name for method in ARGUMENT_METHODS for name in _arguments(procedure, method)}
     assert "prompt-history" not in registered
+
+
+def test_argument_registration_failure_still_creates_procedure():
+    procedure = gi_stub.Gimp.ImageProcedure.new.return_value
+    procedure.add_string_argument.side_effect = AttributeError("no such method")
+
+    assert ToolsetPlugin().do_create_procedure("text-select") is procedure
+    procedure.add_menu_path.assert_called_once()

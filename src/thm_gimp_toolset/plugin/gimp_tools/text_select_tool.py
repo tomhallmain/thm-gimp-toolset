@@ -9,7 +9,7 @@ import datetime
 from pathlib import Path
 from gi.repository import GObject
 
-from ...tools.base_tool import BaseTool
+from ...tools.base_tool import BaseTool, ToolUserError
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
@@ -160,7 +160,7 @@ class TextSelectTool(BaseTool):
         # Create selection from mask file (preferred method)
         mask_path = output_files.get("mask")
         if not mask_path or not os.path.exists(mask_path):
-            DialogManager.show_info_dialog(
+            raise ToolUserError(
                 "No Selection Created",
                 "The tool processed the image but no mask file was generated.\n"
                 "This may happen if:\n"
@@ -168,7 +168,6 @@ class TextSelectTool(BaseTool):
                 "- The mask was empty\n\n"
                 "Try adjusting your text prompt or threshold settings."
             )
-            raise RuntimeError("No mask file available")
         
         # Copy mask to debug directory for inspection
         try:
@@ -193,11 +192,10 @@ class TextSelectTool(BaseTool):
             logger.info("Successfully created selection from mask")
         except Exception as e:
             logger.error(f"Failed to create selection from mask: {e}", exc_info=True)
-            DialogManager.show_info_dialog(
+            raise ToolUserError(
                 "Selection Creation Failed",
                 f"Could not create selection from mask:\n{str(e)}\n\n"
                 "The mask file was generated but GIMP could not convert it to a selection.\n"
                 "Please check the debug/masks directory for the generated mask."
-            )
-            raise RuntimeError(f"Failed to create selection from mask: {e}")
+            ) from e
 

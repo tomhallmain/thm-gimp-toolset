@@ -8,7 +8,6 @@ Models are stored in the models/ directory and cached locally.
 import os
 from pathlib import Path
 from typing import Optional
-import warnings
 
 
 class ModelManager:
@@ -75,25 +74,18 @@ class ModelManager:
         return model
 
     def _load_clip_sam(self):
-        """Load CLIP-SAM model."""
+        """
+        Load the CLIP-SAM model. Failures raise, with no PlaceholderModel
+        fallback, so the user sees an error, not a centred-rectangle selection.
+        """
         try:
             from .models.clip_sam_model import CLIPSAMModel
             # Pass the base models directory, CLIPSAMModel will create clip-sam subdirectory
-            model = CLIPSAMModel(models_dir=self.models_dir)
-            return model
-        except ImportError:
-            warnings.warn(
-                "CLIP-SAM dependencies not installed. Using placeholder model. "
-                "Install with: pip install -e '.[models]'",
-                UserWarning
-            )
-            return PlaceholderModel("clip-sam")
+            return CLIPSAMModel(models_dir=self.models_dir)
+        except ImportError as e:
+            raise RuntimeError(f"CLIP-SAM dependencies are not installed: {e}") from e
         except Exception as e:
-            warnings.warn(
-                f"Failed to load CLIP-SAM model: {e}. Using placeholder model.",
-                UserWarning
-            )
-            return PlaceholderModel("clip-sam")
+            raise RuntimeError(f"Failed to load CLIP-SAM model: {e}") from e
 
     def _load_owl_vit(self):
         """Load OWL-ViT model."""
@@ -118,7 +110,7 @@ class PlaceholderModel:
     """
     Placeholder model that provides fallback functionality.
     
-    Used when actual models are not available or fail to load.
+    Stands in for models that are not implemented yet (owl-vit, seem).
     Provides a simple rectangular selection as a fallback.
     """
 

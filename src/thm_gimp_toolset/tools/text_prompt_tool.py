@@ -10,6 +10,10 @@ to avoid loading them in GIMP's Python process until needed.
 
 from pathlib import Path
 
+from ..utils.logging_setup import get_logger
+
+logger = get_logger("tools.text_prompt_tool")
+
 
 def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
     """
@@ -82,7 +86,7 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
         polygons = mask_to_polygon_coordinates(mask)
     except Exception as e:
         # Log but don't fail - polygons are optional
-        print(f"Warning: Failed to convert mask to polygons: {e}")
+        logger.warning(f"Failed to convert mask to polygons: {e}")
         polygons = []
 
     # Calculate confidence

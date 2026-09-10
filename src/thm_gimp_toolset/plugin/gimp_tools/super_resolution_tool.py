@@ -111,13 +111,11 @@ class SuperResolutionTool(BaseTool):
         return result
     
     def _load_results_to_gimp(self, image, output_files):
-        """Load upscaled image back into GIMP as a new layer."""
+        """Open the upscaled image in its own GIMP image window."""
         image_path = output_files.get("image")
         if not image_path or not os.path.exists(image_path):
             raise RuntimeError(f"Output image not found: {image_path}")
         
-        layer_name = "Upscaled"
-        layer = GimpBridge.load_image_as_layer(image, image_path, layer_name)
-        if not layer:
-            raise RuntimeError("Failed to load upscaled image as layer")
+        # The result is larger than the source canvas, so it opens as a new image.
+        GimpBridge.open_image_in_new_display(image_path)
 

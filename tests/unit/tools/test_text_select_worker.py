@@ -67,10 +67,6 @@ def test_empty_parameters_use_default_prompt_and_threshold(fake_segmentation, tm
     assert selected_pixel_count(result["mask"]) == 50  # values above the 0.5 default
 
 
-@pytest.mark.xfail(
-    reason="an all-zero final mask is still returned as a mask file, so GIMP never "
-    "reports that nothing was selected"
-)
 def test_all_zero_mask_returns_no_mask(fake_segmentation, tmp_path):
     fake_segmentation["mask"] = np.zeros((20, 30), dtype=np.uint8)
 

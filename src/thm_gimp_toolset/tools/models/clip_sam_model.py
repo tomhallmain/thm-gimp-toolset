@@ -8,11 +8,13 @@ Note: Heavy dependencies (numpy, PIL, torch, etc.) are imported lazily
 to avoid loading them in GIMP's Python process until needed.
 """
 
+import os
 from pathlib import Path
 from typing import Optional
-import logging
 
-logger = logging.getLogger(__name__)
+from ...utils.logging_setup import get_logger
+
+logger = get_logger("tools.models.clip_sam_model")
 
 # Check availability but don't import yet
 try:
@@ -51,8 +53,9 @@ class CLIPSAMModel:
         """
         if not MODELS_AVAILABLE:
             raise ImportError(
-                "Model dependencies not installed. "
-                "Install with: pip install -e '.[models]'"
+                "CLIP-SAM needs torch, open_clip and mobile_sam. MobileSAM is not on "
+                "PyPI; install it with: "
+                "pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
             )
         
         if models_dir is None:
@@ -170,9 +173,17 @@ class CLIPSAMModel:
         import urllib.request
         url = "https://github.com/ChaoningZhang/MobileSAM/raw/master/weights/mobile_sam.pt"
         
-        print(f"Downloading MobileSAM checkpoint to {checkpoint_path}...")
-        urllib.request.urlretrieve(url, checkpoint_path)
-        print("Download complete!")
+        # Download to a .part file and move it into place only once complete,
+        # so an interrupted download never leaves a partial checkpoint that
+        # _load_sam would treat as present.
+        partial_path = checkpoint_path.with_name(checkpoint_path.name + ".part")
+        logger.info(f"Downloading MobileSAM checkpoint to {checkpoint_path}")
+        try:
+            urllib.request.urlretrieve(url, partial_path)
+            os.replace(partial_path, checkpoint_path)
+        finally:
+            partial_path.unlink(missing_ok=True)
+        logger.info("MobileSAM checkpoint download complete")
     
     def segment(self, image, prompt: str):
         """
@@ -185,7 +196,7 @@ class CLIPSAMModel:
             prompt: Text description of what to select
             
         Returns:
-            Binary mask array (0-255, uint8)
+            Probability mask array (float32, values 0-1)
         """
         # Lazy imports - only load when actually processing
         import numpy as np
@@ -205,7 +216,7 @@ class CLIPSAMModel:
             prompt: Text description of what to select
             
         Returns:
-            Binary mask array (0-255, uint8)
+            Probability mask array (float32, values 0-1)
         """
         # Lazy imports - only load when actually processing
         import numpy as np
@@ -296,11 +307,15 @@ class CLIPSAMModel:
             point_coords=input_points,
             point_labels=input_labels,
             multimask_output=True,  # Get multiple masks
+            return_logits=True,  # Unthresholded, so the caller's threshold applies
         )
         
         # Select best mask based on score
         best_idx = np.argmax(scores)
-        mask = masks[best_idx].astype(np.uint8) * 255
+        # Sigmoid of the logits (tanh form avoids overflow): per-pixel
+        # probability in [0, 1]. SAM's own binarisation, logits > 0, equals
+        # probability > 0.5, the default threshold.
+        mask = (0.5 * (1.0 + np.tanh(masks[best_idx] / 2.0))).astype(np.float32)
         
         return mask
 

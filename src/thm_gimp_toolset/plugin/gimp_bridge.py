@@ -74,13 +74,8 @@ class GimpBridge:
             if export_result and export_result.length() > 0:
                 status = export_result.index(0)
                 if status == Gimp.PDBStatusType.SUCCESS and os.path.exists(file_path):
-                    # Validate the saved image is not blank
-                    if GimpBridge._validate_saved_image(file_path):
-                        logger.info(f"Successfully saved layer to: {file_path}")
-                        success = True
-                    else:
-                        logger.error(f"Saved image appears to be blank: {file_path}")
-                        success = False
+                    logger.info(f"Successfully saved layer to: {file_path}")
+                    success = True
                 else:
                     logger.error(f"Export failed with status: {status}")
                     success = False
@@ -94,52 +89,38 @@ class GimpBridge:
     @staticmethod
     def _validate_saved_image(file_path):
         """
-        Validate that a saved image file is not blank.
-        
+        Check that an exported image is not blank: zero-sized, fully
+        transparent, or every pixel identical, which is what a failed export
+        produces. A near-uniform image with a small subject is valid.
+
         Args:
             file_path: Path to the image file
-            
+
         Returns:
-            True if image appears valid (not blank), False otherwise
+            False if the image is blank; True otherwise, including when it
+            can't be read (validation errors never block a run)
         """
         try:
             from PIL import Image
             import numpy as np
-            
-            img = Image.open(file_path)
-            width, height = img.size
-            
-            if width == 0 or height == 0:
-                logger.warning(f"Image has zero dimensions: {width}x{height}")
-                return False
-            
-            # Convert to grayscale to check content
-            img_gray = img.convert('L')
-            pixels = np.array(img_gray)
-            
-            # Check if image is mostly one color (likely blank)
-            pixel_values = pixels.flatten()
-            unique_values = len(np.unique(pixel_values))
-            
-            # If there are very few unique pixel values, it might be blank
-            if unique_values < 10:
-                # Check if it's all the same color
-                if np.std(pixel_values) < 5:
-                    logger.warning(f"Image appears to be blank (all pixels similar): {file_path}")
+
+            with Image.open(file_path) as img:
+                width, height = img.size
+                if width == 0 or height == 0:
+                    logger.warning(f"Image has zero dimensions: {width}x{height}")
                     return False
-            
-            # Check if image has reasonable variance (not all black or all white)
-            mean_value = np.mean(pixel_values)
-            std_value = np.std(pixel_values)
-            
-            # If mean is extreme and std is low, it's likely blank
-            if (mean_value < 10 or mean_value > 245) and std_value < 10:
-                logger.warning(f"Image appears to be blank (mean={mean_value:.1f}, std={std_value:.1f}): {file_path}")
+                pixels = np.array(img.convert("RGBA")).reshape(-1, 4)
+
+            if not pixels[:, 3].any():
+                logger.warning(f"Image appears to be blank (fully transparent): {file_path}")
                 return False
-            
-            logger.debug(f"Image validation passed: {width}x{height}, mean={mean_value:.1f}, std={std_value:.1f}, unique={unique_values}")
+            if (pixels == pixels[0]).all():
+                logger.warning(f"Image appears to be blank (all pixels identical): {file_path}")
+                return False
+
+            logger.debug(f"Image validation passed: {width}x{height}")
             return True
-            
+
         except ImportError:
             # PIL not available - skip validation
             logger.debug("PIL not available, skipping image validation")
@@ -181,6 +162,37 @@ class GimpBridge:
         except Exception as e:
             logger.error(f"Error loading image as layer: {e}", exc_info=True)
             return None
+
+    @staticmethod
+    def open_image_in_new_display(file_path):
+        """
+        Load an image file as a new GIMP image and show it in its own window.
+
+        Returns:
+            The new Gimp.Image
+
+        Raises:
+            FileNotFoundError: If the file doesn't exist
+            RuntimeError: If GIMP can't load it
+        """
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"Image file not found: {file_path}")
+
+        load_proc = GimpBridge._get_file_load_procedure(file_path)
+        if not load_proc:
+            raise RuntimeError(f"Could not find file-load procedure for: {file_path}")
+
+        config = load_proc.create_config()
+        config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
+        config.set_property("file", Gio.File.new_for_path(file_path))
+        result = load_proc.run(config)
+        if not result or result.length() < 2 or result.index(0) != Gimp.PDBStatusType.SUCCESS:
+            raise RuntimeError(f"Failed to load image file: {file_path}")
+
+        loaded_image = result.index(1)
+        Gimp.Display.new(loaded_image)
+        Gimp.displays_flush()
+        return loaded_image
 
     @staticmethod
     def _load_image_as_layer_alternative(image, file_path, layer_name=None):
@@ -374,6 +386,10 @@ class GimpBridge:
         if not image:
             raise ValueError("Invalid image object")
         
+        # One undo group, so the whole operation (including the temporary
+        # mask layer) is a single undo step; the mask layer is always removed.
+        mask_layer = None
+        image.undo_group_start()
         try:
             logger.info(f"Creating selection from mask: {mask_path}")
             pdb = GimpBridge._get_pdb()
@@ -410,7 +426,6 @@ class GimpBridge:
                     result = select_color_proc.run(config)
                     if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
                         logger.info("Selection created via gimp-image-select-color")
-                        logger.debug("Mask layer left in image for reference")
                         return True
             except Exception as e:
                 logger.debug(f"Color selection failed: {e}")
@@ -444,7 +459,6 @@ class GimpBridge:
                     result = select_contiguous_proc.run(config)
                     if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
                         logger.info("Selection created via contiguous color")
-                        logger.debug("Mask layer left in image for reference")
                         return True
             except Exception as e:
                 logger.debug(f"Contiguous color selection failed: {e}")
@@ -479,20 +493,21 @@ class GimpBridge:
                                 
                                 if load_result and load_result.length() > 0 and load_result.index(0) == Gimp.PDBStatusType.SUCCESS:
                                     logger.info("Selection created via channel method")
-                                    logger.debug("Mask layer left in image for reference")
                                     return True
             except Exception as e:
                 logger.debug(f"Channel method failed: {e}")
             
             # If we get here, all methods failed
-            # Keep the mask layer in the image even on failure
-            logger.debug("All selection methods failed, mask layer left in image")
             raise RuntimeError("All selection creation methods failed")
             
         except Exception as e:
             error_msg = f"Failed to create selection from mask: {e}"
             logger.error(error_msg, exc_info=True)
             raise RuntimeError(error_msg) from e
+        finally:
+            if mask_layer is not None:
+                image.remove_layer(mask_layer)
+            image.undo_group_end()
     
     @staticmethod
     def _create_selection_via_separate_image(image, mask_path):

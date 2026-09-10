@@ -12,15 +12,17 @@ Model files will be automatically downloaded when first used (if model dependenc
 
 ## Installation
 
-To enable models, install the optional model dependencies:
+To enable models, install the dependencies. Install PyTorch first; see the main README.
 
 ```bash
 # Activate venv
 venv\Scripts\activate  # Windows
 source venv/bin/activate  # Unix/Mac
 
-# Install model dependencies
-pip install -e '.[models]'
+# Install dependencies
+pip install -e .
+# MobileSAM is not on PyPI
+pip install git+https://github.com/ChaoningZhang/MobileSAM.git
 ```
 
 ## Storage
@@ -43,9 +45,9 @@ If automatic download fails, you can download MobileSAM manually:
 1. Download from: https://github.com/ChaoningZhang/MobileSAM/raw/master/weights/mobile_sam.pt
 2. Place it in: `models/clip-sam/sam/mobile_sam.pt`
 
-## Fallback Behavior
+## Missing Dependencies
 
-If model dependencies are not installed, the plugin will use placeholder models that provide basic functionality (simple rectangular selections). This ensures the plugin works even without models installed.
+If the CLIP + MobileSAM dependencies are missing, or the model fails to load, text-select reports an error. Placeholder models only stand in for models that are not implemented yet (OWL-ViT, SEEM).
 
 ## Size
 

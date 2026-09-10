@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from tests import gi_stub
 from tests.gi_stub import PDBStatusType
 from tests.helpers import FakePDB, pdb_result
 from thm_gimp_toolset.plugin.gimp_bridge import GimpBridge
@@ -51,10 +52,6 @@ def test_validate_saved_image_assumes_unreadable_files_are_valid(tmp_path):
     assert GimpBridge._validate_saved_image(str(path)) is True
 
 
-@pytest.mark.xfail(
-    reason="the blank-image check rejects near-uniform images, and drops alpha so "
-    "transparent pixels count as black"
-)
 @pytest.mark.parametrize("kind", ["sparse_dot", "rgba_shape"])
 def test_validate_saved_image_accepts_small_subjects(png_factory, kind):
     assert GimpBridge._validate_saved_image(str(png_factory(kind, size=(200, 200)))) is True
@@ -149,9 +146,6 @@ def test_selection_falls_back_to_contiguous_select(pdb, mask_layer, png_factory)
     assert pdb.ran(SELECT_CONTIGUOUS)
 
 
-@pytest.mark.xfail(
-    reason="the temp_mask layer is left on top of the user's image, outside an undo group"
-)
 def test_selection_removes_mask_layer_in_one_undo_step(pdb, mask_layer, png_factory):
     image = MagicMock(name="image")
 
@@ -162,7 +156,6 @@ def test_selection_removes_mask_layer_in_one_undo_step(pdb, mask_layer, png_fact
     image.undo_group_end.assert_called_once()
 
 
-@pytest.mark.xfail(reason="the temp_mask layer is left in the image when every selection method fails")
 def test_failed_selection_still_removes_mask_layer(pdb, mask_layer, png_factory):
     for name in (SELECT_BY_COLOR, SELECT_CONTIGUOUS, SELECTION_LOAD):
         pdb.results[name] = pdb_result(FAILED)
@@ -171,3 +164,27 @@ def test_failed_selection_still_removes_mask_layer(pdb, mask_layer, png_factory)
     with pytest.raises(RuntimeError):
         GimpBridge.create_selection_from_mask(image, str(png_factory("noise")))
     image.remove_layer.assert_called_once_with(mask_layer)
+    image.undo_group_end.assert_called_once()
+
+
+# --- open_image_in_new_display ----------------------------------------------
+
+
+def test_open_image_in_new_display_shows_loaded_image(pdb, png_factory):
+    loaded = MagicMock(name="loaded_image")
+    pdb.results["file-png-load"] = pdb_result(PDBStatusType.SUCCESS, loaded)
+
+    assert GimpBridge.open_image_in_new_display(str(png_factory("noise"))) is loaded
+    gi_stub.Gimp.Display.new.assert_called_once_with(loaded)
+
+
+def test_open_image_in_new_display_requires_existing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        GimpBridge.open_image_in_new_display(str(tmp_path / "missing.png"))
+
+
+def test_open_image_in_new_display_raises_when_load_fails(pdb, png_factory):
+    pdb.results["file-png-load"] = pdb_result(FAILED)
+
+    with pytest.raises(RuntimeError):
+        GimpBridge.open_image_in_new_display(str(png_factory("noise")))

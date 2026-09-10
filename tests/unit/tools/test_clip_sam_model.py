@@ -22,10 +22,6 @@ def test_init_requires_model_dependencies(monkeypatch, tmp_path):
         CLIPSAMModel(models_dir=tmp_path)
 
 
-@pytest.mark.xfail(
-    reason="an interrupted MobileSAM download leaves a partial checkpoint at the final "
-    "path, and an existing checkpoint is never re-downloaded"
-)
 def test_interrupted_download_leaves_no_checkpoint(monkeypatch, tmp_path):
     checkpoint = tmp_path / "sam" / "mobile_sam.pt"
 
@@ -40,10 +36,6 @@ def test_interrupted_download_leaves_no_checkpoint(monkeypatch, tmp_path):
     assert not checkpoint.exists()
 
 
-@pytest.mark.xfail(
-    reason="the MobileSAM download prints progress on stdout, which the worker reserves "
-    "for its JSON result"
-)
 def test_download_writes_nothing_to_stdout(monkeypatch, tmp_path, capsys):
     def complete(url, filename, *args, **kwargs):
         Path(filename).write_bytes(b"weights")
@@ -85,10 +77,6 @@ class _FakePredictor:
         return masks, np.array([0.2, 0.9, 0.5]), logits
 
 
-@pytest.mark.xfail(
-    reason="SAM is asked for boolean masks, so the confidence threshold applied later "
-    "has no probabilities to act on"
-)
 def test_segment_returns_probability_map(monkeypatch):
     torch = pytest.importorskip("torch")
     model = _bare_model()

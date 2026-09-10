@@ -13,6 +13,7 @@ from thm_gimp_toolset.plugin.gimp_tools.background_remove_tool import Background
 from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolutionTool
 from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
 from thm_gimp_toolset.plugin.prompt_history_store import PromptHistoryStore
+from thm_gimp_toolset.tools.base_tool import ToolUserError
 
 
 @pytest.fixture
@@ -113,6 +114,16 @@ def test_text_select_loads_mask_as_selection(monkeypatch, png_factory):
     assert calls == [(image, mask_path)]
 
 
+def test_text_select_selection_failure_is_a_user_error(monkeypatch, png_factory):
+    def failing_selection(image, mask_path):
+        raise RuntimeError("conversion failed")
+
+    monkeypatch.setattr(GimpBridge, "create_selection_from_mask", staticmethod(failing_selection))
+
+    with pytest.raises(ToolUserError):
+        TextSelectTool()._load_results_to_gimp(MagicMock(), {"mask": str(png_factory("uniform"))})
+
+
 def test_background_remove_requires_output_image(tmp_path):
     with pytest.raises(RuntimeError):
         BackgroundRemoveTool()._load_results_to_gimp(
@@ -134,10 +145,6 @@ def test_background_remove_loads_output_as_layer(monkeypatch, png_factory):
     assert calls == [(image, output)]
 
 
-@pytest.mark.xfail(
-    reason="the upscaled result is added as a layer larger than the source canvas "
-    "rather than opened as a new image"
-)
 def test_super_resolution_opens_result_as_new_image(monkeypatch, png_factory):
     added_layers = []
     monkeypatch.setattr(

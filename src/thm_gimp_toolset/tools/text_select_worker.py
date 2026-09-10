@@ -23,7 +23,7 @@ def text_select_process(image_path, parameters, output_dir):
     Returns:
         Dictionary mapping output type names to file paths:
         {
-            "mask": "/path/to/mask.png",
+            "mask": "/path/to/mask.png",  # Omitted when nothing is selected
             "confidence": 0.0-1.0,  # Optional confidence score
         }
     """
@@ -66,6 +66,11 @@ def text_select_process(image_path, parameters, output_dir):
     if mask.dtype != np.uint8:
         mask = (mask * 255).astype(np.uint8)
     
+    # An empty selection is returned without a mask, so the GIMP side can
+    # tell the user nothing was selected.
+    if not mask.any():
+        return {"confidence": result.get("confidence", 0.0)}
+
     # Save mask to output directory
     output_mask = os.path.join(output_dir, "selection_mask.png")
     Image.fromarray(mask, mode="L").save(output_mask)

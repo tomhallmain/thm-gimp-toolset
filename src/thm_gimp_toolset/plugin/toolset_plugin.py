@@ -83,6 +83,12 @@ class ToolsetPlugin(Gimp.PlugIn):
         procedure.add_menu_path(tool_info["menu_path"])
         logger.info("Setting menu path: " + str(tool_info["menu_path"]))
 
+        # A failure here leaves the procedure usable interactively.
+        try:
+            self._add_arguments(procedure, self._load_tool_class(name)().get_properties())
+        except Exception as e:
+            logger.warning(f"Could not register arguments for '{name}': {e}")
+
         procedure.set_documentation(
             f"{name.replace('-', ' ')} tool",
             "Part of THM GIMP Toolset",
@@ -92,6 +98,32 @@ class ToolsetPlugin(Gimp.PlugIn):
 
         logger.info(f"Successfully created procedure '{name}' with menu path: {tool_info['menu_path']}")
         return procedure
+
+    def _load_tool_class(self, tool_name):
+        """Import and return the GIMP tool wrapper class registered for ``tool_name``."""
+        tool_info = self._TOOL_REGISTRY[tool_name]
+        logger.debug(f"Loading {tool_info['class']} from {tool_info['module']}")
+        module = importlib.import_module(tool_info["module"])
+        return getattr(module, tool_info["class"])
+
+    @staticmethod
+    def _add_arguments(procedure, properties):
+        """
+        Register a tool's parameters as procedure arguments, so scripted and
+        Repeat Last runs can pass them. Property tuples are
+        (type, nick, blurb, default, [min, max, step,] flags); "select"
+        entries are dialog-only and are skipped.
+        """
+        for name, definition in properties.items():
+            kind, nick, blurb, default = definition[:4]
+            flags = definition[-1]
+            if kind is str:
+                procedure.add_string_argument(name, nick, blurb, default, flags)
+            elif kind is float:
+                minimum, maximum = definition[4], definition[5]
+                procedure.add_double_argument(name, nick, blurb, minimum, maximum, default, flags)
+            elif kind is bool:
+                procedure.add_boolean_argument(name, nick, blurb, default, flags)
 
     def _create_tool_runner(self, tool_name):
         """
@@ -116,10 +148,7 @@ class ToolsetPlugin(Gimp.PlugIn):
             try:
                 # Dynamically load the tool module
                 tool_info = self._TOOL_REGISTRY[tool_name]
-                logger.debug(f"Loading module: {tool_info['module']}")
-                module = importlib.import_module(tool_info["module"])
-                logger.debug(f"Getting class: {tool_info['class']}")
-                tool_class = getattr(module, tool_info["class"])
+                tool_class = self._load_tool_class(tool_name)
 
                 # Create tool instance
                 logger.debug(f"Instantiating {tool_info['class']}")

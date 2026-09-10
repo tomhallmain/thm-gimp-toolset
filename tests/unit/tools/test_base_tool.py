@@ -133,10 +133,6 @@ def test_worker_error_reports_exactly_one_error(fake_procedure, worker, layer_ex
     assert dialog_calls.total == 1
 
 
-@pytest.mark.xfail(
-    reason="text-select shows an info dialog and then raises, so BaseTool.run shows a "
-    "second, error dialog for the same failure"
-)
 def test_text_select_missing_mask_shows_one_dialog(fake_procedure, worker, layer_export, dialog_calls):
     worker.outputs = {"confidence": 0.1}
 
@@ -144,13 +140,29 @@ def test_text_select_missing_mask_shows_one_dialog(fake_procedure, worker, layer
     assert dialog_calls.total == 1
 
 
-@pytest.mark.xfail(
-    reason="non-interactive runs ignore the procedure config and always use the "
-    "default parameters"
-)
 def test_non_interactive_run_uses_config_values(fake_procedure, worker, layer_export, dialog_calls):
     config = procedure_config({"text-prompt": "dog", "threshold": 0.5, "refine-edges": True})
 
     _run(TextSelectTool(), fake_procedure, config=config)
 
     assert worker.calls[0]["parameters"]["text-prompt"] == "dog"
+
+
+class _ToolWithArgument(_Tool):
+    def get_properties(self):
+        return {"text-prompt": (str, "Prompt", "", "default", None)}
+
+
+def test_non_interactive_run_falls_back_to_defaults(fake_procedure, worker, layer_export):
+    _run(_ToolWithArgument(), fake_procedure, config=procedure_config({}))
+
+    assert worker.calls[0]["parameters"] == {"text-prompt": "default"}
+
+
+def test_interactive_run_stores_dialog_values_in_config(fake_procedure, worker, layer_export):
+    config = MagicMock(name="config")
+    tool = _ToolWithArgument(dialog_result={"text-prompt": "dog", "dialog-only": 1})
+
+    _run(tool, fake_procedure, run_mode=RunMode.INTERACTIVE, config=config)
+
+    config.set_property.assert_called_once_with("text-prompt", "dog")
