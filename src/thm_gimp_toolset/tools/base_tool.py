@@ -23,7 +23,7 @@ class ToolUserError(Exception):
     """
     A failure whose title and message are written for the user. BaseTool.run
     shows it as the run's only dialog; other exceptions get a generic error
-    dialog.
+    dialog. NONINTERACTIVE runs show no dialogs.
     """
 
     def __init__(self, title, message):
@@ -34,6 +34,9 @@ class ToolUserError(Exception):
 
 class BaseTool(ABC):
     """Abstract base class for all AI tools in the toolset."""
+
+    # Start of the error message for unexpected failures in _process.
+    failure_prefix = "AI processing failed"
 
     @abstractmethod
     def get_properties(self):
@@ -137,93 +140,108 @@ class BaseTool(ABC):
                 Gimp.PDBStatusType.CALLING_ERROR, error
             )
 
-        # Create temporary workspace
-        with tempfile.TemporaryDirectory() as tmpdir:
-            logger.debug(f"{tool_name}: Created temporary directory: {tmpdir}")
-            try:
-                # Save current layer to temp file
-                logger.debug(f"{tool_name}: Saving layer to temporary file")
-                image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
-                logger.debug(f"{tool_name}: Layer saved to: {image_path}")
-
-                # Validate image file was created and is not blank
-                if not os.path.exists(image_path):
-                    raise RuntimeError("Failed to create temporary image file")
-                
-                # Validate the saved image is not blank before sending to worker
-                from ..plugin.gimp_bridge import GimpBridge
-                if not GimpBridge._validate_saved_image(image_path):
-                    raise RuntimeError(
-                        "Failed to save layer: The saved image appears to be blank. "
-                        "This may indicate an issue with layer copying or export."
-                    )
-                
-                # Copy input image to debug directory for inspection
-                try:
-                    # Get project root (assuming we're in src/thm_gimp_toolset/tools/)
-                    project_root = Path(__file__).parent.parent.parent.parent
-                    debug_dir = project_root / "debug" / "input_images"
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                    
-                    # Create a unique filename with timestamp
-                    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-                    debug_image_path = debug_dir / f"input_{timestamp}.png"
-                    
-                    # Copy the input image file
-                    shutil.copy2(image_path, debug_image_path)
-                    logger.info(f"Debug: Copied input image to {debug_image_path}")
-                except Exception as e:
-                    logger.debug(f"Could not copy input image to debug directory: {e}")
-
-                # Run AI processing in subprocess
-                logger.info(f"{tool_name}: Starting AI processing with parameters: {parameters}")
-                
-                # Get tool name for worker (e.g., "text_select" from "TextSelectTool")
-                worker_tool_name = self._get_worker_tool_name()
-                
-                # Run tool in isolated subprocess
-                output_files = WorkerInterface.run_tool_in_subprocess(
-                    tool_name=worker_tool_name,
-                    input_file=image_path,
-                    parameters=parameters,
-                    output_dir=tmpdir
-                )
-                logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
-
-                # Validate process() returned results
-                if not output_files:
-                    raise RuntimeError("Processing returned no results")
-
-                if not isinstance(output_files, dict):
-                    raise RuntimeError("Processing returned invalid result format")
-
-                # Load results back into GIMP
-                logger.debug(f"{tool_name}: Loading results back into GIMP")
-                self._load_results_to_gimp(image, output_files)
-                logger.info(f"{tool_name}: Successfully loaded results into GIMP")
-
-            except ToolUserError as e:
-                logger.error(f"{tool_name}: {e.title}: {e.message}")
+        # A NONINTERACTIVE caller (a script, possibly headless) gets the error
+        # in the return values; a modal dialog there would block the call.
+        show_dialogs = run_mode != Gimp.RunMode.NONINTERACTIVE
+        try:
+            self._process(image, drawables, parameters)
+        except ToolUserError as e:
+            logger.error(f"{tool_name}: {e.title}: {e.message}")
+            if show_dialogs:
                 self._show_message(e.title, e.message)
-                error = GLib.Error.new_literal(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, e.message, 0
-                )
-                return procedure.new_return_values(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, error
-                )
-            except Exception as e:
-                error_msg = f"AI processing failed: {str(e)}"
-                logger.error(f"{tool_name}: {error_msg}", exc_info=True)
+            error = GLib.Error.new_literal(
+                Gimp.PDBStatusType.EXECUTION_ERROR, e.message, 0
+            )
+            return procedure.new_return_values(
+                Gimp.PDBStatusType.EXECUTION_ERROR, error
+            )
+        except Exception as e:
+            error_msg = f"{self.failure_prefix}: {str(e)}"
+            logger.error(f"{tool_name}: {error_msg}", exc_info=True)
+            if show_dialogs:
                 self._show_error(error_msg)
-                error = GLib.Error.new_literal(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, error_msg, 0
-                )
-                return procedure.new_return_values(
-                    Gimp.PDBStatusType.EXECUTION_ERROR, error
-                )
+            error = GLib.Error.new_literal(
+                Gimp.PDBStatusType.EXECUTION_ERROR, error_msg, 0
+            )
+            return procedure.new_return_values(
+                Gimp.PDBStatusType.EXECUTION_ERROR, error
+            )
 
         logger.info(f"{tool_name}: Tool execution completed successfully")
         return procedure.new_return_values(Gimp.PDBStatusType.SUCCESS, GLib.Error())
+
+    def _process(self, image, drawables, parameters):
+        """
+        Do the tool's work. Raise ``ToolUserError`` for failures with a
+        user-facing message; any other exception is reported as a failure.
+
+        This default exports the layer, runs the worker subprocess, and
+        passes its outputs to ``_load_results_to_gimp``. Tools that work
+        inside GIMP override it.
+        """
+        tool_name = self.__class__.__name__
+        with tempfile.TemporaryDirectory() as tmpdir:
+            logger.debug(f"{tool_name}: Created temporary directory: {tmpdir}")
+            # Save current layer to temp file
+            logger.debug(f"{tool_name}: Saving layer to temporary file")
+            image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
+            logger.debug(f"{tool_name}: Layer saved to: {image_path}")
+
+            # Validate image file was created and is not blank
+            if not os.path.exists(image_path):
+                raise RuntimeError("Failed to create temporary image file")
+
+            # Validate the saved image is not blank before sending to worker
+            from ..plugin.gimp_bridge import GimpBridge
+            if not GimpBridge._validate_saved_image(image_path):
+                raise RuntimeError(
+                    "Failed to save layer: The saved image appears to be blank. "
+                    "This may indicate an issue with layer copying or export."
+                )
+
+            # Copy input image to debug directory for inspection
+            try:
+                # Get project root (assuming we're in src/thm_gimp_toolset/tools/)
+                project_root = Path(__file__).parent.parent.parent.parent
+                debug_dir = project_root / "debug" / "input_images"
+                debug_dir.mkdir(parents=True, exist_ok=True)
+
+                # Create a unique filename with timestamp
+                timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                debug_image_path = debug_dir / f"input_{timestamp}.png"
+
+                # Copy the input image file
+                shutil.copy2(image_path, debug_image_path)
+                logger.info(f"Debug: Copied input image to {debug_image_path}")
+            except Exception as e:
+                logger.debug(f"Could not copy input image to debug directory: {e}")
+
+            # Run AI processing in subprocess
+            logger.info(f"{tool_name}: Starting AI processing with parameters: {parameters}")
+
+            # Get tool name for worker (e.g., "text_select" from "TextSelectTool")
+            worker_tool_name = self._get_worker_tool_name()
+
+            # Run tool in isolated subprocess
+            output_files = WorkerInterface.run_tool_in_subprocess(
+                tool_name=worker_tool_name,
+                input_file=image_path,
+                parameters=parameters,
+                output_dir=tmpdir
+            )
+            logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
+
+            # Validate process() returned results
+            if not output_files:
+                raise RuntimeError("Processing returned no results")
+
+            if not isinstance(output_files, dict):
+                raise RuntimeError("Processing returned invalid result format")
+
+            # Load results back into GIMP
+            logger.debug(f"{tool_name}: Loading results back into GIMP")
+            self._load_results_to_gimp(image, output_files)
+            logger.info(f"{tool_name}: Successfully loaded results into GIMP")
 
     def _save_layer_to_temp(self, image, drawable, tmpdir):
         """

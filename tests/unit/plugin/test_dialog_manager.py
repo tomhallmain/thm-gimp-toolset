@@ -100,10 +100,31 @@ def test_unknown_parameter_type_falls_back_to_text_entry(drive_dialog):
     drive_dialog(lambda dialog: OK)
 
     result = DialogManager.create_parameter_dialog(
-        "Title", {"count": (int, "Count", "", 3, None)}, {"count": 3}
+        "Title", {"items": (list, "Items", "", "a", None)}, {"items": "a"}
     )
 
-    assert result == {"count": "3"}
+    assert result == {"items": "a"}
+
+
+def test_int_parameter_uses_spin_button_and_returns_int(drive_dialog):
+    shown = {}
+
+    def fill(dialog):
+        spin = _field(dialog, 0)
+        shown["widget"] = type(spin)
+        shown["default"] = spin.get_value()
+        spin.set_value(42)
+        return OK
+
+    drive_dialog(fill)
+
+    result = DialogManager.create_parameter_dialog(
+        "Title", {"seed": (int, "Seed", "", 7, 0, 100, 1, None)}, {"seed": 7}
+    )
+
+    assert shown == {"widget": gi_stub.SpinButton, "default": 7}
+    assert result == {"seed": 42}
+    assert type(result["seed"]) is int
 
 
 def test_text_input_dialog_returns_text_on_ok(drive_dialog):

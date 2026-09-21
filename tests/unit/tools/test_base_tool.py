@@ -13,7 +13,7 @@ from thm_gimp_toolset.plugin.gimp_tools.background_remove_tool import Background
 from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolutionTool
 from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
 from thm_gimp_toolset.plugin.worker_interface import WorkerInterface
-from thm_gimp_toolset.tools.base_tool import BaseTool
+from thm_gimp_toolset.tools.base_tool import BaseTool, ToolUserError
 
 
 class _Tool(BaseTool):
@@ -106,7 +106,7 @@ def test_no_drawables_is_a_calling_error(fake_procedure, worker):
 def test_failed_layer_export_reports_one_error(fake_procedure, worker, layer_export, dialog_calls):
     layer_export.succeed = False
 
-    assert _run(_Tool(), fake_procedure) is PDBStatusType.EXECUTION_ERROR
+    assert _run(_Tool(), fake_procedure, run_mode=RunMode.WITH_LAST_VALS) is PDBStatusType.EXECUTION_ERROR
     assert len(dialog_calls.error) == 1
     assert worker.calls == []
 
@@ -129,14 +129,16 @@ def test_unusable_worker_outputs_fail(fake_procedure, worker, layer_export, dial
 def test_worker_error_reports_exactly_one_error(fake_procedure, worker, layer_export, dialog_calls):
     worker.error = RuntimeError("worker failed")
 
-    assert _run(_Tool(), fake_procedure) is PDBStatusType.EXECUTION_ERROR
+    assert _run(_Tool(), fake_procedure, run_mode=RunMode.WITH_LAST_VALS) is PDBStatusType.EXECUTION_ERROR
     assert dialog_calls.total == 1
 
 
 def test_text_select_missing_mask_shows_one_dialog(fake_procedure, worker, layer_export, dialog_calls):
     worker.outputs = {"confidence": 0.1}
 
-    assert _run(TextSelectTool(), fake_procedure) is PDBStatusType.EXECUTION_ERROR
+    status = _run(TextSelectTool(), fake_procedure, run_mode=RunMode.WITH_LAST_VALS)
+
+    assert status is PDBStatusType.EXECUTION_ERROR
     assert dialog_calls.total == 1
 
 
@@ -166,3 +168,44 @@ def test_interactive_run_stores_dialog_values_in_config(fake_procedure, worker, 
     _run(tool, fake_procedure, run_mode=RunMode.INTERACTIVE, config=config)
 
     config.set_property.assert_called_once_with("text-prompt", "dog")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [RuntimeError("worker failed"), ToolUserError("Title", "message")],
+    ids=["unexpected", "user-error"],
+)
+def test_non_interactive_failure_shows_no_dialog(fake_procedure, worker, layer_export, dialog_calls, error):
+    worker.error = error
+
+    assert _run(_Tool(), fake_procedure) is PDBStatusType.EXECUTION_ERROR
+    assert dialog_calls.total == 0
+
+
+class _InProcessTool(_Tool):
+    def __init__(self, error=None):
+        super().__init__()
+        self.error = error
+        self.processed = None
+
+    def _process(self, image, drawables, parameters):
+        self.processed = parameters
+        if self.error is not None:
+            raise self.error
+
+
+def test_overridden_process_skips_export_and_worker(fake_procedure, worker, layer_export):
+    layer_export.succeed = False
+    tool = _InProcessTool()
+
+    assert _run(tool, fake_procedure) is PDBStatusType.SUCCESS
+    assert tool.processed == {"text-prompt": "default"}
+    assert worker.calls == []
+
+
+def test_overridden_process_failure_uses_failure_prefix(fake_procedure, dialog_calls):
+    tool = _InProcessTool(error=RuntimeError("boom"))
+    tool.failure_prefix = "Tool failed"
+
+    assert _run(tool, fake_procedure, run_mode=RunMode.WITH_LAST_VALS) is PDBStatusType.EXECUTION_ERROR
+    assert dialog_calls.error == [("Error", "Tool failed: boom")]

@@ -10,7 +10,9 @@ from thm_gimp_toolset.plugin.gimp_tools import text_select_tool
 from thm_gimp_toolset.plugin.toolset_plugin import ToolsetPlugin
 
 REGISTRY = ToolsetPlugin._TOOL_REGISTRY
-ARGUMENT_METHODS = ("add_string_argument", "add_double_argument", "add_boolean_argument")
+ARGUMENT_METHODS = (
+    "add_string_argument", "add_double_argument", "add_int_argument", "add_boolean_argument"
+)
 
 
 @pytest.fixture
@@ -90,3 +92,13 @@ def test_argument_registration_failure_still_creates_procedure():
 
     assert ToolsetPlugin().do_create_procedure("text-select") is procedure
     procedure.add_menu_path.assert_called_once()
+
+
+def test_randomize_filters_registers_int_arguments():
+    procedure = ToolsetPlugin().do_create_procedure("randomize-filters")
+
+    seed = _arguments(procedure, "add_int_argument")["seed"]
+    assert seed[3:6] == (0, 2**31 - 1, 0)
+    intensity = _arguments(procedure, "add_double_argument")["intensity"]
+    assert intensity[3:6] == (0.1, 1.0, 1.0)
+    assert {"new-layer", "merge-filters"} <= set(_arguments(procedure, "add_boolean_argument"))

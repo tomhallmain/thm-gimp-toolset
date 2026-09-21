@@ -9,7 +9,10 @@ from tests import gi_stub
 from tests.helpers import FakePDB, pdb_result
 from thm_gimp_toolset.plugin.dialog_manager import DialogManager
 from thm_gimp_toolset.plugin.gimp_bridge import GimpBridge
+from thm_gimp_toolset.plugin.gegl_randomize import RandomizeError
+from thm_gimp_toolset.plugin.gimp_tools import randomize_filters_tool
 from thm_gimp_toolset.plugin.gimp_tools.background_remove_tool import BackgroundRemoveTool
+from thm_gimp_toolset.plugin.gimp_tools.randomize_filters_tool import RandomizeFiltersTool
 from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolutionTool
 from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
 from thm_gimp_toolset.plugin.prompt_history_store import PromptHistoryStore
@@ -161,3 +164,50 @@ def test_super_resolution_opens_result_as_new_image(monkeypatch, png_factory):
 
     assert added_layers == []
     assert gi_stub.Gimp.Display.new.call_count == 1
+
+
+# --- RandomizeFiltersTool ----------------------------------------------------
+
+
+@pytest.fixture
+def randomize_calls(monkeypatch):
+    """Replace randomize_filters as the tool calls it: set ``.error``, read ``.calls``."""
+    state = SimpleNamespace(calls=[], error=None)
+
+    def fake(image, drawable, **kwargs):
+        state.calls.append((image, drawable, kwargs))
+        if state.error is not None:
+            raise state.error
+
+    monkeypatch.setattr(randomize_filters_tool, "randomize_filters", fake)
+    return state
+
+
+def test_randomize_dialog_uses_tool_properties_and_defaults(parameter_dialog):
+    parameter_dialog.result = {"intensity": 0.5, "seed": 3, "new-layer": True, "merge-filters": False}
+
+    assert _open_dialog(RandomizeFiltersTool()) == parameter_dialog.result
+    tool = RandomizeFiltersTool()
+    assert parameter_dialog.kwargs["properties"] == tool.get_properties()
+    assert parameter_dialog.kwargs["default_values"] == tool.get_default_values()
+
+
+def test_randomize_passes_parameters_to_randomize_filters(randomize_calls):
+    image, layer = MagicMock(name="image"), MagicMock(name="layer")
+    parameters = {"intensity": 0.4, "seed": 9, "new-layer": False, "merge-filters": True}
+
+    RandomizeFiltersTool()._process(image, [layer], parameters)
+
+    assert randomize_calls.calls == [
+        (image, layer, {"intensity": 0.4, "seed": 9, "new_layer": False, "merge_filters": True})
+    ]
+
+
+def test_randomize_error_becomes_user_error(randomize_calls):
+    randomize_calls.error = RandomizeError("Indexed images are not supported.")
+    parameters = RandomizeFiltersTool().get_default_values()
+
+    with pytest.raises(ToolUserError) as caught:
+        RandomizeFiltersTool()._process(MagicMock(), [MagicMock()], parameters)
+
+    assert caught.value.message == "Indexed images are not supported."

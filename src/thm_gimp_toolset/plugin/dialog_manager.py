@@ -132,6 +132,26 @@ class DialogManager:
                 grid.attach(scale_box, 1, row, 1, 1)
                 widgets[param_name] = scale
 
+            elif param_type == int:
+                # Spin button: integer ranges such as seeds are too wide for a slider
+                min_val = param_def[4] if len(param_def) > 4 else 0
+                max_val = param_def[5] if len(param_def) > 5 else 100
+                step = param_def[6] if len(param_def) > 6 else 1
+                adjustment = Gtk.Adjustment(
+                    value=param_default if param_default is not None else min_val,
+                    lower=min_val,
+                    upper=max_val,
+                    step_increment=step,
+                    page_increment=step * 10,
+                )
+                spin = Gtk.SpinButton(adjustment=adjustment, digits=0)
+                spin.set_numeric(True)
+                spin.set_hexpand(True)
+                if param_desc:
+                    spin.set_tooltip_text(param_desc)
+                grid.attach(spin, 1, row, 1, 1)
+                widgets[param_name] = spin
+
             elif param_type == bool:
                 # Check button
                 check = Gtk.CheckButton(label="")
@@ -210,7 +230,10 @@ class DialogManager:
             # Collect values from widgets
             result = {}
             for param_name, widget in widgets.items():
-                if isinstance(widget, Gtk.Entry):
+                # Before Entry: Gtk.SpinButton is an Entry subclass.
+                if isinstance(widget, Gtk.SpinButton):
+                    result[param_name] = widget.get_value_as_int()
+                elif isinstance(widget, Gtk.Entry):
                     result[param_name] = widget.get_text()
                 elif isinstance(widget, Gtk.Scale):
                     result[param_name] = widget.get_value()

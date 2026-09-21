@@ -46,6 +46,12 @@ class ToolsetPlugin(Gimp.PlugIn):
             "menu_label": "Super Resolution / Upscale...",
             "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
+        "randomize-filters": {
+            "module": "thm_gimp_toolset.plugin.gimp_tools.randomize_filters_tool",
+            "class": "RandomizeFiltersTool",
+            "menu_label": "Randomize Filters...",
+            "menu_path": "<Image>/Tools/THM GIMP Toolset/",
+        },
     }
 
     def do_query_procedures(self):
@@ -122,6 +128,9 @@ class ToolsetPlugin(Gimp.PlugIn):
             elif kind is float:
                 minimum, maximum = definition[4], definition[5]
                 procedure.add_double_argument(name, nick, blurb, minimum, maximum, default, flags)
+            elif kind is int:
+                minimum, maximum = definition[4], definition[5]
+                procedure.add_int_argument(name, nick, blurb, minimum, maximum, default, flags)
             elif kind is bool:
                 procedure.add_boolean_argument(name, nick, blurb, default, flags)
 

@@ -267,6 +267,12 @@ The plugin provides multiple tools accessible from GIMP's menu:
   - Preserve fine details option
   - Multiple model support
 
+- **Randomize Filters** (`Tools > THM GIMP Toolset > Randomize Filters...`), GIMP 3.2+
+  - Applies 1-4 random GEGL filters with bounded settings, so the image stays recognisable
+  - Seeded: reuse a seed (shown in the new layer's name) to repeat a result
+  - Runs inside GIMP, with no model or worker subprocess
+  - Scripts can call `thm_gimp_toolset.plugin.gegl_randomize.randomize_filters(image, layer, ...)` directly
+
 ## Models
 
 The plugin uses models for core functionality:

@@ -194,6 +194,23 @@ class Scale(_Widget):
             self.emit("value-changed")
 
 
+class SpinButton(Entry):
+    """Subclasses Entry, as in real Gtk, so isinstance checks see both."""
+
+    def __init__(self, adjustment=None, **props):
+        super().__init__(**props)
+        self._adjustment = adjustment or Adjustment()
+
+    def get_value(self):
+        return self._adjustment.get_value()
+
+    def get_value_as_int(self):
+        return int(round(self._adjustment.get_value()))
+
+    def set_value(self, value):
+        self._adjustment.set_value(value)
+
+
 class CheckButton(_Widget):
     def __init__(self, label="", **props):
         super().__init__(**props)
@@ -337,7 +354,7 @@ Gtk.init_check = lambda argv=None: (True, [])
 Gtk.init = lambda argv=None: None
 for _cls in (
     ResponseType, Orientation, Align, MessageType, ButtonsType,
-    Label, Button, Entry, Adjustment, Scale, CheckButton, ComboBoxText,
+    Label, Button, Entry, Adjustment, Scale, SpinButton, CheckButton, ComboBoxText,
     Box, Grid, Dialog, MessageDialog,
 ):
     setattr(Gtk, _cls.__name__, _cls)
