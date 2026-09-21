@@ -39,15 +39,23 @@ def test_super_resolution_writes_named_output(png_factory, tmp_path):
     assert load_image(out / "photo.super-resolution.png").size == (150, 120)
 
 
-def test_background_remove_writes_rgba(png_factory, tmp_path):
-    source = png_factory("noise", size=(50, 40), name="shot.png")
-
-    code, lines, stderr = _run_cli("remove-background", source, "--output-dir", tmp_path / "out")
+def test_background_remove_writes_rgba(rembg_opt_in, subject_png, tmp_path):
+    code, lines, stderr = _run_cli("remove-background", subject_png, "--output-dir", tmp_path / "out")
 
     assert code == 0, stderr
     image = load_image(lines[0]["outputs"]["image"])
     assert image.mode == "RGBA"
-    assert image.size == (50, 40)
+    assert image.size == (200, 160)
+
+
+def test_unknown_removal_method_is_a_usage_error(png_factory, tmp_path):
+    code, lines, stderr = _run_cli(
+        "remove-background", png_factory("noise"), "--output-dir", tmp_path, "--param", "method=magic"
+    )
+
+    assert code == 2
+    assert lines == []
+    assert "method" in stderr
 
 
 def test_unknown_model_is_a_usage_error(png_factory, tmp_path):

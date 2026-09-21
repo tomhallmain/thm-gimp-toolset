@@ -92,8 +92,7 @@ def test_dialog_prefills_every_known_field_from_history(
     tool = tool_class()
     stored = {key: _changed(value) for key, value in tool.get_default_values().items()}
     PromptHistoryStore(tool_key=tool.HISTORY_TOOL_KEY, primary_field=primary_field).record_request(stored)
-    history_key = getattr(tool, "HISTORY_PARAM_NAME", None)
-    parameter_dialog.result = {**stored, **({history_key: ""} if history_key else {})}
+    parameter_dialog.result = dict(stored)
 
     result = _open_dialog(tool)
 
@@ -102,16 +101,21 @@ def test_dialog_prefills_every_known_field_from_history(
     assert result == stored
 
 
-def test_super_resolution_dialog_offers_model_choices_and_no_history_dropdown(
-    history_path, fake_clock, parameter_dialog
+@pytest.mark.parametrize(
+    "tool_class, pdb_name",
+    [(BackgroundRemoveTool, "remove-background"), (SuperResolutionTool, "super-resolution")],
+)
+def test_dialog_offers_fixed_choices_and_no_history_dropdown(
+    history_path, fake_clock, parameter_dialog, tool_class, pdb_name
 ):
-    parameter_dialog.result = {"scale-factor": 3.0, "model": "realesrgan-x4plus"}
+    tool = tool_class()
+    parameter_dialog.result = tool.get_default_values()
 
-    _open_dialog(SuperResolutionTool())
+    _open_dialog(tool)
 
     kwargs = parameter_dialog.kwargs
-    assert kwargs["select_options"] == tool_params.select_options("super-resolution")
-    assert set(kwargs["properties"]) == {"scale-factor", "model"}
+    assert kwargs["select_options"] == tool_params.select_options(pdb_name)
+    assert set(kwargs["properties"]) == set(tool_params.defaults(pdb_name))
     assert not kwargs.get("linked_fields")
 
 

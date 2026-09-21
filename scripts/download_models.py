@@ -35,7 +35,7 @@ def download_models():
         print()
         
         # Download CLIP-SAM model
-        print("[1/2] Downloading CLIP-SAM model...")
+        print("[1/3] Downloading CLIP-SAM model...")
         try:
             model = manager.get_model("clip-sam")
             print("[OK] CLIP-SAM model loaded successfully")
@@ -70,7 +70,7 @@ def download_models():
             return False
 
         # The two models super-resolution's "auto" choice uses.
-        print("[2/2] Downloading Real-ESRGAN weights...")
+        print("[2/3] Downloading Real-ESRGAN weights...")
         try:
             from thm_gimp_toolset.tools import upscale_model
 
@@ -78,6 +78,18 @@ def download_models():
                 print(f"  [OK] {upscale_model.weights_path(name)}")
         except Exception as e:
             print(f"[ERROR] Failed to download Real-ESRGAN weights: {e}")
+            print("  Models will be downloaded on first use instead.")
+            return False
+
+        # Background removal's "auto" model; creating the session downloads it.
+        print("[3/3] Downloading background removal model...")
+        try:
+            from thm_gimp_toolset.tools import rembg_model
+
+            rembg_model.get_session(rembg_model.DEFAULT_MODEL)
+            print(f"  [OK] {rembg_model.DEFAULT_MODEL}")
+        except Exception as e:
+            print(f"[ERROR] Failed to download background removal model: {e}")
             print("  Models will be downloaded on first use instead.")
             return False
         

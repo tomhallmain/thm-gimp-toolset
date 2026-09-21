@@ -38,8 +38,6 @@ WORKER_TOOLS = {
     "super-resolution": ("thm_gimp_toolset.tools.super_resolution_worker", "super_resolution_process"),
 }
 GIMP_TOOLS = ("randomize-filters",)
-# Worker bodies that are stand-ins: an alpha no-op.
-PLACEHOLDER_TOOLS = ("remove-background",)
 # Oldest GIMP each GIMP tool runs on.
 MIN_GIMP_VERSION = {"randomize-filters": (3, 2)}
 # A scripted GIMP run exports one flat image per input, so these are fixed.
@@ -299,8 +297,8 @@ def build_parser():
         prog="run_tool.py",
         description="Run a THM GIMP Toolset tool on image files, without the GIMP UI.",
         epilog=(
-            "Worker tools run in this process: text-select, super-resolution, and the "
-            "placeholder remove-background (alpha no-op). "
+            "Worker tools run in this process: text-select, remove-background and "
+            "super-resolution. "
             "randomize-filters runs in gimp-console (GIMP 3.2+); seed=0 picks a fresh "
             "seed per image. Prints one JSON line per input."
         ),
@@ -332,8 +330,6 @@ def main(argv=None, stdout=None):
     if required and found and found < required:
         logger.warning(f"{gimp.name} looks like GIMP {found[0]}.{found[1]}; {args.tool} needs "
                        f"GIMP {required[0]}.{required[1]}+ and will fail in it")
-    if args.tool in PLACEHOLDER_TOOLS:
-        logger.warning(f"{args.tool} is a placeholder implementation")
 
     # Only the JSON result lines go to stdout, whatever the tools print.
     saved_stdout, sys.stdout = sys.stdout, sys.stderr

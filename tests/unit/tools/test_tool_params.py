@@ -71,4 +71,7 @@ def test_select_options_lists_choice_params_only():
     assert tool_params.select_options("super-resolution") == {
         "model": ["auto", "realesrgan-x4plus", "realesrgan-x2plus", "realesr-general-x4v3", "bicubic"]
     }
+    assert tool_params.select_options("remove-background") == {
+        "method": ["auto", "isnet-general-use", "birefnet-general", "u2net", "u2net_human_seg", "isnet-anime"]
+    }
     assert tool_params.select_options("text-select") == {}

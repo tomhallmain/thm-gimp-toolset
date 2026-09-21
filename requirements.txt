@@ -7,6 +7,8 @@
 # IMPORTANT: Install PyTorch separately first based on your system:
 #   CPU: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 #   CUDA: Visit https://pytorch.org/get-started/locally/ for your CUDA version
+# Also install ONE ONNX Runtime for background removal (rembg):
+#   CPU: pip install onnxruntime        GPU: pip install onnxruntime-gpu
 
 numpy>=1.21.0
 pillow>=9.0.0
@@ -14,9 +16,11 @@ pillow>=9.0.0
 transformers>=4.30.0
 open-clip-torch>=2.20.0
 segment-anything>=1.0
-opencv-python>=4.8.0
+opencv-python-headless>=4.8.0
 scikit-image>=0.21.0
 spandrel>=0.3.0
+rembg>=2.0.59
+# onnxruntime (CPU) or onnxruntime-gpu - install exactly one separately
 
 # Development dependencies (pyproject.toml "dev" extra)
 pytest>=7.0.0

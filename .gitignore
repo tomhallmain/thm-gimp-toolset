@@ -49,6 +49,7 @@ models/checkpoints/
 models/weights/
 models/clip-sam/
 models/realesrgan/
+models/rembg/
 
 # Temporary files
 temp_*

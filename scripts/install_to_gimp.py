@@ -77,13 +77,32 @@ def find_gimp_plugins_dir():
     return gimp_plugins_dir
 
 
-def setup_venv(project_root, recreate=False):
+def running_from(venv_dir):
+    """Whether this script is running under the interpreter of the venv at ``venv_dir``."""
+    return Path(sys.prefix).resolve() == Path(venv_dir).resolve()
+
+
+def describe_interpreter(python):
+    """``(version, base_prefix)`` of the interpreter at ``python``; raises if it can't run."""
+    output = subprocess.check_output(
+        [str(python), "-c", "import platform, sys; print(platform.python_version()); print(sys.base_prefix)"],
+        text=True,
+    )
+    version, base_prefix = output.strip().splitlines()
+    return version, base_prefix
+
+
+def setup_venv(project_root, recreate=False, base_python=None):
     """
     Set up virtual environment if it doesn't exist.
     
     Args:
         project_root: Path to project root directory
         recreate: If True and venv exists, remove and recreate it
+        base_python: Interpreter to create the venv from (default: the one
+            running this script). On Windows, compiled packages in the venv
+            load DLLs from the base interpreter's folder before System32, so
+            a base install with stray or outdated DLLs affects the venv.
         
     Returns:
         Tuple of (Path to venv Python executable, was_created) where:
@@ -105,11 +124,18 @@ def setup_venv(project_root, recreate=False):
         else:
             print(f"Virtual environment already exists at: {venv_dir}")
             print("  (Use --recreate-venv to recreate it)")
+            if base_python:
+                print("  --base-python only applies when the venv is created; add --recreate-venv")
     
     if not venv_dir.exists():
         print(f"Creating virtual environment at: {venv_dir}")
         try:
-            venv.create(venv_dir, with_pip=True)
+            if base_python:
+                version, base_prefix = describe_interpreter(base_python)
+                print(f"  Using {base_python} (Python {version}, based on {base_prefix})")
+                subprocess.check_call([str(base_python), "-m", "venv", str(venv_dir)])
+            else:
+                venv.create(venv_dir, with_pip=True)
             print("Virtual environment created successfully!")
             was_created = True
         except Exception as e:
@@ -303,6 +329,25 @@ def install_dependencies(venv_python, project_root):
             cwd=project_root
         )
         
+        # ONNX Runtime for background removal (rembg). The CPU and GPU packages
+        # conflict, so remove the other one first (a no-op if it is absent).
+        runtime, other = ("onnxruntime-gpu", "onnxruntime") if has_gpu else ("onnxruntime", "onnxruntime-gpu")
+        print(f"\nInstalling {runtime} (required for background removal)...")
+        try:
+            subprocess.call(
+                [str(venv_python), "-m", "pip", "uninstall", "-y", other],
+                cwd=project_root
+            )
+            subprocess.check_call(
+                [str(venv_python), "-m", "pip", "install", runtime],
+                cwd=project_root
+            )
+            print(f"{runtime} installed successfully!")
+        except subprocess.CalledProcessError as e:
+            print(f"Warning: Failed to install {runtime}: {e}")
+            print("Background removal will report an error until it is installed.")
+            print(f"Install manually with: pip install {runtime}")
+
         # Install MobileSAM package (required for CLIP + MobileSAM model)
         # Note: mobile_sam is not on PyPI, must install from GitHub
         print("\nInstalling MobileSAM package (required for CLIP-SAM model)...")
@@ -373,13 +418,14 @@ def download_models_optional(venv_python):
         return False
 
 
-def install_plugin(recreate_venv=False, reinstall_deps=False):
+def install_plugin(recreate_venv=False, reinstall_deps=False, base_python=None):
     """
     Install the plugin to GIMP.
     
     Args:
         recreate_venv: If True, recreate the virtual environment even if it exists
         reinstall_deps: If True, reinstall dependencies even if venv already existed
+        base_python: Interpreter to create the venv from (see setup_venv)
     """
     print("Installing GIMP Toolset Plugin...")
     print("=" * 60)
@@ -388,9 +434,23 @@ def install_plugin(recreate_venv=False, reinstall_deps=False):
     script_dir = Path(__file__).parent
     project_root = script_dir.parent
 
+    # Deleting the venv this script runs from fails on Windows (its python.exe
+    # is locked) and can leave it half-deleted.
+    venv_dir = project_root / "venv"
+    if recreate_venv and venv_dir.exists():
+        if running_from(venv_dir):
+            print(f"Error: --recreate-venv can't delete {venv_dir} while running from it.")
+            print(f"  Run this script with a Python outside the venv, e.g. {Path(sys.base_prefix)}")
+            return False
+        if base_python and Path(base_python).resolve().is_relative_to(venv_dir.resolve()):
+            print(f"Error: --base-python {base_python} is inside the venv being recreated.")
+            return False
+
     # Step 1: Set up virtual environment
     print("\n[Step 1/3] Setting up virtual environment...")
-    venv_python, venv_was_created = setup_venv(project_root, recreate=recreate_venv)
+    venv_python, venv_was_created = setup_venv(
+        project_root, recreate=recreate_venv, base_python=base_python
+    )
     if not venv_python:
         print("Warning: Could not set up virtual environment.")
         print("You may need to create it manually: python -m venv venv")
@@ -592,6 +652,8 @@ Examples:
   python install_to_gimp.py                    # Use existing venv or create if missing
   python install_to_gimp.py --recreate-venv    # Remove and recreate venv
   python install_to_gimp.py --reinstall-deps   # Reinstall dependencies in existing venv
+  python install_to_gimp.py --recreate-venv --base-python C:\\path\\to\\python.exe
+                                               # Recreate the venv from another interpreter
         """
     )
     parser.add_argument(
@@ -605,10 +667,17 @@ Examples:
         help="Reinstall dependencies even if virtual environment already exists"
     )
     
+    parser.add_argument(
+        "--base-python",
+        metavar="PATH",
+        help="Interpreter to create the venv from (default: the one running this script)"
+    )
+    
     args = parser.parse_args()
     success = install_plugin(
         recreate_venv=args.recreate_venv,
-        reinstall_deps=args.reinstall_deps
+        reinstall_deps=args.reinstall_deps,
+        base_python=args.base_python
     )
     sys.exit(0 if success else 1)
 

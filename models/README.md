@@ -30,6 +30,7 @@ pip install git+https://github.com/ChaoningZhang/MobileSAM.git
 Model files are stored in subdirectories:
 - `clip-sam/clip/` - CLIP model files (downloaded automatically)
 - `clip-sam/sam/` - MobileSAM checkpoint (`mobile_sam.pt`, ~40MB)
+- `rembg/` - background removal models (`isnet-general-use.onnx`, ~170MB; others as chosen)
 - `realesrgan/` - Real-ESRGAN weights for super-resolution (`RealESRGAN_x2plus.pth`, `RealESRGAN_x4plus.pth`, ~64MB each; `realesr-general-x4v3.pth` if chosen)
 - `owl-vit/` - OWL-ViT model files (future)
 - `seem/` - SEEM model files (future)

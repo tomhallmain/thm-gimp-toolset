@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from .gegl_randomizer import MAX_INTENSITY, MAX_SEED, MIN_INTENSITY
+from .rembg_model import METHOD_CHOICES as REMBG_METHOD_CHOICES
 from .upscale_model import MODEL_CHOICES as UPSCALE_MODEL_CHOICES
 
 
@@ -72,7 +73,9 @@ TOOL_PARAMS = {
         Param("refine-edges", bool, "Refine edges", "Apply edge refinement to selection", True),
     ),
     "remove-background": (
-        Param("method", str, "Removal Method", "Method for background removal", "auto"),
+        Param("method", str, "Removal Method",
+              "auto uses isnet-general-use; birefnet-general has the best edges but is slowest",
+              "auto", choices=REMBG_METHOD_CHOICES),
         Param("replace-color", bool, "Replace with color",
               "Replace background with solid color instead of transparency", False),
         Param("background-color", str, "Background Color",

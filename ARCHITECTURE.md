@@ -135,9 +135,10 @@ Each tool has two components:
 - Provides user feedback when no selection can be created
 
 #### BackgroundRemoveTool
-- Background removal with transparency or color replacement
-- Edge smoothing controls
-- Loads results as new layer
+- Background removal with rembg matting models (`tools/rembg_model.py`),
+  on ONNX Runtime
+- Transparency or solid-colour replacement; edge smoothing blurs the mask
+- Loads the result as a new layer
 
 #### SuperResolutionTool
 - Image upscaling by 1.5x-4x with Real-ESRGAN, loaded via `spandrel`

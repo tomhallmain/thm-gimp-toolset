@@ -9,6 +9,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MOBILE_SAM_CHECKPOINT = PROJECT_ROOT / "models" / "clip-sam" / "sam" / "mobile_sam.pt"
 REALESRGAN_DIR = PROJECT_ROOT / "models" / "realesrgan"
+REMBG_DIR = PROJECT_ROOT / "models" / "rembg"
 
 
 @pytest.fixture
@@ -51,6 +52,34 @@ def upscale_opt_in():
         path = REALESRGAN_DIR / MODEL_FILES[name][0]
         if not path.exists():
             pytest.skip(f"Real-ESRGAN weights not found: {path}")
+
+
+@pytest.fixture
+def rembg_opt_in(monkeypatch):
+    """
+    Skip unless THM_RUN_MODEL_TESTS=1 and background removal's "auto" model
+    is already in models/rembg, so these tests never download it.
+    """
+    if os.environ.get("THM_RUN_MODEL_TESTS") != "1":
+        pytest.skip("set THM_RUN_MODEL_TESTS=1 to run real-model tests")
+    from thm_gimp_toolset.tools.rembg_model import DEFAULT_MODEL
+
+    weights = REMBG_DIR / f"{DEFAULT_MODEL}.onnx"
+    if not weights.exists():
+        pytest.skip(f"rembg weights not found: {weights}")
+    monkeypatch.setenv("U2NET_HOME", str(REMBG_DIR))
+
+
+@pytest.fixture
+def subject_png(tmp_path):
+    """200x160 PNG: a solid red disc (radius 40) centred on a plain white background."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGB", (200, 160), "white")
+    ImageDraw.Draw(image).ellipse((60, 40, 140, 120), fill=(200, 30, 30))
+    path = tmp_path / "subject.png"
+    image.save(path)
+    return path
 
 
 @pytest.fixture

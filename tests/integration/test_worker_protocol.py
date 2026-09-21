@@ -33,12 +33,15 @@ def test_super_resolution_real_model_round_trip(child_python, upscale_opt_in, pn
     assert image.mode == "RGBA"
 
 
-def test_background_remove_round_trip(child_python, png_factory, tmp_path):
-    outputs = _run("background_remove", png_factory("noise", size=(50, 40)), tmp_path)
+def test_background_remove_round_trip(child_python, rembg_opt_in, subject_png, tmp_path):
+    outputs = _run("background_remove", subject_png, tmp_path)
 
     image = load_image(outputs["image"])
     assert image.mode == "RGBA"
-    assert image.size == (50, 40)
+    assert image.size == (200, 160)
+    alpha = image.getchannel("A")
+    assert alpha.getpixel((5, 5)) < 64
+    assert alpha.getpixel((100, 80)) > 192
 
 
 def test_unknown_tool_raises(child_python, png_factory, tmp_path):

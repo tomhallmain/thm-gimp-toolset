@@ -32,10 +32,15 @@ dependencies = [
     # segment-anything is kept for compatibility but mobile_sam is preferred
     # The toolset uses CLIP + MobileSAM for text-prompted segmentation
     "segment-anything>=1.0",
-    "opencv-python>=4.8.0",
+    # Headless: nothing uses OpenCV's GUI, and rembg requires this build. Having
+    # it alongside opencv-python breaks cv2, since both install the same module.
+    "opencv-python-headless>=4.8.0",
     "scikit-image>=0.21.0",
     # Loads the Real-ESRGAN weights used by super-resolution
     "spandrel>=0.3.0",
+    # Background removal. Needs onnxruntime (CPU) or onnxruntime-gpu, installed
+    # separately (exactly one of them); scripts/install_to_gimp.py picks one.
+    "rembg>=2.0.59",
 ]
 
 [project.optional-dependencies]

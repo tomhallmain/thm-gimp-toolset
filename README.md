@@ -5,7 +5,7 @@ A GIMP plugin toolkit that enables text-prompted image selection and other tools
 ## Features
 
 - **Text-to-Selection**: Describe what you want to select in natural language
-- **Background Removal**: Automatic background removal with transparency or color replacement
+- **Background Removal**: Automatic background removal (rembg) with transparency or color replacement
 - **Super Resolution**: Upscale images with Real-ESRGAN
 - **Modern Models**: Uses state-of-the-art segmentation models (CLIP + MobileSAM)
 - **Clean Architecture**: Bridge pattern with clear separation between plugin and tool layers
@@ -47,6 +47,18 @@ The installation script automatically:
 ```bash
 python scripts/install_to_gimp.py
 ```
+
+Options:
+- `--reinstall-deps`: reinstall dependencies into the existing venv.
+- `--recreate-venv`: delete and recreate `venv/`. Run it with a Python from
+  outside the venv; the script refuses to delete the venv it is running from.
+- `--base-python PATH` (with `--recreate-venv`, or on first install): create
+  the venv from that interpreter instead of the one running the script.
+  On Windows, compiled packages in a venv load DLLs from the base
+  interpreter's folder before `System32`. If `import onnxruntime` (or
+  another compiled package) fails with "DLL initialization routine failed"
+  and the base install contains stray DLLs such as `msvcp140.dll`, build the
+  venv from a clean interpreter, e.g. a Conda or uv-managed Python 3.10.
 
 ### Manual Setup
 
@@ -102,11 +114,16 @@ pip install -e .
 
 # Install MobileSAM package (required for CLIP + MobileSAM model):
 pip install git+https://github.com/ChaoningZhang/MobileSAM.git  # or pip install -r requirements.txt
+
+# Install exactly ONE ONNX Runtime (required for background removal):
+pip install onnxruntime        # CPU
+pip install onnxruntime-gpu    # NVIDIA GPU
 ```
 
 **Dependency Categories:**
 - **Core dependencies** (required): Listed in `pyproject.toml` under `[project.dependencies]` and `requirements.txt`
 - **PyTorch** (required, install separately): Must be installed based on your system - see above
+- **ONNX Runtime** (required, install separately): `onnxruntime` or `onnxruntime-gpu`, not both. The install script picks one
 - **Development dependencies** (optional): Listed in `pyproject.toml` under `[project.optional-dependencies.dev]` and at the end of `requirements.txt` - only needed for development/testing (includes pytest)
 
 **To add a dependency**: Update `pyproject.toml`, then `requirements.txt` to match (or regenerate it with `python scripts/generate_requirements.py`)
@@ -176,7 +193,8 @@ The real-model text-select test is opt-in, because open_clip may download
 CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
 also needs `models/clip-sam/sam/mobile_sam.pt`. The same variable enables the
 real-model super-resolution test, which needs `RealESRGAN_x2plus.pth` and
-`RealESRGAN_x4plus.pth` in `models/realesrgan/`.
+`RealESRGAN_x4plus.pth` in `models/realesrgan/`, and the real-model
+background-removal tests, which need `isnet-general-use.onnx` in `models/rembg/`.
 
 The `run_tool.py` tests for `randomize-filters` launch `gimp-console` and are
 opt-in: set `THM_RUN_GIMP_TESTS=1`. They find GIMP the same way the runner
@@ -264,9 +282,12 @@ The plugin provides multiple tools accessible from GIMP's menu:
   - Edge refinement options
 
 - **Remove Background** (`Tools > THM GIMP Toolset > Remove Background...`)
-  - Automatic background removal
+  - Automatic background removal with rembg matting models: `auto`
+    (`isnet-general-use`), `birefnet-general` (best edges, slowest),
+    `u2net`, `u2net_human_seg` (people), `isnet-anime` (illustrations)
   - Option to replace with solid color or transparency
-  - Edge smoothing controls
+  - Edge smoothing (blurs the mask edge; 0 = as predicted)
+  - The result is added as a new layer, "Background Removed"
 
 - **Super Resolution / Upscale** (`Tools > THM GIMP Toolset > Super Resolution / Upscale...`)
   - Upscale images 1.5x to 4x with Real-ESRGAN (loaded via `spandrel`)
@@ -307,6 +328,8 @@ The plugin uses models for core functionality:
 - **CLIP + MobileSAM**: Text-prompted segmentation (lightweight, ~200MB total)
 - **Real-ESRGAN**: Super resolution. The installer pre-downloads the x2 and x4
   models into `models/realesrgan/`; other choices download on first use
+- **rembg**: Background removal. The installer pre-downloads `isnet-general-use`
+  into `models/rembg/`; other methods download on first use
 - Models are automatically downloaded on first use
 - Models are cached locally in the `models/` directory
 

@@ -1,0 +1,84 @@
+"""
+rembg background-matting models for the background-removal worker.
+
+rembg is imported inside functions: ``tool_params`` imports this module for
+``METHOD_CHOICES`` on the GIMP side, where rembg and onnxruntime may be
+importable (the launcher adds the venv to ``sys.path``) but are too heavy
+to load there.
+"""
+
+import os
+
+from ..utils.logging_setup import get_logger
+
+logger = get_logger("tools.rembg_model")
+
+AUTO = "auto"
+DEFAULT_MODEL = "isnet-general-use"
+# "method" choices other than auto are rembg model names.
+REMBG_MODELS = ("birefnet-general", "u2net", "u2net_human_seg", "isnet-anime")
+METHOD_CHOICES = (AUTO, DEFAULT_MODEL, *REMBG_MODELS)
+
+_sessions = {}
+
+
+def resolve_method(method):
+    """
+    The rembg model name for a "method" parameter value.
+
+    Raises:
+        ValueError: ``method`` is not a known choice.
+    """
+    if method == AUTO:
+        return DEFAULT_MODEL
+    if method not in METHOD_CHOICES:
+        raise ValueError(f"Unknown removal method {method!r}; choose one of {', '.join(METHOD_CHOICES)}")
+    return method
+
+
+def models_dir():
+    """``models/rembg`` under the project root."""
+    from .model_manager import ModelManager
+
+    return ModelManager().get_model_path("rembg")
+
+
+def get_session(name):
+    """
+    The rembg session for model ``name``, created once per process. rembg
+    downloads missing weights into ``U2NET_HOME``, which defaults here to
+    ``models/rembg`` unless already set.
+
+    Raises:
+        RuntimeError: rembg or onnxruntime is missing, or the model doesn't load.
+    """
+    if name in _sessions:
+        return _sessions[name]
+    os.environ.setdefault("U2NET_HOME", str(models_dir()))
+    try:
+        from rembg import new_session
+    except ModuleNotFoundError as e:
+        raise RuntimeError(
+            f"Background removal dependencies are not installed: {e}. "
+            "It needs rembg plus onnxruntime (CPU) or onnxruntime-gpu."
+        ) from e
+    except (ImportError, OSError) as e:
+        # Installed, but a native library (e.g. an onnxruntime DLL) failed to load.
+        raise RuntimeError(f"Background removal dependencies are installed but failed to load: {e}") from e
+    try:
+        session = new_session(name)
+    except Exception as e:
+        raise RuntimeError(
+            f"Failed to load background removal model {name!r} from {os.environ['U2NET_HOME']}: {e}"
+        ) from e
+    logger.info(f"Loaded rembg model {name}")
+    _sessions[name] = session
+    return session
+
+
+def predict_mask(image, name):
+    """Foreground mask ("L", same size) of PIL ``image`` from rembg model ``name``."""
+    from rembg import remove
+
+    mask = remove(image, session=get_session(name), only_mask=True)
+    return mask.convert("L")

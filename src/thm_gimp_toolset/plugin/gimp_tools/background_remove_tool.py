@@ -16,8 +16,9 @@ from ..prompt_history_store import PromptHistoryStore
 class BackgroundRemoveTool(BaseTool):
     """GIMP-specific wrapper for background removal tool."""
     
-    HISTORY_PARAM_NAME = "method-history"
     HISTORY_TOOL_KEY = "background_remove"
+    # A first run can download the model; BiRefNet weights are large.
+    WORKER_TIMEOUT_SECONDS = 900
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
@@ -44,36 +45,15 @@ class BackgroundRemoveTool(BaseTool):
                 if key in most_recent:
                     default_values[key] = most_recent[key]
 
-        # Optional dropdown for quick method reuse.
-        properties[self.HISTORY_PARAM_NAME] = (
-            "select",
-            "Method History",
-            "Select a previously used removal method (optional)",
-            "",
-            GObject.ParamFlags.READWRITE,
-        )
-        default_values[self.HISTORY_PARAM_NAME] = ""
-        method_options = [""] + history_store.get_most_frequent_values(
-            limit=history_store.max_display_entries
-        )
-
         result = DialogManager.create_parameter_dialog(
             title="Remove Background",
             properties=properties,
             default_values=default_values,
-            select_options={self.HISTORY_PARAM_NAME: method_options},
-            linked_fields={
-                self.HISTORY_PARAM_NAME: {
-                    "target": "method",
-                    "ignore_empty": True,
-                }
-            },
+            select_options=tool_params.select_options("remove-background"),
         )
 
         if not result:
             return result
-
-        result.pop(self.HISTORY_PARAM_NAME, None)
 
         try:
             history_store.record_request(result)

@@ -5,41 +5,65 @@ No GIMP dependencies - runs in isolated subprocess.
 
 import os
 
+from . import rembg_model
+
 
 def background_remove_process(image_path, parameters, output_dir):
     """
-    Pure Python function for background removal.
-    Runs in worker subprocess with AI dependencies.
-    
+    Remove the background with the rembg model chosen by ``method``.
+
+    - ``edge-smoothing`` (0-1) blurs the mask by up to 0.5% of the shorter
+      side; 0 leaves it as predicted.
+    - ``replace-color`` off: RGBA whose alpha is the mask times the input's
+      own alpha, so already-transparent areas stay transparent.
+    - ``replace-color`` on: RGB, composited onto ``background-color``.
+
     Args:
         image_path: Path to input image file
         parameters: Dictionary containing tool parameters
         output_dir: Directory to save output files
-    
-    Returns:
-        Dictionary mapping output type names to file paths
-    """
-    # Placeholder implementation - will be filled with actual AI logic
-    import numpy as np
-    from PIL import Image
-    
-    # Load image
-    image = Image.open(image_path).convert("RGBA")
-    image_array = np.array(image)
-    
-    # Simple placeholder: create a mask (will be replaced with actual AI)
-    height, width = image_array.shape[:2]
-    mask = np.ones((height, width), dtype=np.uint8) * 255
-    
-    # Apply mask to create transparent background
-    image_array[:, :, 3] = mask
-    
-    # Save result
-    result_image = Image.fromarray(image_array, mode="RGBA")
-    output_path = os.path.join(output_dir, "background_removed.png")
-    result_image.save(output_path)
-    
-    return {
-        "image": output_path,
-    }
 
+    Returns:
+        ``{"image": path}`` of the result PNG
+
+    Raises:
+        ValueError: Unknown method, or an invalid background colour.
+        RuntimeError: The model can't be downloaded or loaded.
+    """
+    import numpy as np
+    from PIL import Image, ImageColor, ImageFilter
+
+    model_name = rembg_model.resolve_method(parameters.get("method", rembg_model.AUTO))
+    replace_color = bool(parameters.get("replace-color", False))
+    if replace_color:
+        color_text = parameters.get("background-color", "#FFFFFF")
+        try:
+            background = ImageColor.getrgb(color_text)[:3]
+        except ValueError:
+            raise ValueError(f"Invalid background colour {color_text!r}; use hex such as #FFFFFF") from None
+    smoothing = float(parameters.get("edge-smoothing", 0.0))
+
+    with Image.open(image_path) as source:
+        source.load()
+        image = source.convert("RGBA")
+
+    mask = rembg_model.predict_mask(image.convert("RGB"), model_name)
+    radius = smoothing * 0.005 * min(image.size)
+    if radius > 0:
+        mask = mask.filter(ImageFilter.GaussianBlur(radius))
+
+    pixels = np.asarray(image, dtype=np.float32)
+    alpha = np.asarray(mask, dtype=np.float32) / 255.0 * (pixels[:, :, 3] / 255.0)
+
+    if replace_color:
+        alpha = alpha[:, :, None]
+        rgb = pixels[:, :, :3] * alpha + np.array(background, dtype=np.float32) * (1.0 - alpha)
+        result = Image.fromarray(np.clip(np.round(rgb), 0, 255).astype(np.uint8))
+    else:
+        rgba = pixels.copy()
+        rgba[:, :, 3] = alpha * 255.0
+        result = Image.fromarray(np.clip(np.round(rgba), 0, 255).astype(np.uint8))
+
+    output_path = os.path.join(output_dir, "background_removed.png")
+    result.save(output_path)
+    return {"image": output_path}

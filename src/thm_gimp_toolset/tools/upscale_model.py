@@ -113,8 +113,11 @@ def load(name, models_dir=None):
     try:
         import torch
         from spandrel import ImageModelDescriptor, ModelLoader
-    except ImportError as e:
+    except ModuleNotFoundError as e:
         raise RuntimeError(f"Upscaling dependencies are not installed: {e}") from e
+    except (ImportError, OSError) as e:
+        # Installed, but a native library (e.g. a torch DLL) failed to load.
+        raise RuntimeError(f"Upscaling dependencies are installed but failed to load: {e}") from e
 
     path = weights_path(name, models_dir)
     try:
