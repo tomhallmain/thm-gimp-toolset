@@ -175,9 +175,10 @@ Since the plugin uses your local source code and venv:
 venv\Scripts\activate  # Windows
 source venv/bin/activate  # Unix/Mac
 
-# Dev extras include pytest
+# Dev extras include pytest (install_to_gimp.py doesn't install them)
 pip install -e ".[dev]"
 
+# run_tests.py uses venv/'s Python whichever Python launches it
 python scripts/run_tests.py                  # all tests
 python scripts/run_tests.py tests/unit       # unit tests only
 python scripts/run_tests.py -m integration   # integration tests only

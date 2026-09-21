@@ -4,6 +4,8 @@ Run the project's tests with pytest.
 
 Uses the pytest configuration in pyproject.toml ([tool.pytest.ini_options]).
 Extra arguments are forwarded to pytest (e.g. -v, -k name, --cov).
+Runs pytest with the project venv's Python if venv/ exists, whichever
+Python runs this script, so the tests see the venv's packages.
 
 Examples:
     python scripts/run_tests.py
@@ -14,7 +16,6 @@ Examples:
 """
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,49 +26,34 @@ def find_project_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def find_pytest_executable(project_root: Path) -> list[str]:
-    """
-    Prefer pytest from a local venv if present; otherwise use current Python.
-
-    Returns:
-        Command list to invoke pytest (e.g. ["pytest"] or [python, "-m", "pytest"]).
-    """
+def find_python(project_root: Path) -> str:
+    """The venv's Python if venv/ has one, else the Python running this script."""
     if sys.platform == "win32":
-        venv_pytest = project_root / "venv" / "Scripts" / "pytest.exe"
+        venv_python = project_root / "venv" / "Scripts" / "python.exe"
     else:
-        venv_pytest = project_root / "venv" / "bin" / "pytest"
-
-    if venv_pytest.is_file():
-        return [str(venv_pytest)]
-
-    # Fall back to whatever is on PATH, then to python -m pytest.
-    path_pytest = shutil.which("pytest")
-    if path_pytest:
-        return [path_pytest]
-
-    return [sys.executable, "-m", "pytest"]
+        venv_python = project_root / "venv" / "bin" / "python"
+    return str(venv_python) if venv_python.is_file() else sys.executable
 
 
 def main() -> int:
     project_root = find_project_root()
     os.chdir(project_root)
 
-    cmd = find_pytest_executable(project_root) + sys.argv[1:]
-    print(f"Running: {' '.join(cmd)}")
-    print(f"Working directory: {project_root}")
-
-    try:
-        result = subprocess.run(cmd, check=False)
-    except FileNotFoundError:
+    python = find_python(project_root)
+    has_pytest = subprocess.run([python, "-c", "import pytest"], capture_output=True).returncode == 0
+    if not has_pytest:
         print(
-            "Error: pytest is not installed.\n"
-            "Install dev dependencies with:\n"
-            "  pip install -e \".[dev]\"",
+            f"Error: pytest is not installed for {python}\n"
+            "Install the dev dependencies with:\n"
+            f'  "{python}" -m pip install -e ".[dev]"',
             file=sys.stderr,
         )
         return 1
 
-    return result.returncode
+    cmd = [python, "-m", "pytest", *sys.argv[1:]]
+    print(f"Running: {' '.join(cmd)}")
+    print(f"Working directory: {project_root}")
+    return subprocess.run(cmd, check=False).returncode
 
 
 if __name__ == "__main__":
