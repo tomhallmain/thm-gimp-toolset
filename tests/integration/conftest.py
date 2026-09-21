@@ -64,9 +64,10 @@ def rembg_opt_in(monkeypatch):
         pytest.skip("set THM_RUN_MODEL_TESTS=1 to run real-model tests")
     from thm_gimp_toolset.tools.rembg_model import DEFAULT_MODEL
 
-    weights = REMBG_DIR / f"{DEFAULT_MODEL}.onnx"
-    if not weights.exists():
-        pytest.skip(f"rembg weights not found: {weights}")
+    # rembg's layout under U2NET_HOME varies by version (2.0.69:
+    # models/<name>/<name>.onnx), so search for the file.
+    if not any(REMBG_DIR.rglob(f"{DEFAULT_MODEL}.onnx")):
+        pytest.skip(f"rembg weights {DEFAULT_MODEL}.onnx not found under {REMBG_DIR}")
     monkeypatch.setenv("U2NET_HOME", str(REMBG_DIR))
 
 
@@ -82,7 +83,7 @@ def subject_png(tmp_path):
     return path
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def gimp_console():
     """
     Path to gimp-console, found as the runner finds it. Skips unless

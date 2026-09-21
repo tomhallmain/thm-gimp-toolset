@@ -109,6 +109,7 @@ class WorkerInterface:
                 error_msg = f"Subprocess failed with code {result.returncode}"
                 if result.stderr:
                     error_msg += f": {result.stderr[:500]}"
+                error_output = None
                 if result.stdout:
                     # Try to parse error from JSON output
                     try:
@@ -117,7 +118,11 @@ class WorkerInterface:
                             error_msg = error_output.get("error", error_msg)
                     except:
                         pass
-                raise RuntimeError(error_msg)
+                # A worker that reported success and then crashed while exiting
+                # (e.g. native CUDA libraries tearing down) still produced its outputs.
+                if not (isinstance(error_output, dict) and error_output.get("success")):
+                    raise RuntimeError(error_msg)
+                logger.warning(f"Worker reported success but exited with code {result.returncode}; using its outputs")
             
             # Parse the output
             output = json.loads(result.stdout.strip())
@@ -220,7 +225,10 @@ def main():
             "success": True,
             "outputs": outputs
         }
-        print(json.dumps(result), file=result_stream)
+        # Flushed now: if the process crashes while exiting, an unflushed
+        # buffer would be lost and the caller would see empty output.
+        result_stream.write(json.dumps(result) + "\\n")
+        result_stream.flush()
         
     except Exception as e:
         error_result = {
@@ -228,7 +236,8 @@ def main():
             "error": str(e),
             "traceback": traceback.format_exc()
         }
-        print(json.dumps(error_result), file=result_stream)
+        result_stream.write(json.dumps(error_result) + "\\n")
+        result_stream.flush()
         sys.exit(1)
 
 if __name__ == "__main__":

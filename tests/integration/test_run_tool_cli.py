@@ -15,11 +15,11 @@ from tests.helpers import load_image
 RUN_TOOL = Path(__file__).resolve().parents[2] / "scripts" / "run_tool.py"
 
 
-def _run_cli(*args, timeout=120):
+def _run_cli(*args, timeout=120, cwd=None):
     """Run the CLI; return (exit code, parsed stdout lines, stderr)."""
     completed = subprocess.run(
         [sys.executable, str(RUN_TOOL), *map(str, args)],
-        capture_output=True, text=True, timeout=timeout,
+        capture_output=True, text=True, timeout=timeout, cwd=cwd,
     )
     lines = [json.loads(line) for line in completed.stdout.splitlines()]
     return completed.returncode, lines, completed.stderr
@@ -35,8 +35,55 @@ def test_super_resolution_writes_named_output(png_factory, tmp_path):
     assert code == 0, stderr
     (line,) = lines
     assert line["input"] == str(source)
-    assert Path(line["outputs"]["image"]) == out / "photo.super-resolution.png"
+    assert Path(line["outputs"]["image"]) == (out / "photo.super-resolution.png").resolve()
     assert load_image(out / "photo.super-resolution.png").size == (150, 120)
+
+
+def test_output_path_is_absolute_and_exists_for_a_relative_output_dir(png_factory, tmp_path):
+    source = png_factory("noise", size=(20, 10), name="rel.png")
+    work = tmp_path / "work"
+    work.mkdir()
+
+    code, lines, stderr = _run_cli(
+        "super-resolution", source, "--output-dir", "out", "--param", "model=bicubic", cwd=work
+    )
+
+    assert code == 0, stderr
+    output = Path(lines[0]["outputs"]["image"])
+    assert output.is_absolute()
+    assert output == (work / "out" / "rel.super-resolution.png").resolve()
+    assert output.is_file()
+
+
+def test_super_resolution_real_model_via_cli(upscale_opt_in, png_factory, tmp_path):
+    source = png_factory("noise", size=(40, 30), name="small.png")
+
+    code, lines, stderr = _run_cli("super-resolution", source, "--output-dir", tmp_path / "out", timeout=600)
+
+    assert code == 0, stderr
+    output = Path(lines[0]["outputs"]["image"])
+    assert output.is_absolute() and output.is_file()
+    assert load_image(output).size == (80, 60)
+
+
+def test_text_select_real_model_via_cli(model_opt_in, tmp_path):
+    from PIL import Image
+
+    source = tmp_path / "square.png"
+    image = Image.new("RGB", (128, 128), "white")
+    image.paste((255, 0, 0), (40, 40, 88, 88))
+    image.save(source)
+
+    code, lines, stderr = _run_cli(
+        "text-select", source, "--output-dir", tmp_path / "out", "--param", "text-prompt=a red square", timeout=600
+    )
+
+    assert code == 0, stderr
+    outputs = lines[0]["outputs"]
+    assert isinstance(outputs["confidence"], float)
+    mask = Path(outputs["mask"])
+    assert mask.is_absolute() and mask.is_file()
+    assert load_image(mask).size == (128, 128)
 
 
 def test_background_remove_writes_rgba(rembg_opt_in, subject_png, tmp_path):

@@ -117,8 +117,9 @@ CATALOGUE = (
         ParamSpec("independent", kind=bool),
         ParamSpec("seed", kind="seed"),
     )),
-    # 64 levels is the most GEGL allows, so it is the weakest posterize.
-    OpSpec("gegl:posterize", "stylize", (
+    # GIMP's own operation: GEGL has no posterize. Banding is barely visible
+    # at 64 levels, so 64 counts as no effect.
+    OpSpec("gimp:posterize", "stylize", (
         ParamSpec("levels", 6, 16, kind=int, neutral=64),
     )),
     OpSpec("gegl:pixelize", "stylize", (
@@ -172,11 +173,12 @@ def plan(rng, short_side, intensity, catalogue=CATALOGUE):
     # on the catalogue size.
     count = min(rng.randint(MIN_OPERATIONS, MAX_OPERATIONS), len(categories))
     chosen = sorted(rng.sample(categories, count), key=CATEGORY_ORDER.index)
-    return [_sample_op(rng, rng.choice(by_category[category]), short_side, intensity)
+    return [sample_op(rng, rng.choice(by_category[category]), short_side, intensity)
             for category in chosen]
 
 
-def _sample_op(rng, spec, short_side, intensity):
+def sample_op(rng, spec, short_side, intensity):
+    """``PlannedOp`` for catalogue entry ``spec``, with properties drawn from ``rng``."""
     properties = dict(spec.fixed)
     shown = []
     scale = 1.0 if spec.intensity_via_opacity else intensity

@@ -195,11 +195,31 @@ CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
 also needs `models/clip-sam/sam/mobile_sam.pt`. The same variable enables the
 real-model super-resolution test, which needs `RealESRGAN_x2plus.pth` and
 `RealESRGAN_x4plus.pth` in `models/realesrgan/`, and the real-model
-background-removal tests, which need `isnet-general-use.onnx` in `models/rembg/`.
+background-removal tests, which need `isnet-general-use.onnx` under `models/rembg/`.
 
-The `run_tool.py` tests for `randomize-filters` launch `gimp-console` and are
-opt-in: set `THM_RUN_GIMP_TESTS=1`. They find GIMP the same way the runner
-does (`GIMP_CONSOLE`, or the default install), and skip if it is not found.
+The tests that launch `gimp-console` are opt-in: set `THM_RUN_GIMP_TESTS=1`.
+They cover `run_tool.py randomize-filters` and the GEGL API check below, and
+find GIMP the same way the runner does (`GIMP_CONSOLE`, or the default
+install), skipping if it is not found.
+
+### Checking the GEGL API
+
+`scripts/check_gegl_api.py` checks, in a headless `gimp-console` (GIMP 3.2+),
+the GIMP/GEGL calls Randomize Filters relies on:
+- the GIMP version;
+- that every catalogue operation and property exists, with sampled ranges
+  inside GEGL's limits;
+- each operation applied alone, which must change the image;
+- editable (unmerged) filters;
+- `randomize_filters` with a new layer;
+- rejection of indexed images.
+
+It writes one image per operation to `--output-dir` for a visual check,
+plus `report.json`, and exits 0 when everything passes:
+
+```bash
+venv\Scripts\python scripts/check_gegl_api.py --output-dir gegl_check [--input photo.png] [--gimp PATH]
+```
 
 ### Code Formatting
 
@@ -307,7 +327,20 @@ The plugin provides multiple tools accessible from GIMP's menu:
 ### Running tools from the command line
 
 `scripts/run_tool.py` runs a tool on image files without opening GIMP's UI.
-It prints one JSON line per input: the outputs, or an error.
+When every input is done, it prints one JSON line per input to stdout
+(logs go to stderr):
+
+```json
+{"input": "photo.png", "outputs": {"image": "C:\\work\\out\\photo.super-resolution.png"}}
+{"input": "missing.png", "error": "FileNotFoundError: input not found: missing.png"}
+```
+
+- Output files are absolute paths, and each one has been checked to exist
+  after the run; a missing one turns that input's line into an error.
+- Other output values are passed through, e.g. text-select's `confidence`.
+  When text-select selects nothing, its line has no `mask` key.
+- Exit code: 0 if every input succeeded, 1 if any failed, 2 for a usage
+  error (bad `--param`, unknown tool), with no JSON lines.
 
 ```bash
 venv\Scripts\python scripts/run_tool.py randomize-filters a.png b.png --output-dir out

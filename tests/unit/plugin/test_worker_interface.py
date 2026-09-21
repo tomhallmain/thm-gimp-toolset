@@ -1,5 +1,6 @@
 """Unit tests for WorkerInterface with the subprocess mocked."""
 
+import io
 import json
 import os
 import subprocess
@@ -80,6 +81,20 @@ def test_non_json_output_raises(fake_run, tmp_path):
         _run_tool(tmp_path)
 
 
+def test_success_result_survives_a_crash_while_exiting(fake_run, tmp_path):
+    # 0xC0000005, an access violation, as a Windows exit code.
+    fake_run.reply({"success": True, "outputs": {"image": "out.png"}}, returncode=3221225477)
+
+    assert _run_tool(tmp_path) == {"image": "out.png"}
+
+
+def test_nonzero_exit_without_output_raises(fake_run, tmp_path):
+    fake_run.returncode = 3221225477
+
+    with pytest.raises(RuntimeError, match="3221225477"):
+        _run_tool(tmp_path)
+
+
 def test_timeout_raises(fake_run, tmp_path):
     fake_run.error = subprocess.TimeoutExpired(cmd="python", timeout=300)
 
@@ -157,3 +172,59 @@ def test_worker_environment_points_at_src(fake_run, tmp_path):
     env = fake_run.calls[0][1].get("env") or {}
     assert str(SRC_DIR) in env.get("PYTHONPATH", "").split(os.pathsep)
     assert env.get("GIMP_TOOLSET_WORKER_MODE") == "1"
+
+
+
+class _FlushRecordingStream(io.StringIO):
+    """StringIO that records what had been written when ``flush`` was last called."""
+
+    def __init__(self):
+        super().__init__()
+        self.flushed = ""
+
+    def flush(self):
+        self.flushed = self.getvalue()
+        super().flush()
+
+
+def _exec_worker_script(monkeypatch, tmp_path, process, stream):
+    """
+    Run the generated worker script's ``main`` in-process, with ``process``
+    as the super_resolution worker and ``stream`` as its stdout.
+    """
+    from thm_gimp_toolset.tools import super_resolution_worker
+
+    monkeypatch.setattr(super_resolution_worker, "super_resolution_process", process)
+    monkeypatch.setattr(sys, "stdout", stream)
+    monkeypatch.setattr(sys, "argv", [
+        "worker", "--tool", "super_resolution", "--input", "in.png", "--output-dir", str(tmp_path),
+        "--parameters", "{}",
+    ])
+    script = Path(WorkerInterface._create_worker_script())
+    try:
+        namespace = {"__name__": "worker_script"}
+        exec(compile(script.read_text(), str(script), "exec"), namespace)
+        namespace["main"]()
+    finally:
+        script.unlink()
+
+
+def test_worker_script_flushes_its_result(monkeypatch, tmp_path):
+    stream = _FlushRecordingStream()
+
+    _exec_worker_script(monkeypatch, tmp_path, lambda *args: {"image": "x.png"}, stream)
+
+    assert json.loads(stream.flushed) == {"success": True, "outputs": {"image": "x.png"}}
+
+
+def test_worker_script_flushes_its_error(monkeypatch, tmp_path):
+    def fail(*args):
+        raise ValueError("bad input")
+
+    stream = _FlushRecordingStream()
+
+    with pytest.raises(SystemExit):
+        _exec_worker_script(monkeypatch, tmp_path, fail, stream)
+
+    flushed = json.loads(stream.flushed)
+    assert flushed["success"] is False and flushed["error"] == "bad input"

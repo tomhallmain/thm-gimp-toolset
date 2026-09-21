@@ -4,6 +4,7 @@ module. Fixtures belong in the nearest conftest.py that covers every user.
 """
 
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -41,6 +42,23 @@ def nearest_upscale_run(scale):
 
 def is_under(path, directory):
     return Path(path).resolve().is_relative_to(Path(directory).resolve())
+
+
+# --- GIMP drawables and GEGL ------------------------------------------------
+
+
+def fake_layer(width, height):
+    """Mock ``Gimp.Layer`` of the given size that reports being a layer."""
+    layer = MagicMock(name="layer")
+    layer.get_width.return_value = width
+    layer.get_height.return_value = height
+    layer.is_layer.return_value = True
+    return layer
+
+
+def fake_pspecs(names, minimum=None, maximum=None):
+    """Stand-ins for the ``GParamSpec`` list ``DrawableFilter.operation_get_pspecs`` returns."""
+    return [SimpleNamespace(name=name, minimum=minimum, maximum=maximum) for name in names]
 
 
 # --- GIMP PDB --------------------------------------------------------------

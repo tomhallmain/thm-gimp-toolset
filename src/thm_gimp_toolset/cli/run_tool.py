@@ -7,9 +7,13 @@ Two routes, by where a tool's work happens:
 - GIMP tools (randomize-filters) run in one ``gimp-console`` launch per call,
   via a generated ``python-fu-eval`` batch script that loops over the inputs.
 
-stdout carries one JSON object per input, one per line; logs go to stderr
-and the log file. Run with the project venv (``scripts/run_tool.py`` sets up
-``sys.path`` and worker mode).
+stdout carries one JSON object per input, one per line, once every input
+is done; logs go to stderr and the log file. Each line is either
+``{"input", "outputs": {key: value}}`` or ``{"input", "error"}``. Every
+output file is given as an absolute path and has been checked to exist;
+a missing one turns that input's line into an error. The exit code is 0
+only if every input succeeded. Run with the project venv
+(``scripts/run_tool.py`` sets up ``sys.path`` and worker mode).
 """
 
 import argparse
@@ -207,12 +211,32 @@ def _collect_outputs(outputs, input_path, tool, output_dir):
     collected = {}
     for key, value in outputs.items():
         if isinstance(value, str) and os.path.isfile(value):
-            destination = Path(output_dir) / output_name(input_path, tool, key, Path(value).suffix)
+            destination = Path(output_dir).resolve() / output_name(input_path, tool, key, Path(value).suffix)
             shutil.move(value, destination)
             collected[key] = str(destination)
         else:
             collected[key] = value
     return collected
+
+
+def check_output_files(result):
+    """
+    ``result``, or an error result if a file it reports is missing. File
+    outputs are the ``outputs`` values that are absolute paths with an
+    extension; other values (a confidence, labels) are left alone.
+    """
+    missing = [
+        value for value in result.get("outputs", {}).values()
+        if isinstance(value, str) and _looks_like_output_file(value) and not Path(value).is_file()
+    ]
+    if not missing:
+        return result
+    logger.error(f"{result['input']}: reported output files are missing: {missing}")
+    return {"input": result["input"], "error": f"output file missing after the run: {', '.join(missing)}"}
+
+
+def _looks_like_output_file(value):
+    return Path(value).is_absolute() and Path(value).suffix != ""
 
 
 def build_gimp_batch(jobs, params):
@@ -232,15 +256,15 @@ def gimp_command(gimp, batch_path):
     ]
 
 
-def parse_result_lines(text):
-    """``{index: result}`` from the ``RESULT_MARKER`` lines in GIMP's stdout."""
+def parse_result_lines(text, key="index"):
+    """``{result[key]: result}`` (``key`` removed) from the ``RESULT_MARKER`` lines in GIMP's stdout."""
     results = {}
     for line in text.splitlines():
         if not line.startswith(RESULT_MARKER):
             continue
         try:
             result = json.loads(line[len(RESULT_MARKER):])
-            results[result.pop("index")] = result
+            results[result.pop(key)] = result
         except (ValueError, KeyError, AttributeError) as e:
             logger.warning(f"Ignoring malformed result line {line!r}: {e}")
     return results
@@ -266,22 +290,33 @@ def run_gimp_tool(tool, inputs, params, output_dir, gimp, timeout=None):
     return results
 
 
-def _run_gimp_batch(jobs, params, gimp, timeout):
-    """``{index: result}`` for every job, with an error for jobs GIMP gave no result for."""
+def run_gimp_script(source, gimp, timeout=None):
+    """
+    Run Python ``source`` in a headless ``gimp-console``; return the
+    ``CompletedProcess`` (text stdout/stderr).
+
+    Raises:
+        subprocess.TimeoutExpired: GIMP ran longer than ``timeout`` seconds.
+    """
     # GIMP's Python imports the full package, GIMP-side modules included.
     env = {key: value for key, value in os.environ.items() if key != "GIMP_TOOLSET_WORKER_MODE"}
     with tempfile.TemporaryDirectory() as work_dir:
         batch_path = Path(work_dir) / "thm_gimp_batch.py"
-        batch_path.write_text(build_gimp_batch(jobs, params), encoding="utf-8")
+        batch_path.write_text(source, encoding="utf-8")
         command = gimp_command(gimp, batch_path)
         logger.info(f"Running {command}")
-        try:
-            completed = subprocess.run(
-                command, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=timeout, env=env,
-            )
-        except subprocess.TimeoutExpired:
-            return {job["index"]: {"error": f"GIMP did not finish within {timeout} s"} for job in jobs}
+        return subprocess.run(
+            command, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, env=env,
+        )
+
+
+def _run_gimp_batch(jobs, params, gimp, timeout):
+    """``{index: result}`` for every job, with an error for jobs GIMP gave no result for."""
+    try:
+        completed = run_gimp_script(build_gimp_batch(jobs, params), gimp, timeout)
+    except subprocess.TimeoutExpired:
+        return {job["index"]: {"error": f"GIMP did not finish within {timeout} s"} for job in jobs}
     parsed = parse_result_lines(completed.stdout)
     missing = [job["index"] for job in jobs if job["index"] not in parsed]
     if missing:
@@ -341,6 +376,7 @@ def main(argv=None, stdout=None):
     finally:
         sys.stdout = saved_stdout
 
+    results = [check_output_files(result) for result in results]
     for result in results:
         result_stream.write(json.dumps(result, default=str) + "\n")
     result_stream.flush()

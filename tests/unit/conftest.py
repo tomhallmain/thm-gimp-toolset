@@ -78,3 +78,35 @@ def fake_clock(monkeypatch):
 
     ticks = itertools.count(1_000_000.0)
     monkeypatch.setattr(prompt_history_store, "time", SimpleNamespace(time=lambda: next(ticks)))
+
+
+@pytest.fixture
+def gegl():
+    """
+    Configure the Gimp mock as GIMP 3.2 with every catalogue operation.
+    Set ``.available`` / ``.pspecs`` (operation -> list of pspecs) to change
+    what GEGL reports; ``.filters`` records each created filter.
+    """
+    from tests import gi_stub
+    from tests.helpers import fake_pspecs
+    from thm_gimp_toolset.tools.gegl_randomizer import CATALOGUE
+
+    specs = {spec.operation: spec for spec in CATALOGUE}
+    state = SimpleNamespace(
+        available=set(specs),
+        pspecs={op: fake_pspecs(spec.property_names()) for op, spec in specs.items()},
+        filters=[],
+    )
+    gimp = gi_stub.Gimp
+    gimp.version.return_value = "3.2.6"
+    gimp.DrawableFilter.operation_get_available.side_effect = lambda: sorted(state.available)
+    gimp.DrawableFilter.operation_get_pspecs.side_effect = lambda op: state.pspecs[op]
+
+    def new_filter(layer, operation, label):
+        drawable_filter = MagicMock(name=operation)
+        drawable_filter.layer, drawable_filter.operation, drawable_filter.label = layer, operation, label
+        state.filters.append(drawable_filter)
+        return drawable_filter
+
+    gimp.DrawableFilter.new.side_effect = new_filter
+    return state

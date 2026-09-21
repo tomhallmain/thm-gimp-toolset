@@ -19,6 +19,8 @@ DEFAULT_MODEL = "isnet-general-use"
 REMBG_MODELS = ("birefnet-general", "u2net", "u2net_human_seg", "isnet-anime")
 METHOD_CHOICES = (AUTO, DEFAULT_MODEL, *REMBG_MODELS)
 
+CPU_PROVIDERS = ["CPUExecutionProvider"]
+
 _sessions = {}
 
 
@@ -43,17 +45,19 @@ def models_dir():
     return ModelManager().get_model_path("rembg")
 
 
-def get_session(name):
+def get_session(name, cpu_only=False):
     """
     The rembg session for model ``name``, created once per process. rembg
     downloads missing weights into ``U2NET_HOME``, which defaults here to
-    ``models/rembg`` unless already set.
+    ``models/rembg`` unless already set. ``cpu_only`` restricts ONNX Runtime
+    to the CPU; otherwise it picks the best provider it has (CUDA first).
 
     Raises:
         RuntimeError: rembg or onnxruntime is missing, or the model doesn't load.
     """
-    if name in _sessions:
-        return _sessions[name]
+    key = (name, cpu_only)
+    if key in _sessions:
+        return _sessions[key]
     os.environ.setdefault("U2NET_HOME", str(models_dir()))
     try:
         from rembg import new_session
@@ -65,20 +69,55 @@ def get_session(name):
     except (ImportError, OSError) as e:
         # Installed, but a native library (e.g. an onnxruntime DLL) failed to load.
         raise RuntimeError(f"Background removal dependencies are installed but failed to load: {e}") from e
+    if not cpu_only and _cuda_provider_available():
+        _load_torch_cuda_libraries()
     try:
-        session = new_session(name)
+        session = new_session(name, providers=CPU_PROVIDERS) if cpu_only else new_session(name)
     except Exception as e:
         raise RuntimeError(
             f"Failed to load background removal model {name!r} from {os.environ['U2NET_HOME']}: {e}"
         ) from e
-    logger.info(f"Loaded rembg model {name}")
-    _sessions[name] = session
+    logger.info(f"Loaded rembg model {name}{' (CPU only)' if cpu_only else ''}")
+    _sessions[key] = session
     return session
 
 
+def _cuda_provider_available():
+    import onnxruntime
+
+    return "CUDAExecutionProvider" in onnxruntime.get_available_providers()
+
+
+def _load_torch_cuda_libraries():
+    """
+    onnxruntime-gpu needs cuDNN 9 and CUDA 12 DLLs at inference time. CUDA
+    builds of torch ship them, and importing torch loads them into the
+    process, where ONNX Runtime then finds them.
+    """
+    try:
+        import torch  # noqa: F401
+    except Exception as e:
+        logger.info(f"torch not importable ({e}); onnxruntime-gpu has to find CUDA and cuDNN itself")
+
+
+def _is_gpu_failure(error):
+    text = str(error)
+    return "CUDA" in text or "cudnn" in text.lower()
+
+
 def predict_mask(image, name):
-    """Foreground mask ("L", same size) of PIL ``image`` from rembg model ``name``."""
+    """
+    Foreground mask ("L", same size) of PIL ``image`` from rembg model
+    ``name``. If GPU inference fails (e.g. cuDNN is missing), it runs again
+    on the CPU: same result, slower.
+    """
     from rembg import remove
 
-    mask = remove(image, session=get_session(name), only_mask=True)
+    try:
+        mask = remove(image, session=get_session(name), only_mask=True)
+    except Exception as e:
+        if not _is_gpu_failure(e):
+            raise
+        logger.warning(f"GPU background removal failed; running on the CPU instead. GPU error: {e}")
+        mask = remove(image, session=get_session(name, cpu_only=True), only_mask=True)
     return mask.convert("L")

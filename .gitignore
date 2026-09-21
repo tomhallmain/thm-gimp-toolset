@@ -61,6 +61,9 @@ temp_*
 # Debug output
 debug/
 
+# scripts/check_gegl_api.py output (README example path)
+gegl_check/
+
 # OS
 .DS_Store
 Thumbs.db

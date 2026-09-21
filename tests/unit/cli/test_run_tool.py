@@ -195,10 +195,23 @@ def test_worker_outputs_are_moved_and_named(tmp_path, fake_worker):
 
     (result,) = run_tool.run_worker_tool("text-select", [photo], {"text-prompt": "dog"}, out)
 
-    mask = out / "photo.text-select.mask.png"
+    mask = (out / "photo.text-select.mask.png").resolve()
     assert result == {"input": str(photo), "outputs": {"mask": str(mask), "confidence": 0.25}}
     assert mask.read_bytes() == b"png"
     assert fake_worker.calls == [(str(photo), {"text-prompt": "dog"})]
+
+
+def test_worker_output_paths_are_absolute_for_a_relative_output_dir(tmp_path, fake_worker, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    photo = _write(tmp_path / "photo.jpg")
+    Path("out").mkdir()
+
+    (result,) = run_tool.run_worker_tool("text-select", [photo], {}, Path("out"))
+
+    mask = Path(result["outputs"]["mask"])
+    assert mask.is_absolute()
+    assert mask == (tmp_path / "out" / "photo.text-select.mask.png").resolve()
+    assert mask.is_file()
 
 
 def test_worker_failures_are_per_input(tmp_path, fake_worker):
@@ -253,6 +266,12 @@ def test_gimp_timeout_fails_every_job(tmp_path, fake_gimp_run):
     results = run_tool.run_gimp_tool("randomize-filters", inputs, {}, tmp_path, Path("gimp"), timeout=5)
 
     assert all("did not finish" in result["error"] for result in results)
+
+
+def test_parse_result_lines_can_key_by_another_field():
+    text = run_tool.RESULT_MARKER + '{"probe": "version", "version": "3.2.6"}'
+
+    assert run_tool.parse_result_lines(text, key="probe") == {"version": {"version": "3.2.6"}}
 
 
 def test_parse_result_lines_ignores_other_and_malformed_lines():
@@ -357,3 +376,75 @@ def test_main_usage_errors_exit_with_code_2(tmp_path, capsys):
 
     assert exited.value.code == 2
     assert "bogus" in capsys.readouterr().err
+
+
+# --- output files ------------------------------------------------------------
+
+
+def test_existing_output_files_pass_the_check(tmp_path):
+    output = _write(tmp_path / "a.text-select.mask.png")
+    result = {"input": "a.png", "outputs": {"mask": str(output), "confidence": 0.5}}
+
+    assert run_tool.check_output_files(result) is result
+
+
+def test_missing_output_file_becomes_an_error(tmp_path):
+    missing = tmp_path / "a.super-resolution.png"
+
+    checked = run_tool.check_output_files({"input": "a.png", "outputs": {"image": str(missing)}})
+
+    assert checked == {"input": "a.png", "error": f"output file missing after the run: {missing}"}
+
+
+def test_non_file_outputs_are_not_checked():
+    result = {"input": "a.png", "outputs": {"confidence": 0.5, "label": "dog", "points": [[1, 2]]}}
+
+    assert run_tool.check_output_files(result) is result
+
+
+def test_main_reports_a_worker_output_that_does_not_exist(tmp_path, monkeypatch):
+    gone = tmp_path / "gone.png"
+    monkeypatch.setattr(run_tool, "_worker_function", lambda tool: lambda image, params, work_dir: {"image": str(gone)})
+    photo = _write(tmp_path / "photo.png")
+    stdout = io.StringIO()
+
+    code = run_tool.main(["super-resolution", str(photo), "--output-dir", str(tmp_path / "out")], stdout=stdout)
+
+    (line,) = [json.loads(text) for text in stdout.getvalue().splitlines()]
+    assert code == 1
+    assert "output file missing" in line["error"]
+
+
+@pytest.mark.parametrize("exported", [True, False], ids=["exported", "not-exported"])
+def test_main_checks_gimp_outputs_exist(tmp_path, fake_gimp_run, exported):
+    gimp = _write(tmp_path / "gimp-console-3.2.exe")
+    source = _write(tmp_path / "a.png")
+    out = tmp_path / "out"
+    output = out / "a.randomize-filters.png"
+    if exported:
+        out.mkdir()
+        _write(output)
+    fake_gimp_run.results = {0: {"outputs": {"image": str(output)}, "seed": 3, "applied": []}}
+    stdout = io.StringIO()
+
+    code = run_tool.main(
+        ["randomize-filters", str(source), "--output-dir", str(out), "--gimp", str(gimp)], stdout=stdout
+    )
+
+    (line,) = [json.loads(text) for text in stdout.getvalue().splitlines()]
+    assert code == (0 if exported else 1)
+    assert ("outputs" in line) is exported
+
+
+def test_gimp_output_paths_are_absolute_for_a_relative_output_dir(tmp_path, fake_gimp_run, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = _write(tmp_path / "a.png")
+    batches = []
+    real_build = run_tool.build_gimp_batch
+    monkeypatch.setattr(run_tool, "build_gimp_batch", lambda jobs, params: batches.append(jobs) or real_build(jobs, params))
+
+    run_tool.run_gimp_tool("randomize-filters", [source], {"intensity": 1.0, "seed": 0}, Path("out"), Path("gimp"))
+
+    ((job,),) = batches
+    assert Path(job["output"]) == (tmp_path / "out" / "a.randomize-filters.png").resolve()
+    assert Path(job["input"]).is_absolute()

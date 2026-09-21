@@ -1,57 +1,18 @@
 """Unit tests for randomize_filters: applying planned GEGL filters through the GIMP API."""
 
 import random
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 
 from tests import gi_stub
+from tests.helpers import fake_layer, fake_pspecs
 from thm_gimp_toolset.plugin import gegl_randomize
 from thm_gimp_toolset.plugin.gegl_randomize import MAX_SEED, RandomizeError, randomize_filters
 from thm_gimp_toolset.tools.gegl_randomizer import CATALOGUE, plan
 
 SPECS = {spec.operation: spec for spec in CATALOGUE}
 WIDTH, HEIGHT = 800, 600
-
-
-@pytest.fixture
-def gegl():
-    """
-    Configure the Gimp mock as GIMP 3.2 with every catalogue operation.
-    Set ``.available`` / ``.pspecs`` (operation -> list of pspecs) to change
-    what GEGL reports; ``.filters`` records each created filter.
-    """
-    state = SimpleNamespace(
-        available=set(SPECS),
-        pspecs={op: _pspecs(spec.property_names()) for op, spec in SPECS.items()},
-        filters=[],
-    )
-    gimp = gi_stub.Gimp
-    gimp.version.return_value = "3.2.6"
-    gimp.DrawableFilter.operation_get_available.side_effect = lambda: sorted(state.available)
-    gimp.DrawableFilter.operation_get_pspecs.side_effect = lambda op: state.pspecs[op]
-
-    def new_filter(layer, operation, label):
-        drawable_filter = MagicMock(name=operation)
-        drawable_filter.layer, drawable_filter.operation, drawable_filter.label = layer, operation, label
-        state.filters.append(drawable_filter)
-        return drawable_filter
-
-    gimp.DrawableFilter.new.side_effect = new_filter
-    return state
-
-
-def _pspecs(names, minimum=None, maximum=None):
-    return [SimpleNamespace(name=name, minimum=minimum, maximum=maximum) for name in names]
-
-
-def _layer():
-    layer = MagicMock(name="layer")
-    layer.get_width.return_value = WIDTH
-    layer.get_height.return_value = HEIGHT
-    layer.is_layer.return_value = True
-    return layer
 
 
 def _properties(drawable_filter):
@@ -61,7 +22,7 @@ def _properties(drawable_filter):
 def _randomize(image=None, layer=None, **kwargs):
     kwargs.setdefault("seed", 1234)
     image = image or MagicMock(name="image")
-    layer = layer or _layer()
+    layer = layer or fake_layer(WIDTH, HEIGHT)
     return image, layer, randomize_filters(image, layer, **kwargs)
 
 
@@ -130,7 +91,7 @@ def test_indexed_image_is_rejected(gegl):
 
 
 def test_non_layer_drawable_is_rejected(gegl):
-    layer = _layer()
+    layer = fake_layer(WIDTH, HEIGHT)
     layer.is_layer.return_value = False
 
     with pytest.raises(RandomizeError, match="layers"):
@@ -154,7 +115,7 @@ def test_out_of_range_arguments_are_rejected(gegl, kwargs):
 
 def test_operations_missing_from_gegl_are_never_planned(gegl):
     gegl.available.discard("gegl:sepia")
-    gegl.pspecs["gegl:hue-chroma"] = _pspecs(["hue", "chroma"])  # no "lightness"
+    gegl.pspecs["gegl:hue-chroma"] = fake_pspecs(["hue", "chroma"])  # no "lightness"
 
     used = set()
     for seed in range(1, 200):
@@ -173,7 +134,7 @@ def test_no_usable_operations_is_an_error(gegl):
 
 def test_values_are_clamped_to_gegl_limits(gegl):
     gegl.pspecs = {
-        op: _pspecs(spec.property_names(), minimum=0, maximum=0.5) for op, spec in SPECS.items()
+        op: fake_pspecs(spec.property_names(), minimum=0, maximum=0.5) for op, spec in SPECS.items()
     }
 
     for seed in range(1, 100):
@@ -187,7 +148,7 @@ def test_values_are_clamped_to_gegl_limits(gegl):
 
 
 def test_pspecs_are_read_from_a_value_array(gegl):
-    items = _pspecs(["a", "b"])
+    items = fake_pspecs(["a", "b"])
     value_array = MagicMock(name="value_array")
     value_array.length.return_value = len(items)
     value_array.index.side_effect = items.__getitem__
