@@ -8,6 +8,7 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MOBILE_SAM_CHECKPOINT = PROJECT_ROOT / "models" / "clip-sam" / "sam" / "mobile_sam.pt"
+REALESRGAN_DIR = PROJECT_ROOT / "models" / "realesrgan"
 
 
 @pytest.fixture
@@ -34,6 +35,22 @@ def model_opt_in():
         pytest.skip("set THM_RUN_MODEL_TESTS=1 to run real-model tests")
     if not MOBILE_SAM_CHECKPOINT.exists():
         pytest.skip(f"MobileSAM checkpoint not found: {MOBILE_SAM_CHECKPOINT}")
+
+
+@pytest.fixture
+def upscale_opt_in():
+    """
+    Skip unless THM_RUN_MODEL_TESTS=1 and the weights super-resolution's
+    "auto" model uses are present, so these tests never download them.
+    """
+    if os.environ.get("THM_RUN_MODEL_TESTS") != "1":
+        pytest.skip("set THM_RUN_MODEL_TESTS=1 to run real-model tests")
+    from thm_gimp_toolset.tools.upscale_model import MODEL_FILES
+
+    for name in ("realesrgan-x2plus", "realesrgan-x4plus"):
+        path = REALESRGAN_DIR / MODEL_FILES[name][0]
+        if not path.exists():
+            pytest.skip(f"Real-ESRGAN weights not found: {path}")
 
 
 @pytest.fixture

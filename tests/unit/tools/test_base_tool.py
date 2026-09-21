@@ -42,8 +42,8 @@ class _FakeWorker:
         self.outputs = {"image": "result.png"}
         self.error = None
 
-    def __call__(self, tool_name, input_file, parameters, output_dir):
-        self.calls.append({"tool_name": tool_name, "parameters": parameters})
+    def __call__(self, tool_name, input_file, parameters, output_dir, timeout):
+        self.calls.append({"tool_name": tool_name, "parameters": parameters, "timeout": timeout})
         if self.error is not None:
             raise self.error
         return self.outputs
@@ -117,6 +117,20 @@ def test_success_passes_worker_outputs_to_load_results(fake_procedure, worker, l
     assert _run(tool, fake_procedure) is PDBStatusType.SUCCESS
     assert tool.loaded == worker.outputs
     assert worker.calls[0]["parameters"] == {"text-prompt": "default"}
+    assert worker.calls[0]["timeout"] == BaseTool.WORKER_TIMEOUT_SECONDS
+
+
+def test_tool_timeout_reaches_the_worker(fake_procedure, worker, layer_export):
+    tool = _Tool()
+    tool.WORKER_TIMEOUT_SECONDS = 42
+
+    _run(tool, fake_procedure)
+
+    assert worker.calls[0]["timeout"] == 42
+
+
+def test_super_resolution_allows_longer_than_the_default():
+    assert SuperResolutionTool.WORKER_TIMEOUT_SECONDS > BaseTool.WORKER_TIMEOUT_SECONDS
 
 
 @pytest.mark.parametrize("outputs", [{}, ["not", "a", "dict"]], ids=["empty", "not-dict"])

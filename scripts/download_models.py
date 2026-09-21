@@ -35,7 +35,7 @@ def download_models():
         print()
         
         # Download CLIP-SAM model
-        print("[1/1] Downloading CLIP-SAM model...")
+        print("[1/2] Downloading CLIP-SAM model...")
         try:
             model = manager.get_model("clip-sam")
             print("[OK] CLIP-SAM model loaded successfully")
@@ -66,6 +66,18 @@ def download_models():
             
         except Exception as e:
             print(f"[ERROR] Failed to download CLIP-SAM model: {e}")
+            print("  Models will be downloaded on first use instead.")
+            return False
+
+        # The two models super-resolution's "auto" choice uses.
+        print("[2/2] Downloading Real-ESRGAN weights...")
+        try:
+            from thm_gimp_toolset.tools import upscale_model
+
+            for name in ("realesrgan-x2plus", "realesrgan-x4plus"):
+                print(f"  [OK] {upscale_model.weights_path(name)}")
+        except Exception as e:
+            print(f"[ERROR] Failed to download Real-ESRGAN weights: {e}")
             print("  Models will be downloaded on first use instead.")
             return False
         

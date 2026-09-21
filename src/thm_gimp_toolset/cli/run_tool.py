@@ -38,8 +38,8 @@ WORKER_TOOLS = {
     "super-resolution": ("thm_gimp_toolset.tools.super_resolution_worker", "super_resolution_process"),
 }
 GIMP_TOOLS = ("randomize-filters",)
-# Worker bodies that are stand-ins: an alpha no-op and a bicubic resize.
-PLACEHOLDER_TOOLS = ("remove-background", "super-resolution")
+# Worker bodies that are stand-ins: an alpha no-op.
+PLACEHOLDER_TOOLS = ("remove-background",)
 # Oldest GIMP each GIMP tool runs on.
 MIN_GIMP_VERSION = {"randomize-filters": (3, 2)}
 # A scripted GIMP run exports one flat image per input, so these are fixed.
@@ -299,8 +299,8 @@ def build_parser():
         prog="run_tool.py",
         description="Run a THM GIMP Toolset tool on image files, without the GIMP UI.",
         epilog=(
-            "Worker tools run in this process: text-select, and the placeholders "
-            "remove-background (alpha no-op) and super-resolution (bicubic resize). "
+            "Worker tools run in this process: text-select, super-resolution, and the "
+            "placeholder remove-background (alpha no-op). "
             "randomize-filters runs in gimp-console (GIMP 3.2+); seed=0 picks a fresh "
             "seed per image. Prints one JSON line per input."
         ),

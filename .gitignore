@@ -48,6 +48,7 @@ models/*.h5
 models/checkpoints/
 models/weights/
 models/clip-sam/
+models/realesrgan/
 
 # Temporary files
 temp_*

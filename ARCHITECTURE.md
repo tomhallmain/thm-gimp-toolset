@@ -140,10 +140,11 @@ Each tool has two components:
 - Loads results as new layer
 
 #### SuperResolutionTool
-- Image upscaling with configurable scale factors
-- Preserve details option
-- Multiple model support (ESRGAN, Real-ESRGAN, etc.)
-- Loads upscaled image as new layer
+- Image upscaling by 1.5x-4x with Real-ESRGAN, loaded via `spandrel`
+  (`tools/upscale_model.py`), or plain bicubic
+- Runs the model in overlapping tiles and resizes its native 2x/4x output
+  to the exact factor
+- Opens the upscaled image in a new image window
 
 #### ModelManager
 - Handles model downloading and caching

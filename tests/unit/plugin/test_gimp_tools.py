@@ -16,6 +16,7 @@ from thm_gimp_toolset.plugin.gimp_tools.randomize_filters_tool import RandomizeF
 from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolutionTool
 from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
 from thm_gimp_toolset.plugin.prompt_history_store import PromptHistoryStore
+from thm_gimp_toolset.tools import tool_params
 from thm_gimp_toolset.tools.base_tool import ToolUserError
 
 
@@ -91,13 +92,27 @@ def test_dialog_prefills_every_known_field_from_history(
     tool = tool_class()
     stored = {key: _changed(value) for key, value in tool.get_default_values().items()}
     PromptHistoryStore(tool_key=tool.HISTORY_TOOL_KEY, primary_field=primary_field).record_request(stored)
-    parameter_dialog.result = {**stored, tool.HISTORY_PARAM_NAME: ""}
+    history_key = getattr(tool, "HISTORY_PARAM_NAME", None)
+    parameter_dialog.result = {**stored, **({history_key: ""} if history_key else {})}
 
     result = _open_dialog(tool)
 
     defaults = parameter_dialog.kwargs["default_values"]
     assert {key: defaults[key] for key in stored} == stored
-    assert tool.HISTORY_PARAM_NAME not in result
+    assert result == stored
+
+
+def test_super_resolution_dialog_offers_model_choices_and_no_history_dropdown(
+    history_path, fake_clock, parameter_dialog
+):
+    parameter_dialog.result = {"scale-factor": 3.0, "model": "realesrgan-x4plus"}
+
+    _open_dialog(SuperResolutionTool())
+
+    kwargs = parameter_dialog.kwargs
+    assert kwargs["select_options"] == tool_params.select_options("super-resolution")
+    assert set(kwargs["properties"]) == {"scale-factor", "model"}
+    assert not kwargs.get("linked_fields")
 
 
 # --- _load_results_to_gimp --------------------------------------------------

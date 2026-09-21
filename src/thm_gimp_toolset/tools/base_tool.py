@@ -14,7 +14,7 @@ from pathlib import Path
 from gi.repository import Gimp, GObject, GLib
 
 from ..utils.logging_setup import get_logger
-from ..plugin.worker_interface import WorkerInterface
+from ..plugin.worker_interface import DEFAULT_TIMEOUT_SECONDS, WorkerInterface
 
 logger = get_logger("tools.base_tool")
 
@@ -37,6 +37,8 @@ class BaseTool(ABC):
 
     # Start of the error message for unexpected failures in _process.
     failure_prefix = "AI processing failed"
+    # Seconds the default _process lets the worker subprocess run.
+    WORKER_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
 
     @abstractmethod
     def get_properties(self):
@@ -227,7 +229,8 @@ class BaseTool(ABC):
                 tool_name=worker_tool_name,
                 input_file=image_path,
                 parameters=parameters,
-                output_dir=tmpdir
+                output_dir=tmpdir,
+                timeout=self.WORKER_TIMEOUT_SECONDS,
             )
             logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
 

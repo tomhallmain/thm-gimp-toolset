@@ -14,6 +14,8 @@ from ..utils.logging_setup import get_logger
 
 logger = get_logger("plugin.worker_interface")
 
+DEFAULT_TIMEOUT_SECONDS = 300
+
 
 class WorkerInterface:
     """Interface for running AI tools in isolated subprocesses."""
@@ -54,7 +56,8 @@ class WorkerInterface:
         return None
     
     @staticmethod
-    def run_tool_in_subprocess(tool_name, input_file, parameters, output_dir):
+    def run_tool_in_subprocess(tool_name, input_file, parameters, output_dir,
+                               timeout=DEFAULT_TIMEOUT_SECONDS):
         """
         Run an AI tool in a separate Python process.
         
@@ -63,6 +66,7 @@ class WorkerInterface:
             input_file: Path to input image file
             parameters: Dictionary of tool parameters
             output_dir: Directory for output files
+            timeout: Seconds before the worker is killed
             
         Returns:
             Dictionary mapping output types to file paths, or raises RuntimeError on failure
@@ -92,7 +96,7 @@ class WorkerInterface:
                 args,
                 capture_output=True,
                 text=True,
-                timeout=300,  # 5 minute timeout
+                timeout=timeout,
                 cwd=str(Path(__file__).parent.parent.parent.parent),
                 env=WorkerInterface._worker_environment(),
             )
@@ -138,7 +142,7 @@ class WorkerInterface:
             return output_files
             
         except subprocess.TimeoutExpired:
-            raise RuntimeError(f"Tool '{tool_name}' timed out after 5 minutes")
+            raise RuntimeError(f"Tool '{tool_name}' timed out after {timeout:g} seconds")
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse subprocess output: {e}")
             logger.error(f"stdout: {result.stdout[:500] if 'result' in locals() else 'N/A'}")

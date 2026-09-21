@@ -83,8 +83,16 @@ def test_non_json_output_raises(fake_run, tmp_path):
 def test_timeout_raises(fake_run, tmp_path):
     fake_run.error = subprocess.TimeoutExpired(cmd="python", timeout=300)
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="300 seconds"):
         _run_tool(tmp_path)
+
+
+def test_timeout_is_passed_to_the_subprocess(fake_run, tmp_path):
+    fake_run.reply({"success": True, "outputs": {}})
+
+    WorkerInterface.run_tool_in_subprocess("super_resolution", "in.png", {}, str(tmp_path), timeout=1800)
+
+    assert fake_run.calls[0][1]["timeout"] == 1800
 
 
 @pytest.mark.parametrize("fails", [False, True], ids=["success", "failure"])

@@ -14,6 +14,8 @@ def test_defaults_are_within_range_and_fresh(tool):
         assert isinstance(param.default, param.kind)
         if param.kind in (int, float):
             assert param.minimum <= param.default <= param.maximum
+        if param.choices is not None:
+            assert param.default in param.choices
     first = tool_params.defaults(tool)
     first.clear()
     assert tool_params.defaults(tool)
@@ -39,6 +41,7 @@ def test_property_tuples_match_the_wrapper_format():
         (Param("s", str, "", "", ""), "a dog", "a dog"),
         (Param("b", bool, "", "", False), "true", True),
         (Param("b", bool, "", "", True), "Off", False),
+        (Param("c", str, "", "", "a", choices=("a", "b")), "b", "b"),
     ],
 )
 def test_parse_converts_to_the_parameter_type(param, text, expected):
@@ -56,8 +59,16 @@ def test_parse_converts_to_the_parameter_type(param, text, expected):
         (Param("x", float, "", "", 0.5, 0.0, 1.0, 0.1), "nan"),
         (Param("x", float, "", "", 0.5, 0.0, 1.0, 0.1), "high"),
         (Param("b", bool, "", "", False), "maybe"),
+        (Param("c", str, "", "", "a", choices=("a", "b")), "c"),
     ],
 )
 def test_parse_rejects_invalid_values(param, text):
     with pytest.raises(ValueError):
         param.parse(text)
+
+
+def test_select_options_lists_choice_params_only():
+    assert tool_params.select_options("super-resolution") == {
+        "model": ["auto", "realesrgan-x4plus", "realesrgan-x2plus", "realesr-general-x4v3", "bicubic"]
+    }
+    assert tool_params.select_options("text-select") == {}

@@ -16,6 +16,7 @@ open-clip-torch>=2.20.0
 segment-anything>=1.0
 opencv-python>=4.8.0
 scikit-image>=0.21.0
+spandrel>=0.3.0
 
 # Development dependencies (pyproject.toml "dev" extra)
 pytest>=7.0.0

@@ -30,6 +30,7 @@ pip install git+https://github.com/ChaoningZhang/MobileSAM.git
 Model files are stored in subdirectories:
 - `clip-sam/clip/` - CLIP model files (downloaded automatically)
 - `clip-sam/sam/` - MobileSAM checkpoint (`mobile_sam.pt`, ~40MB)
+- `realesrgan/` - Real-ESRGAN weights for super-resolution (`RealESRGAN_x2plus.pth`, `RealESRGAN_x4plus.pth`, ~64MB each; `realesr-general-x4v3.pth` if chosen)
 - `owl-vit/` - OWL-ViT model files (future)
 - `seem/` - SEEM model files (future)
 
@@ -38,6 +39,7 @@ Model files are stored in subdirectories:
 When you first use a model, it will be automatically downloaded:
 - **CLIP**: Downloads from OpenAI (handled by `open-clip-torch` library)
 - **MobileSAM**: Downloads from GitHub (~40MB, may take a few minutes)
+- **Real-ESRGAN**: Downloads from the xinntao/Real-ESRGAN GitHub releases (~64MB per model)
 
 ## Manual Download
 
@@ -55,6 +57,7 @@ Model files can be large:
 - CLIP ViT-B/32: ~150MB (downloaded automatically)
 - MobileSAM: ~40MB
 - Total: ~200MB for CLIP-SAM
+- Real-ESRGAN x2 + x4: ~130MB
 
 All model files are excluded from git via `.gitignore`.
 

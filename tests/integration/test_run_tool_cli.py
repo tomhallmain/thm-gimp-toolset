@@ -29,7 +29,8 @@ def test_super_resolution_writes_named_output(png_factory, tmp_path):
     source = png_factory("noise", size=(50, 40), name="photo.png")
     out = tmp_path / "out"
 
-    code, lines, stderr = _run_cli("super-resolution", source, "--output-dir", out, "--param", "scale-factor=3")
+    code, lines, stderr = _run_cli("super-resolution", source, "--output-dir", out,
+                                   "--param", "scale-factor=3", "--param", "model=bicubic")
 
     assert code == 0, stderr
     (line,) = lines
@@ -49,11 +50,23 @@ def test_background_remove_writes_rgba(png_factory, tmp_path):
     assert image.size == (50, 40)
 
 
+def test_unknown_model_is_a_usage_error(png_factory, tmp_path):
+    code, lines, stderr = _run_cli(
+        "super-resolution", png_factory("noise"), "--output-dir", tmp_path, "--param", "model=esrgan"
+    )
+
+    assert code == 2
+    assert lines == []
+    assert "model" in stderr
+
+
 def test_failed_input_does_not_stop_the_others(png_factory, tmp_path):
     good = png_factory("noise", name="good.png")
     missing = tmp_path / "missing.png"
 
-    code, lines, stderr = _run_cli("super-resolution", missing, good, "--output-dir", tmp_path / "out")
+    code, lines, stderr = _run_cli(
+        "super-resolution", missing, good, "--output-dir", tmp_path / "out", "--param", "model=bicubic"
+    )
 
     assert code == 1
     assert [line["input"] for line in lines] == [str(missing), str(good)]

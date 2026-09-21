@@ -15,9 +15,10 @@ from ..prompt_history_store import PromptHistoryStore
 
 class SuperResolutionTool(BaseTool):
     """GIMP-specific wrapper for super resolution tool."""
-    
-    HISTORY_PARAM_NAME = "model-history"
+
     HISTORY_TOOL_KEY = "super_resolution"
+    # A 4x model on CPU on a large image can take many minutes.
+    WORKER_TIMEOUT_SECONDS = 1800
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
@@ -44,36 +45,15 @@ class SuperResolutionTool(BaseTool):
                 if key in most_recent:
                     default_values[key] = most_recent[key]
 
-        # Optional dropdown for quick model reuse.
-        properties[self.HISTORY_PARAM_NAME] = (
-            "select",
-            "Model History",
-            "Select a previously used model (optional)",
-            "",
-            GObject.ParamFlags.READWRITE,
-        )
-        default_values[self.HISTORY_PARAM_NAME] = ""
-        model_options = [""] + history_store.get_most_frequent_values(
-            limit=history_store.max_display_entries
-        )
-
         result = DialogManager.create_parameter_dialog(
             title="Super Resolution / Upscale",
             properties=properties,
             default_values=default_values,
-            select_options={self.HISTORY_PARAM_NAME: model_options},
-            linked_fields={
-                self.HISTORY_PARAM_NAME: {
-                    "target": "model",
-                    "ignore_empty": True,
-                }
-            },
+            select_options=tool_params.select_options("super-resolution"),
         )
 
         if not result:
             return result
-
-        result.pop(self.HISTORY_PARAM_NAME, None)
 
         try:
             history_store.record_request(result)

@@ -6,7 +6,7 @@ A GIMP plugin toolkit that enables text-prompted image selection and other tools
 
 - **Text-to-Selection**: Describe what you want to select in natural language
 - **Background Removal**: Automatic background removal with transparency or color replacement
-- **Super Resolution**: Upscale images while preserving details
+- **Super Resolution**: Upscale images with Real-ESRGAN
 - **Modern Models**: Uses state-of-the-art segmentation models (CLIP + MobileSAM)
 - **Clean Architecture**: Bridge pattern with clear separation between plugin and tool layers
 - **Easy Installation**: Automated setup with virtual environment management
@@ -174,7 +174,9 @@ Tests are split into two directories:
 
 The real-model text-select test is opt-in, because open_clip may download
 CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
-also needs `models/clip-sam/sam/mobile_sam.pt`.
+also needs `models/clip-sam/sam/mobile_sam.pt`. The same variable enables the
+real-model super-resolution test, which needs `RealESRGAN_x2plus.pth` and
+`RealESRGAN_x4plus.pth` in `models/realesrgan/`.
 
 The `run_tool.py` tests for `randomize-filters` launch `gimp-console` and are
 opt-in: set `THM_RUN_GIMP_TESTS=1`. They find GIMP the same way the runner
@@ -267,9 +269,12 @@ The plugin provides multiple tools accessible from GIMP's menu:
   - Edge smoothing controls
 
 - **Super Resolution / Upscale** (`Tools > THM GIMP Toolset > Super Resolution / Upscale...`)
-  - Upscale images 1.5x to 4x
-  - Preserve fine details option
-  - Multiple model support
+  - Upscale images 1.5x to 4x with Real-ESRGAN (loaded via `spandrel`)
+  - Models: `auto` (2x model up to 2x, 4x model above), `realesrgan-x4plus`,
+    `realesrgan-x2plus`, `realesr-general-x4v3`, or `bicubic` (no model)
+  - The result opens in a new image window; the source image is unchanged
+  - Uses the GPU when PyTorch has CUDA; on CPU a large image at 4x can take
+    several minutes (the run is stopped after 30 minutes)
 
 - **Randomize Filters** (`Tools > THM GIMP Toolset > Randomize Filters...`), GIMP 3.2+
   - Applies 1-4 random GEGL filters with bounded settings, so the image stays recognisable
@@ -300,6 +305,8 @@ venv\Scripts\python scripts/run_tool.py text-select photo.png --output-dir out -
 The plugin uses models for core functionality:
 
 - **CLIP + MobileSAM**: Text-prompted segmentation (lightweight, ~200MB total)
+- **Real-ESRGAN**: Super resolution. The installer pre-downloads the x2 and x4
+  models into `models/realesrgan/`; other choices download on first use
 - Models are automatically downloaded on first use
 - Models are cached locally in the `models/` directory
 

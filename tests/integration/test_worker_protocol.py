@@ -15,9 +15,22 @@ def _run(tool_name, input_path, output_dir, parameters=None):
 
 
 def test_super_resolution_round_trip(child_python, png_factory, tmp_path):
-    outputs = _run("super_resolution", png_factory("noise", size=(50, 40)), tmp_path)
+    outputs = _run(
+        "super_resolution", png_factory("noise", size=(50, 40)), tmp_path, {"model": "bicubic"}
+    )
 
     assert load_image(outputs["image"]).size == (100, 80)
+
+
+@pytest.mark.parametrize("scale", [2.0, 3.0])
+def test_super_resolution_real_model_round_trip(child_python, upscale_opt_in, png_factory, tmp_path, scale):
+    outputs = _run(
+        "super_resolution", png_factory("rgba_shape", size=(50, 40)), tmp_path, {"scale-factor": scale}
+    )
+
+    image = load_image(outputs["image"])
+    assert image.size == (round(50 * scale), round(40 * scale))
+    assert image.mode == "RGBA"
 
 
 def test_background_remove_round_trip(child_python, png_factory, tmp_path):
@@ -38,4 +51,4 @@ def test_worker_error_reaches_caller(child_python, tmp_path):
     missing = tmp_path / "missing-input.png"
 
     with pytest.raises(RuntimeError, match=re.escape(missing.name)):
-        _run("super_resolution", missing, tmp_path)
+        _run("super_resolution", missing, tmp_path, {"model": "bicubic"})

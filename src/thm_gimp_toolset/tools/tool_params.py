@@ -10,11 +10,15 @@ from dataclasses import dataclass
 from typing import Optional
 
 from .gegl_randomizer import MAX_INTENSITY, MAX_SEED, MIN_INTENSITY
+from .upscale_model import MODEL_CHOICES as UPSCALE_MODEL_CHOICES
 
 
 @dataclass(frozen=True)
 class Param:
-    """One tool parameter. ``minimum``/``maximum``/``step`` apply to int and float."""
+    """
+    One tool parameter. ``minimum``/``maximum``/``step`` apply to int and
+    float; ``choices``, if set, lists the only valid values of a str.
+    """
 
     key: str
     kind: type
@@ -24,6 +28,7 @@ class Param:
     minimum: Optional[float] = None
     maximum: Optional[float] = None
     step: Optional[float] = None
+    choices: Optional[tuple] = None
 
     def property_tuple(self, flags):
         """The ``(type, nick, blurb, default, [min, max, step,] flags)`` tuple wrappers use."""
@@ -47,6 +52,8 @@ class Param:
                 return False
             raise ValueError(f"{self.key} must be true or false, got {text!r}")
         if self.kind is str:
+            if self.choices is not None and text not in self.choices:
+                raise ValueError(f"{self.key} must be one of {', '.join(self.choices)}, got {text!r}")
             return text
         try:
             value = self.kind(text)
@@ -76,9 +83,9 @@ TOOL_PARAMS = {
     "super-resolution": (
         Param("scale-factor", float, "Scale Factor", "How much to upscale the image",
               2.0, 1.5, 4.0, 0.5),
-        Param("model", str, "Model", "Model to use for upscaling", "esrgan"),
-        Param("preserve-details", bool, "Preserve Details",
-              "Try to preserve fine details during upscaling", True),
+        Param("model", str, "Model",
+              "auto picks the 2x model up to 2x and the 4x model above; bicubic uses no model",
+              "auto", choices=UPSCALE_MODEL_CHOICES),
     ),
     "randomize-filters": (
         Param("intensity", float, "Intensity",
@@ -103,3 +110,8 @@ def properties(tool, flags):
 def defaults(tool):
     """A fresh ``{key: default}`` dict for ``tool``."""
     return {param.key: param.default for param in TOOL_PARAMS[tool]}
+
+
+def select_options(tool):
+    """``{key: [choices]}`` for ``tool``'s params that have choices, as the dialog's ``select_options``."""
+    return {param.key: list(param.choices) for param in TOOL_PARAMS[tool] if param.choices}

@@ -34,6 +34,11 @@ def selected_pixel_count(path):
     return int(np.count_nonzero(np.array(load_image(path))))
 
 
+def nearest_upscale_run(scale):
+    """Stand-in for an upscaler's ``run``: nearest-neighbour H x W x C -> sH x sW x C."""
+    return lambda array: array.repeat(scale, axis=0).repeat(scale, axis=1)
+
+
 def is_under(path, directory):
     return Path(path).resolve().is_relative_to(Path(directory).resolve())
 

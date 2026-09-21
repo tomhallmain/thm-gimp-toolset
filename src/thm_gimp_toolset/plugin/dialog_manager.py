@@ -85,7 +85,7 @@ class DialogManager:
             grid.attach(label, 0, row, 1, 1)
 
             # Create widget based on type
-            if param_type == str:
+            if param_type == str and param_name not in select_options:
                 # Text entry
                 entry = Gtk.Entry()
                 entry.set_text(str(param_default) if param_default else "")
@@ -161,8 +161,9 @@ class DialogManager:
                 grid.attach(check, 1, row, 1, 1)
                 widgets[param_name] = check
 
-            elif param_type == "select":
-                # Dropdown selector for pre-defined string options
+            elif param_type == "select" or (param_type == str and param_name in select_options):
+                # Dropdown for pre-defined string options: dialog-only "select"
+                # entries, or a str parameter restricted to a fixed set of values
                 combo = Gtk.ComboBoxText()
                 options = select_options.get(param_name, [])
                 for option in options:

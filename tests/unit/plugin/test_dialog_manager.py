@@ -96,6 +96,36 @@ def test_linked_select_updates_target_and_ignores_empty_choice(drive_dialog):
     assert result["history"] == ""
 
 
+def test_str_parameter_with_select_options_is_a_combo(drive_dialog):
+    properties = {"model": (str, "Model", "Model tooltip", "auto", None)}
+    shown = {}
+
+    def fill(dialog):
+        shown["default"] = _field(dialog, 0).get_active_id()
+        _field(dialog, 0).set_active_id("bicubic")
+        return OK
+
+    drive_dialog(fill)
+
+    result = DialogManager.create_parameter_dialog(
+        "Title", properties, {"model": "auto"}, select_options={"model": ["auto", "bicubic"]}
+    )
+
+    assert shown["default"] == "auto"
+    assert result == {"model": "bicubic"}
+
+
+def test_str_choice_default_outside_the_options_falls_back_to_the_first(drive_dialog):
+    properties = {"model": (str, "Model", "", "auto", None)}
+    drive_dialog(lambda dialog: OK)
+
+    result = DialogManager.create_parameter_dialog(
+        "Title", properties, {"model": "esrgan"}, select_options={"model": ["auto", "bicubic"]}
+    )
+
+    assert result == {"model": "auto"}
+
+
 def test_unknown_parameter_type_falls_back_to_text_entry(drive_dialog):
     drive_dialog(lambda dialog: OK)
 

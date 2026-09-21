@@ -34,6 +34,8 @@ dependencies = [
     "segment-anything>=1.0",
     "opencv-python>=4.8.0",
     "scikit-image>=0.21.0",
+    # Loads the Real-ESRGAN weights used by super-resolution
+    "spandrel>=0.3.0",
 ]
 
 [project.optional-dependencies]
