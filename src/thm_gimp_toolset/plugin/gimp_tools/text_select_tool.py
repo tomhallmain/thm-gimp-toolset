@@ -10,6 +10,7 @@ from pathlib import Path
 from gi.repository import GObject
 
 from ...tools.base_tool import BaseTool, ToolUserError
+from ...tools import tool_params
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
@@ -25,52 +26,13 @@ class TextSelectTool(BaseTool):
     HISTORY_TOOL_KEY = "text_select"
     
     def get_properties(self):
-        """
-        Return GObject properties for this tool's UI.
-        
-        Returns:
-            Dictionary mapping property names to GObject property definitions
-        """
-        return {
-            "text-prompt": (
-                str,
-                "Text Prompt",
-                "Describe what to select",
-                "a cat",
-                GObject.ParamFlags.READWRITE,
-            ),
-            "threshold": (
-                float,
-                "Confidence Threshold",
-                "Minimum confidence score",
-                0.5,
-                0.0,
-                1.0,
-                0.05,
-                GObject.ParamFlags.READWRITE,
-            ),
-            "refine-edges": (
-                bool,
-                "Refine edges",
-                "Apply edge refinement to selection",
-                True,
-                GObject.ParamFlags.READWRITE,
-            ),
-        }
-    
+        """Return GObject properties for this tool's UI."""
+        return tool_params.properties("text-select", GObject.ParamFlags.READWRITE)
+
     def get_default_values(self):
-        """
-        Return default values for this tool's parameters.
-        
-        Returns:
-            Dictionary mapping parameter names to default values
-        """
-        return {
-            "text-prompt": "a cat",
-            "threshold": 0.5,
-            "refine-edges": True,
-        }
-    
+        """Return default values for this tool's parameters."""
+        return tool_params.defaults("text-select")
+
     def create_dialog(self, procedure, run_mode, image, n_drawables, drawables):
         """
         Create and show tool-specific dialog.

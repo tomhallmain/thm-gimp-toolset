@@ -7,6 +7,7 @@ import os
 from gi.repository import GObject
 
 from ...tools.base_tool import BaseTool
+from ...tools import tool_params
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
@@ -20,41 +21,12 @@ class SuperResolutionTool(BaseTool):
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
-        return {
-            "scale-factor": (
-                float,
-                "Scale Factor",
-                "How much to upscale the image",
-                2.0,
-                1.5,
-                4.0,
-                0.5,
-                GObject.ParamFlags.READWRITE,
-            ),
-            "model": (
-                str,
-                "Model",
-                "Model to use for upscaling",
-                "esrgan",
-                GObject.ParamFlags.READWRITE,
-            ),
-            "preserve-details": (
-                bool,
-                "Preserve Details",
-                "Try to preserve fine details during upscaling",
-                True,
-                GObject.ParamFlags.READWRITE,
-            ),
-        }
-    
+        return tool_params.properties("super-resolution", GObject.ParamFlags.READWRITE)
+
     def get_default_values(self):
         """Return default values for this tool's parameters."""
-        return {
-            "scale-factor": 2.0,
-            "model": "esrgan",
-            "preserve-details": True,
-        }
-    
+        return tool_params.defaults("super-resolution")
+
     def create_dialog(self, procedure, run_mode, image, n_drawables, drawables):
         """Create and show tool-specific dialog."""
         properties = self.get_properties()

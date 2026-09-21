@@ -176,6 +176,10 @@ The real-model text-select test is opt-in, because open_clip may download
 CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
 also needs `models/clip-sam/sam/mobile_sam.pt`.
 
+The `run_tool.py` tests for `randomize-filters` launch `gimp-console` and are
+opt-in: set `THM_RUN_GIMP_TESTS=1`. They find GIMP the same way the runner
+does (`GIMP_CONSOLE`, or the default install), and skip if it is not found.
+
 ### Code Formatting
 
 ```bash
@@ -272,6 +276,24 @@ The plugin provides multiple tools accessible from GIMP's menu:
   - Seeded: reuse a seed (shown in the new layer's name) to repeat a result
   - Runs inside GIMP, with no model or worker subprocess
   - Scripts can call `thm_gimp_toolset.plugin.gegl_randomize.randomize_filters(image, layer, ...)` directly
+
+### Running tools from the command line
+
+`scripts/run_tool.py` runs a tool on image files without opening GIMP's UI.
+It prints one JSON line per input: the outputs, or an error.
+
+```bash
+venv\Scripts\python scripts/run_tool.py randomize-filters a.png b.png --output-dir out
+venv\Scripts\python scripts/run_tool.py randomize-filters a.png --output-dir out --param seed=42 --param intensity=0.5
+venv\Scripts\python scripts/run_tool.py text-select photo.png --output-dir out --param "text-prompt=a dog"
+```
+
+- `randomize-filters` launches `gimp-console` (GIMP 3.2+) once for all
+  inputs. It is found via `--gimp PATH`, the `GIMP_CONSOLE` environment
+  variable, or the default `C:\Program Files\GIMP 3\bin` install.
+- The other tools run in the venv, without GIMP.
+- Outputs are named `<input name>.<tool>.<ext>`.
+- Run with `--help` to list the options.
 
 ## Models
 

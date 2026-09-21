@@ -14,6 +14,7 @@ MIN_OPERATIONS = 1
 MAX_OPERATIONS = 4
 MIN_INTENSITY = 0.1
 MAX_INTENSITY = 1.0
+MAX_SEED = 2**31 - 1
 
 # Plans run in this order: tone and colour are adjusted before texture is
 # added, so noise is not blurred away and posterize does not hide a later

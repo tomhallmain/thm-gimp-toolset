@@ -34,3 +34,23 @@ def model_opt_in():
         pytest.skip("set THM_RUN_MODEL_TESTS=1 to run real-model tests")
     if not MOBILE_SAM_CHECKPOINT.exists():
         pytest.skip(f"MobileSAM checkpoint not found: {MOBILE_SAM_CHECKPOINT}")
+
+
+@pytest.fixture
+def gimp_console():
+    """
+    Path to gimp-console, found as the runner finds it. Skips unless
+    THM_RUN_GIMP_TESTS=1, since these tests launch a real GIMP.
+    """
+    if os.environ.get("THM_RUN_GIMP_TESTS") != "1":
+        pytest.skip("set THM_RUN_GIMP_TESTS=1 to run tests that launch gimp-console")
+    from thm_gimp_toolset.cli.run_tool import MIN_GIMP_VERSION, console_version, find_gimp_console
+
+    try:
+        gimp = find_gimp_console()
+    except FileNotFoundError as e:
+        pytest.skip(str(e))
+    version, required = console_version(gimp), MIN_GIMP_VERSION["randomize-filters"]
+    if version and version < required:
+        pytest.skip(f"found {gimp.name}; randomize-filters needs GIMP {required[0]}.{required[1]}+")
+    return gimp

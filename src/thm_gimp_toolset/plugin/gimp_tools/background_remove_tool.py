@@ -7,6 +7,7 @@ import os
 from gi.repository import GObject
 
 from ...tools.base_tool import BaseTool
+from ...tools import tool_params
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
@@ -20,49 +21,12 @@ class BackgroundRemoveTool(BaseTool):
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
-        return {
-            "method": (
-                str,
-                "Removal Method",
-                "Method for background removal",
-                "auto",
-                GObject.ParamFlags.READWRITE,
-            ),
-            "replace-color": (
-                bool,
-                "Replace with color",
-                "Replace background with solid color instead of transparency",
-                False,
-                GObject.ParamFlags.READWRITE,
-            ),
-            "background-color": (
-                str,
-                "Background Color",
-                "Color to use if replacing background (hex format)",
-                "#FFFFFF",
-                GObject.ParamFlags.READWRITE,
-            ),
-            "edge-smoothing": (
-                float,
-                "Edge Smoothing",
-                "Amount of edge smoothing to apply",
-                0.5,
-                0.0,
-                1.0,
-                0.1,
-                GObject.ParamFlags.READWRITE,
-            ),
-        }
-    
+        return tool_params.properties("remove-background", GObject.ParamFlags.READWRITE)
+
     def get_default_values(self):
         """Return default values for this tool's parameters."""
-        return {
-            "method": "auto",
-            "replace-color": False,
-            "background-color": "#FFFFFF",
-            "edge-smoothing": 0.5,
-        }
-    
+        return tool_params.defaults("remove-background")
+
     def create_dialog(self, procedure, run_mode, image, n_drawables, drawables):
         """Create and show tool-specific dialog."""
         properties = self.get_properties()

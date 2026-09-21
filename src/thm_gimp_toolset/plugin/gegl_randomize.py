@@ -14,13 +14,13 @@ from typing import List
 from gi.repository import Gimp
 
 from ..tools import gegl_randomizer
+from ..tools.gegl_randomizer import MAX_SEED
 from ..utils.logging_setup import get_logger
 
 logger = get_logger("plugin.gegl_randomize")
 
 # DrawableFilter.operation_get_available/operation_get_pspecs are 3.2+.
 MIN_GIMP_VERSION = (3, 2)
-MAX_SEED = 2**31 - 1
 
 
 class RandomizeError(Exception):
