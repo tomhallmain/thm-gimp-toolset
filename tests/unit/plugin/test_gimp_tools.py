@@ -154,18 +154,36 @@ def test_background_remove_requires_output_image(tmp_path):
         )
 
 
-def test_background_remove_loads_output_as_layer(monkeypatch, png_factory):
+@pytest.mark.parametrize("offsets", [(True, 30, 40), (30, 40)], ids=["with-status", "plain"])
+def test_background_remove_places_result_at_the_source_layer(monkeypatch, png_factory, offsets):
     calls = []
     monkeypatch.setattr(
         GimpBridge,
         "load_image_as_layer",
-        staticmethod(lambda image, path, name=None: calls.append((image, path)) or MagicMock()),
+        staticmethod(lambda image, path, name=None, offsets=None: calls.append((image, path, offsets)) or MagicMock()),
     )
     image, output = MagicMock(name="image"), str(png_factory("noise"))
+    tool = BackgroundRemoveTool()
+    tool.drawable = MagicMock(name="layer")
+    tool.drawable.get_offsets.return_value = offsets
 
-    BackgroundRemoveTool()._load_results_to_gimp(image, {"image": output})
+    tool._load_results_to_gimp(image, {"image": output})
 
-    assert calls == [(image, output)]
+    assert calls == [(image, output, (30, 40))]
+
+
+@pytest.mark.parametrize(
+    "tool_class, selected_layer_only",
+    [(BackgroundRemoveTool, True), (SuperResolutionTool, True), (TextSelectTool, False)],
+)
+def test_which_tools_export_only_the_selected_layer(monkeypatch, tmp_path, tool_class, selected_layer_only):
+    used = []
+    monkeypatch.setattr(GimpBridge, "save_drawable_only", staticmethod(lambda *args: used.append("layer") or True))
+    monkeypatch.setattr(GimpBridge, "save_layer_to_file", staticmethod(lambda *args: used.append("visible") or True))
+
+    tool_class()._save_layer_to_temp(MagicMock(), MagicMock(), str(tmp_path))
+
+    assert used == ["layer" if selected_layer_only else "visible"]
 
 
 def test_super_resolution_opens_result_as_new_image(monkeypatch, png_factory):

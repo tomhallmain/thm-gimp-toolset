@@ -87,6 +87,62 @@ def test_save_layer_fails_when_export_raises(pdb, png_factory):
 # --- _get_file_load_procedure -----------------------------------------------
 
 
+# --- save_drawable_only / placement --------------------------------------------
+
+
+def _layer(width=40, height=30):
+    layer = MagicMock(name="layer")
+    layer.get_width.return_value, layer.get_height.return_value = width, height
+    return layer
+
+
+def test_save_drawable_only_exports_a_temporary_image_holding_just_the_layer(monkeypatch):
+    exported = []
+    monkeypatch.setattr(GimpBridge, "save_layer_to_file",
+                        staticmethod(lambda image, drawable, path: exported.append((image, drawable, path)) or True))
+    image, layer = MagicMock(name="image"), _layer()
+
+    assert GimpBridge.save_drawable_only(image, layer, "out.png") is True
+
+    gi_stub.Gimp.Image.new.assert_called_once_with(40, 30, image.get_base_type.return_value)
+    temp_image = gi_stub.Gimp.Image.new.return_value
+    copy = gi_stub.Gimp.Layer.new_from_drawable.return_value
+    gi_stub.Gimp.Layer.new_from_drawable.assert_called_once_with(layer, temp_image)
+    temp_image.insert_layer.assert_called_once_with(copy, None, 0)
+    copy.set_offsets.assert_called_once_with(0, 0)
+    copy.set_visible.assert_called_once_with(True)
+    copy.set_opacity.assert_called_once_with(100.0)
+    assert exported == [(temp_image, copy, "out.png")]
+    temp_image.delete.assert_called_once()
+
+
+def test_save_drawable_only_cleans_up_when_the_copy_fails():
+    gi_stub.Gimp.Layer.new_from_drawable.side_effect = RuntimeError("no copy")
+
+    assert GimpBridge.save_drawable_only(MagicMock(), _layer(), "out.png") is False
+    gi_stub.Gimp.Image.new.return_value.delete.assert_called_once()
+
+
+@pytest.mark.parametrize("offsets", [(True, 5, 7), (5, 7)], ids=["with-status", "plain"])
+def test_drawable_offsets(offsets):
+    layer = MagicMock()
+    layer.get_offsets.return_value = offsets
+
+    assert GimpBridge.drawable_offsets(layer) == (5, 7)
+
+
+@pytest.mark.parametrize("offsets", [(12, 34), None])
+def test_load_image_as_layer_places_the_layer(monkeypatch, png_factory, offsets):
+    new_layer = MagicMock(name="new_layer")
+    monkeypatch.setattr(GimpBridge, "_load_image_as_layer_alternative", staticmethod(lambda *args: new_layer))
+
+    assert GimpBridge.load_image_as_layer(MagicMock(), str(png_factory("noise")), "L", offsets=offsets) is new_layer
+    if offsets:
+        new_layer.set_offsets.assert_called_once_with(12, 34)
+    else:
+        new_layer.set_offsets.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "path, expected",
     [

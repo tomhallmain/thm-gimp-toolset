@@ -17,6 +17,7 @@ class SuperResolutionTool(BaseTool):
     """GIMP-specific wrapper for super resolution tool."""
 
     HISTORY_TOOL_KEY = "super_resolution"
+    EXPORT_SELECTED_LAYER = True
     # A 4x model on CPU on a large image can take many minutes.
     WORKER_TIMEOUT_SECONDS = 1800
     

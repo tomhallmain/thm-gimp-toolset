@@ -23,6 +23,38 @@ class GimpBridge:
         return Gimp.get_pdb()
 
     @staticmethod
+    def save_drawable_only(image, drawable, file_path):
+        """
+        Export only ``drawable``'s pixels, at its own size, to a PNG.
+        ``save_layer_to_file`` exports the whole visible image, since GIMP's
+        export procedures take an image, not a layer. So this copies the
+        layer into a temporary image, shown at full opacity, and exports that.
+
+        Returns:
+            True if successful, False otherwise
+        """
+        temp_image = Gimp.Image.new(drawable.get_width(), drawable.get_height(), image.get_base_type())
+        try:
+            layer = Gimp.Layer.new_from_drawable(drawable, temp_image)
+            temp_image.insert_layer(layer, None, 0)
+            layer.set_offsets(0, 0)
+            layer.set_visible(True)
+            layer.set_opacity(100.0)
+            return GimpBridge.save_layer_to_file(temp_image, layer, file_path)
+        except Exception as e:
+            logger.error(f"Could not export the layer on its own: {e}", exc_info=True)
+            return False
+        finally:
+            temp_image.delete()
+
+    @staticmethod
+    def drawable_offsets(drawable):
+        """``(x, y)`` of ``drawable``'s top-left corner on the canvas."""
+        result = tuple(drawable.get_offsets())
+        # PyGObject may put the C function's boolean return value first.
+        return (result[1], result[2]) if len(result) == 3 else (result[0], result[1])
+
+    @staticmethod
     def save_layer_to_file(image, drawable, file_path):
         """
         Save a GIMP layer to a PNG file.
@@ -131,7 +163,7 @@ class GimpBridge:
             return True
 
     @staticmethod
-    def load_image_as_layer(image, file_path, layer_name=None):
+    def load_image_as_layer(image, file_path, layer_name=None, offsets=None):
         """
         Load an image file as a new layer.
 
@@ -139,6 +171,7 @@ class GimpBridge:
             image: GIMP image object
             file_path: Path to image file
             layer_name: Optional name for the new layer
+            offsets: ``(x, y)`` canvas position for the layer (default: top-left)
 
         Returns:
             New layer object, or None if failed
@@ -157,7 +190,10 @@ class GimpBridge:
             logger.debug(f"Loading image as layer: {file_path}")
             
             # Always use the alternative method which properly adds the layer to the image
-            return GimpBridge._load_image_as_layer_alternative(image, file_path, layer_name)
+            layer = GimpBridge._load_image_as_layer_alternative(image, file_path, layer_name)
+            if layer is not None and offsets:
+                layer.set_offsets(*offsets)
+            return layer
 
         except Exception as e:
             logger.error(f"Error loading image as layer: {e}", exc_info=True)

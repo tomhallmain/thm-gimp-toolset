@@ -17,6 +17,7 @@ class BackgroundRemoveTool(BaseTool):
     """GIMP-specific wrapper for background removal tool."""
     
     HISTORY_TOOL_KEY = "background_remove"
+    EXPORT_SELECTED_LAYER = True
     # A first run can download the model; BiRefNet weights are large.
     WORKER_TIMEOUT_SECONDS = 900
     
@@ -69,7 +70,9 @@ class BackgroundRemoveTool(BaseTool):
             raise RuntimeError(f"Output image not found: {image_path}")
         
         layer_name = "Background Removed"
-        layer = GimpBridge.load_image_as_layer(image, image_path, layer_name)
+        # The input was the selected layer alone, so the result goes where that layer is.
+        offsets = GimpBridge.drawable_offsets(self.drawable)
+        layer = GimpBridge.load_image_as_layer(image, image_path, layer_name, offsets=offsets)
         if not layer:
             raise RuntimeError("Failed to load processed image as layer")
 

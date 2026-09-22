@@ -39,6 +39,8 @@ class BaseTool(ABC):
     failure_prefix = "AI processing failed"
     # Seconds the default _process lets the worker subprocess run.
     WORKER_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
+    # Export only the selected layer (at its own size), not the visible image.
+    EXPORT_SELECTED_LAYER = False
 
     @abstractmethod
     def get_properties(self):
@@ -186,6 +188,8 @@ class BaseTool(ABC):
             logger.debug(f"{tool_name}: Created temporary directory: {tmpdir}")
             # Save current layer to temp file
             logger.debug(f"{tool_name}: Saving layer to temporary file")
+            # _load_results_to_gimp may need the source layer, e.g. its position.
+            self.drawable = drawables[0]
             image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
             logger.debug(f"{tool_name}: Layer saved to: {image_path}")
 
@@ -261,7 +265,8 @@ class BaseTool(ABC):
         from ..plugin.gimp_bridge import GimpBridge
 
         temp_path = os.path.join(tmpdir, "input_layer.png")
-        success = GimpBridge.save_layer_to_file(image, drawable, temp_path)
+        save = GimpBridge.save_drawable_only if self.EXPORT_SELECTED_LAYER else GimpBridge.save_layer_to_file
+        success = save(image, drawable, temp_path)
 
         if not success:
             raise RuntimeError(f"Failed to save layer to temporary file: {temp_path}")
