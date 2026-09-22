@@ -397,7 +397,7 @@ def download_models_optional(venv_python):
             [str(venv_python), str(download_script)],
             capture_output=True,
             text=True,
-            timeout=600  # 10 minute timeout for model downloads
+            timeout=1800  # 30 minutes: CLIP, MobileSAM, Real-ESRGAN, rembg and OWLv2
         )
         
         if result.returncode == 0:

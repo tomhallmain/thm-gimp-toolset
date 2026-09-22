@@ -1,11 +1,10 @@
-"""Unit tests for ModelManager and PlaceholderModel."""
+"""Unit tests for ModelManager."""
 
 from pathlib import Path
 
 import pytest
-from PIL import Image
 
-from thm_gimp_toolset.tools.model_manager import ModelManager, PlaceholderModel
+from thm_gimp_toolset.tools.model_manager import ModelManager
 from thm_gimp_toolset.tools.models import clip_sam_model
 
 
@@ -26,36 +25,30 @@ def test_custom_dir_is_used(tmp_path):
 
 
 def test_get_model_path_joins_name(manager):
-    assert manager.get_model_path("seem") == manager.models_dir / "seem"
+    assert manager.get_model_path("owlv2") == manager.models_dir / "owlv2"
 
 
 def test_list_available_models(manager):
     models = manager.list_available_models()
     assert isinstance(models, list)
-    assert {"clip-sam", "owl-vit", "seem"} <= set(models)
+    assert models == ["clip-sam", "owlv2"]
 
 
-@pytest.mark.parametrize("name", ["unsupported-model", "", None])
+@pytest.mark.parametrize("name", ["unsupported-model", "seem", "", None])
 def test_get_model_rejects_invalid_names(manager, name):
     with pytest.raises(ValueError):
         manager.get_model(name)
 
 
-@pytest.mark.parametrize("name", ["owl-vit", "seem"])
-def test_unimplemented_models_return_cached_placeholder(manager, name):
-    model = manager.get_model(name)
-    assert isinstance(model, PlaceholderModel)
-    assert manager.get_model(name) is model
+def test_owlv2_is_a_cached_detector_that_downloads_nothing_yet(manager, tmp_path):
+    from thm_gimp_toolset.tools.models.owlv2_detector import OWLv2Detector
 
+    detector = manager.get_model("owlv2")
 
-def test_placeholder_segment_selects_centre_only():
-    mask = PlaceholderModel("seem").segment(Image.new("RGB", (100, 50)), "anything")
-
-    assert mask.shape == (50, 100)
-    assert mask.dtype.name == "uint8"
-    assert mask[25, 50] == 255
-    assert mask[0, 0] == 0
-    assert mask[-1, -1] == 0
+    assert isinstance(detector, OWLv2Detector)
+    assert manager.get_model("owlv2") is detector
+    assert detector.cache_dir == manager.models_dir / "owlv2"
+    assert not detector.cache_dir.exists()
 
 
 @pytest.mark.parametrize("error", [ImportError, RuntimeError])

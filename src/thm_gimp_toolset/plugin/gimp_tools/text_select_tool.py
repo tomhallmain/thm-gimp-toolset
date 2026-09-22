@@ -24,6 +24,9 @@ class TextSelectTool(BaseTool):
     
     HISTORY_PARAM_NAME = "prompt-history"
     HISTORY_TOOL_KEY = "text_select"
+    # A first run with owlv2-boxes or a large HQ-SAM model downloads its
+    # weights (OWLv2 about 600 MB, hq-sam-vit-h about 2.5 GB) inside the worker.
+    WORKER_TIMEOUT_SECONDS = 1800
     
     def get_properties(self):
         """Return GObject properties for this tool's UI."""
@@ -66,6 +69,9 @@ class TextSelectTool(BaseTool):
                 )
             except (TypeError, ValueError):
                 pass
+            for key in ("refine-edges", "prompt-mode", "detection-threshold", "mask-decoder"):
+                if key in most_recent:
+                    default_values[key] = most_recent[key]
 
         # Add dropdown control for historical prompts.
         # Keep default as empty string to avoid accidental selection confusion.
@@ -85,7 +91,7 @@ class TextSelectTool(BaseTool):
             title="Text Selection Tool",
             properties=properties,
             default_values=default_values,
-            select_options={self.HISTORY_PARAM_NAME: history_options},
+            select_options={self.HISTORY_PARAM_NAME: history_options, **tool_params.select_options("text-select")},
             linked_fields={
                 self.HISTORY_PARAM_NAME: {
                     "target": "text-prompt",

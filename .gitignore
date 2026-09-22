@@ -50,6 +50,7 @@ models/weights/
 models/clip-sam/
 models/realesrgan/
 models/rembg/
+models/owlv2/
 
 # Temporary files
 temp_*

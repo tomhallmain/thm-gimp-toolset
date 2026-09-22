@@ -129,9 +129,12 @@ Each tool has two components:
 
 #### TextSelectTool
 - Implements text-prompted object selection
-- Uses CLIP + MobileSAM for segmentation (lightweight, ~200MB total)
+- Finds the object with CLIP patch points or OWLv2 boxes (Object Finder),
+  then makes the mask with MobileSAM or an HQ-SAM model (Mask Model)
 - Converts masks to GIMP selections
-- Supports threshold and edge refinement
+- Supports threshold and edge refinement (`tools/mask_refine.py`)
+- `scripts/evaluate_segmentation.py` compares these options against
+  hand-drawn masks
 - Provides user feedback when no selection can be created
 
 #### BackgroundRemoveTool
@@ -151,7 +154,7 @@ Each tool has two components:
 - Handles model downloading and caching
 - Manages model lifecycle
 - Stores models in `models/` directory
-- Raises an error if the CLIP-SAM dependencies are missing or loading fails; placeholder models only stand in for unimplemented models (OWL-ViT, SEEM)
+- Raises an error if a model's dependencies are missing or loading fails; there are no placeholder models
 - Validates model loading and provides clear error messages
 
 #### SelectionConverter
@@ -260,5 +263,5 @@ Potential additions to the toolset:
 - **Colorization**: Colorize black & white photos
 - **Progress Indicators**: Visual feedback for long-running operations (model loading, processing)
 - **Performance Optimization**: Caching, batch processing, GPU acceleration
-- **Additional Models**: OWL-ViT, SEEM, and other segmentation models
+- **Additional Models**: further segmentation models, chosen with `scripts/evaluate_segmentation.py`
 

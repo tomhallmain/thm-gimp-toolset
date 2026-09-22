@@ -35,7 +35,7 @@ def download_models():
         print()
         
         # Download CLIP-SAM model
-        print("[1/3] Downloading CLIP-SAM model...")
+        print("[1/4] Downloading CLIP-SAM model...")
         try:
             model = manager.get_model("clip-sam")
             print("[OK] CLIP-SAM model loaded successfully")
@@ -63,6 +63,14 @@ def download_models():
             except Exception as e:
                 print(f"  ⚠ Could not verify model: {e}")
                 print("  Model files may still be downloading...")
+
+            # Light HQ-SAM, a small alternative mask decoder; the larger
+            # HQ-SAM models (1-2.5 GB) download when first chosen.
+            try:
+                model._load_sam("hq-sam-tiny")
+                print("  [OK] HQ-SAM tiny")
+            except Exception as e:
+                print(f"  [WARN] HQ-SAM tiny not downloaded (downloads on first use): {e}")
             
         except Exception as e:
             print(f"[ERROR] Failed to download CLIP-SAM model: {e}")
@@ -70,7 +78,7 @@ def download_models():
             return False
 
         # The two models super-resolution's "auto" choice uses.
-        print("[2/3] Downloading Real-ESRGAN weights...")
+        print("[2/4] Downloading Real-ESRGAN weights...")
         try:
             from thm_gimp_toolset.tools import upscale_model
 
@@ -82,7 +90,7 @@ def download_models():
             return False
 
         # Background removal's "auto" model; creating the session downloads it.
-        print("[3/3] Downloading background removal model...")
+        print("[3/4] Downloading background removal model...")
         try:
             from thm_gimp_toolset.tools import rembg_model
 
@@ -90,6 +98,18 @@ def download_models():
             print(f"  [OK] {rembg_model.DEFAULT_MODEL}")
         except Exception as e:
             print(f"[ERROR] Failed to download background removal model: {e}")
+            print("  Models will be downloaded on first use instead.")
+            return False
+
+        # Text-select's owlv2-boxes mode.
+        print("[4/4] Downloading OWLv2 detector...")
+        try:
+            from thm_gimp_toolset.tools.models.owlv2_detector import OWLv2Detector
+
+            OWLv2Detector(models_dir).load()
+            print("  [OK] OWLv2")
+        except Exception as e:
+            print(f"[ERROR] Failed to download OWLv2: {e}")
             print("  Models will be downloaded on first use instead.")
             return False
         

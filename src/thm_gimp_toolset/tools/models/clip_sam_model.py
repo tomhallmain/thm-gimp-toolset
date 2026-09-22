@@ -8,32 +8,44 @@ Note: Heavy dependencies (numpy, PIL, torch, etc.) are imported lazily
 to avoid loading them in GIMP's Python process until needed.
 """
 
+import importlib
 import os
 from pathlib import Path
 from typing import Optional
 
 from ...utils.logging_setup import get_logger
+from ..text_prompt_tool import MASK_DECODERS
 
 logger = get_logger("tools.models.clip_sam_model")
 
-# Check availability but don't import yet
+_HQ_SAM = "https://huggingface.co/lkeab/hq-sam/resolve/main"
+
+# Mask decoder -> (package, sam_model_registry key, checkpoint path under
+# models/clip-sam, download URL). Keys match text_prompt_tool.MASK_DECODERS.
+# HQ-SAM adds an output token trained for boundary detail; "tiny" is Light
+# HQ-SAM, on MobileSAM's TinyViT encoder. vit_b/l/h are progressively
+# larger and slower, and practical on a GPU.
+DECODERS = {
+    "mobile-sam": ("mobile_sam", "vit_t", "sam/mobile_sam.pt",
+                   "https://github.com/ChaoningZhang/MobileSAM/raw/master/weights/mobile_sam.pt"),
+    "hq-sam-tiny": ("segment_anything_hq", "vit_tiny", "sam-hq/sam_hq_vit_tiny.pth", f"{_HQ_SAM}/sam_hq_vit_tiny.pth"),
+    "hq-sam-vit-b": ("segment_anything_hq", "vit_b", "sam-hq/sam_hq_vit_b.pth", f"{_HQ_SAM}/sam_hq_vit_b.pth"),
+    "hq-sam-vit-l": ("segment_anything_hq", "vit_l", "sam-hq/sam_hq_vit_l.pth", f"{_HQ_SAM}/sam_hq_vit_l.pth"),
+    "hq-sam-vit-h": ("segment_anything_hq", "vit_h", "sam-hq/sam_hq_vit_h.pth", f"{_HQ_SAM}/sam_hq_vit_h.pth"),
+}
+INSTALL_HINTS = {
+    "mobile_sam": "not on PyPI: pip install git+https://github.com/ChaoningZhang/MobileSAM.git",
+    "segment_anything_hq": "pip install segment-anything-hq",
+}
+
+# torch, open_clip and mobile_sam (the default decoder) are required; HQ-SAM
+# is checked when first used.
 try:
-    import importlib
-    importlib.import_module('torch')
-    importlib.import_module('open_clip')
-    # MobileSAM requires the mobile_sam package (not segment-anything)
-    # The mobile_sam package has the correct architecture for MobileSAM checkpoints
-    try:
-        importlib.import_module('mobile_sam')
-        USE_MOBILE_SAM_PACKAGE = True
-        MODELS_AVAILABLE = True
-    except ImportError:
-        # mobile_sam not installed - models won't work
-        USE_MOBILE_SAM_PACKAGE = False
-        MODELS_AVAILABLE = False
+    for _package in ("torch", "open_clip", "mobile_sam"):
+        importlib.import_module(_package)
+    MODELS_AVAILABLE = True
 except ImportError:
     MODELS_AVAILABLE = False
-    USE_MOBILE_SAM_PACKAGE = False
 
 
 class CLIPSAMModel:
@@ -71,7 +83,7 @@ class CLIPSAMModel:
         self._clip_model = None
         self._clip_preprocess = None
         self._clip_tokenizer = None
-        self._sam_predictor = None
+        self._sam_predictors = {}
         self._device = None  # Will be determined lazily when needed
     
     def _get_device(self):
@@ -104,88 +116,62 @@ class CLIPSAMModel:
             self._clip_model.eval()
         return self._clip_model, self._clip_preprocess, self._clip_tokenizer
     
-    def _load_sam(self):
-        """Load MobileSAM model for segmentation."""
-        # Lazy imports
-        import torch
-        
-        # Determine device if not already set
-        device = self._get_device()
-            
-        if self._sam_predictor is None:
-            # MobileSAM checkpoint path (models_dir is already clip-sam/)
-            sam_checkpoint = self.models_dir / "sam" / "mobile_sam.pt"
-            
-            # Download if not present
-            if not sam_checkpoint.exists():
-                self._download_mobile_sam(sam_checkpoint)
-            
-            # Load MobileSAM
-            # MobileSAM has a different architecture than standard SAM, so it needs special handling
-            try:
-                if USE_MOBILE_SAM_PACKAGE:
-                    # Use mobile_sam package which properly supports MobileSAM architecture
-                    from mobile_sam import sam_model_registry, SamPredictor
-                    model_type = "vit_t"
-                    sam = sam_model_registry[model_type](checkpoint=str(sam_checkpoint))
-                else:
-                    # Standard segment_anything doesn't support MobileSAM architecture
-                    # We need to use the mobile_sam package or handle it differently
-                    logger.warning(
-                        "Standard segment-anything package doesn't support MobileSAM architecture. "
-                        "MobileSAM requires the 'mobile_sam' package. "
-                        "Install it with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
-                    )
-                    raise RuntimeError(
-                        "MobileSAM checkpoint requires the 'mobile_sam' package. "
-                        "The standard 'segment-anything' package cannot load MobileSAM checkpoints. "
-                        "Install with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
-                    )
-                
-                sam.to(device=device)
-                sam.eval()  # Set to evaluation mode
-                self._sam_predictor = SamPredictor(sam)
-                logger.info(f"Loaded MobileSAM using model type: {model_type}")
-            except KeyError as e:
-                raise RuntimeError(
-                    f"MobileSAM model type '{model_type}' not found in SAM registry: {e}. "
-                    f"Available types: {list(sam_model_registry.keys())}"
-                ) from e
-            except Exception as e:
-                raise RuntimeError(
-                    f"Failed to load MobileSAM checkpoint from {sam_checkpoint}: {e}. "
-                    f"Note: MobileSAM requires the 'mobile_sam' package, not 'segment-anything'. "
-                    f"Install with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
-                ) from e
-        
-        return self._sam_predictor
-    
-    def _download_mobile_sam(self, checkpoint_path: Path):
+    def _load_sam(self, decoder="mobile-sam"):
         """
-        Download MobileSAM checkpoint if not present.
-        
-        Args:
-            checkpoint_path: Path where checkpoint should be saved
+        SAM predictor for ``decoder`` (a ``DECODERS`` key), loaded once and
+        downloading its checkpoint on first use.
+
+        Raises:
+            ValueError: Unknown decoder.
+            RuntimeError: Its package is missing, or the checkpoint doesn't load.
+        """
+        if decoder in self._sam_predictors:
+            return self._sam_predictors[decoder]
+        if decoder not in DECODERS:
+            raise ValueError(f"Unknown mask decoder {decoder!r}; choose one of {', '.join(DECODERS)}")
+        package, model_type, relative_path, url = DECODERS[decoder]
+        try:
+            module = importlib.import_module(package)
+        except ImportError as e:
+            raise RuntimeError(f"Mask decoder {decoder!r} needs the {package!r} package ({INSTALL_HINTS[package]}): {e}") from e
+
+        checkpoint = self.models_dir / relative_path
+        if not checkpoint.exists():
+            self._download_checkpoint(url, checkpoint)
+        try:
+            sam = module.sam_model_registry[model_type](checkpoint=str(checkpoint))
+            sam.to(device=self._get_device())
+            sam.eval()
+            predictor = module.SamPredictor(sam)
+        except Exception as e:
+            raise RuntimeError(f"Failed to load {decoder} checkpoint from {checkpoint}: {e}") from e
+        logger.info(f"Loaded mask decoder {decoder} ({package} {model_type}) on {self._get_device()}")
+        self._sam_predictors[decoder] = predictor
+        return predictor
+
+    def _download_mobile_sam(self, checkpoint_path: Path):
+        """Download the MobileSAM checkpoint to ``checkpoint_path``."""
+        self._download_checkpoint(DECODERS["mobile-sam"][3], checkpoint_path)
+
+    def _download_checkpoint(self, url, checkpoint_path: Path):
+        """
+        Download ``url`` to a ``.part`` file and move it into place only once
+        complete, so an interrupted download never leaves a partial
+        checkpoint that ``_load_sam`` would treat as present.
         """
         checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-        
-        # MobileSAM checkpoint URL
         import urllib.request
-        url = "https://github.com/ChaoningZhang/MobileSAM/raw/master/weights/mobile_sam.pt"
-        
-        # Download to a .part file and move it into place only once complete,
-        # so an interrupted download never leaves a partial checkpoint that
-        # _load_sam would treat as present.
+
         partial_path = checkpoint_path.with_name(checkpoint_path.name + ".part")
-        logger.info(f"Downloading MobileSAM checkpoint to {checkpoint_path}")
+        logger.info(f"Downloading {url} to {checkpoint_path}")
         try:
             urllib.request.urlretrieve(url, partial_path)
             os.replace(partial_path, checkpoint_path)
         finally:
             partial_path.unlink(missing_ok=True)
-        logger.info("MobileSAM checkpoint download complete")
-    
-    def segment(self, image, prompt: str):
+        logger.info(f"Download complete: {checkpoint_path}")
+
+    def segment(self, image, prompt: str, decoder="mobile-sam"):
         """
         Generate segmentation mask from text prompt.
         
@@ -194,6 +180,7 @@ class CLIPSAMModel:
         Args:
             image: PIL Image (RGB)
             prompt: Text description of what to select
+            decoder: ``DECODERS`` key of the SAM model that makes the mask
             
         Returns:
             Probability mask array (float32, values 0-1)
@@ -202,9 +189,9 @@ class CLIPSAMModel:
         import numpy as np
         from PIL import Image
         # Use the CLIP-guided method for better results
-        return self.segment_with_clip_guidance(image, prompt)
+        return self.segment_with_clip_guidance(image, prompt, decoder)
     
-    def segment_with_clip_guidance(self, image, prompt: str):
+    def segment_with_clip_guidance(self, image, prompt: str, decoder="mobile-sam"):
         """
         Generate segmentation mask using CLIP for better text matching.
         
@@ -224,7 +211,7 @@ class CLIPSAMModel:
         import torch
         # Load models
         clip_model, clip_preprocess, clip_tokenizer = self._load_clip()
-        sam_predictor = self._load_sam()
+        sam_predictor = self._load_sam(decoder)
         
         # Get device
         device = self._get_device()
@@ -312,10 +299,38 @@ class CLIPSAMModel:
         
         # Select best mask based on score
         best_idx = np.argmax(scores)
-        # Sigmoid of the logits (tanh form avoids overflow): per-pixel
-        # probability in [0, 1]. SAM's own binarisation, logits > 0, equals
-        # probability > 0.5, the default threshold.
-        mask = (0.5 * (1.0 + np.tanh(masks[best_idx] / 2.0))).astype(np.float32)
-        
-        return mask
+        return _probability(masks[best_idx])
+
+    def segment_with_boxes(self, image, boxes, decoder="mobile-sam"):
+        """
+        Probability mask (float32, 0-1) of PIL ``image`` from the SAM model
+        ``decoder``, prompted with each box in ``boxes`` (``(x0, y0, x1, y1)``
+        pixels). Several boxes are combined with a per-pixel maximum.
+        """
+        import numpy as np
+
+        if not boxes:
+            raise ValueError("segment_with_boxes needs at least one box")
+        predictor = self._load_sam(decoder)
+        predictor.set_image(np.array(image))
+        combined = None
+        for box in boxes:
+            # One mask per box: a box is not ambiguous the way a single point is.
+            masks, _, _ = predictor.predict(
+                box=np.array(box, dtype=np.float32), multimask_output=False, return_logits=True
+            )
+            probability = _probability(masks[0])
+            combined = probability if combined is None else np.maximum(combined, probability)
+        return combined
+
+
+def _probability(logits):
+    """
+    Sigmoid of SAM's mask logits (tanh form avoids overflow): per-pixel
+    probability in [0, 1]. SAM's own binarisation, logits > 0, equals
+    probability > 0.5, the default threshold.
+    """
+    import numpy as np
+
+    return (0.5 * (1.0 + np.tanh(logits / 2.0))).astype(np.float32)
 

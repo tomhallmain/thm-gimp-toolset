@@ -74,4 +74,8 @@ def test_select_options_lists_choice_params_only():
     assert tool_params.select_options("remove-background") == {
         "method": ["auto", "isnet-general-use", "birefnet-general", "u2net", "u2net_human_seg", "isnet-anime"]
     }
-    assert tool_params.select_options("text-select") == {}
+    assert tool_params.select_options("text-select") == {
+        "prompt-mode": ["clip-points", "owlv2-boxes"],
+        "mask-decoder": ["mobile-sam", "hq-sam-tiny", "hq-sam-vit-b", "hq-sam-vit-l", "hq-sam-vit-h"],
+    }
+    assert tool_params.select_options("randomize-filters") == {}

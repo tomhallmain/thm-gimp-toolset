@@ -10,6 +10,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MOBILE_SAM_CHECKPOINT = PROJECT_ROOT / "models" / "clip-sam" / "sam" / "mobile_sam.pt"
 REALESRGAN_DIR = PROJECT_ROOT / "models" / "realesrgan"
 REMBG_DIR = PROJECT_ROOT / "models" / "rembg"
+OWLV2_DIR = PROJECT_ROOT / "models" / "owlv2"
+HQ_SAM_TINY_CHECKPOINT = PROJECT_ROOT / "models" / "clip-sam" / "sam-hq" / "sam_hq_vit_tiny.pth"
 
 
 @pytest.fixture
@@ -52,6 +54,20 @@ def upscale_opt_in():
         path = REALESRGAN_DIR / MODEL_FILES[name][0]
         if not path.exists():
             pytest.skip(f"Real-ESRGAN weights not found: {path}")
+
+
+@pytest.fixture
+def owlv2_opt_in(model_opt_in):
+    """Like ``model_opt_in``, and skip unless OWLv2 is already downloaded, so tests never fetch it."""
+    if not OWLV2_DIR.is_dir() or not any(OWLV2_DIR.iterdir()):
+        pytest.skip(f"OWLv2 not downloaded to {OWLV2_DIR} (run scripts/download_models.py)")
+
+
+@pytest.fixture
+def hq_sam_opt_in(model_opt_in):
+    """Like ``model_opt_in``, and skip unless the Light HQ-SAM checkpoint is already downloaded."""
+    if not HQ_SAM_TINY_CHECKPOINT.exists():
+        pytest.skip(f"HQ-SAM tiny checkpoint not found: {HQ_SAM_TINY_CHECKPOINT}")
 
 
 @pytest.fixture

@@ -71,6 +71,7 @@ def test_text_select_dialog_prefills_from_history_and_records_request(
     options = parameter_dialog.kwargs["select_options"][history_key]
     assert options[0] == ""
     assert "dog" in options
+    assert parameter_dialog.kwargs["select_options"]["prompt-mode"] == ["clip-points", "owlv2-boxes"]
     assert history_key not in result
     assert _text_select_history().get_most_recent_request()["text-prompt"] == "horse"
 
@@ -230,3 +231,17 @@ def test_randomize_error_becomes_user_error(randomize_calls):
         RandomizeFiltersTool()._process(MagicMock(), [MagicMock()], parameters)
 
     assert caught.value.message == "Indexed images are not supported."
+
+
+def test_text_select_dialog_prefills_finder_settings_from_history(history_path, fake_clock, parameter_dialog):
+    _text_select_history().record_request(
+        {"text-prompt": "dog", "refine-edges": False, "prompt-mode": "owlv2-boxes", "detection-threshold": 0.3}
+    )
+    parameter_dialog.result = None
+
+    _open_dialog(TextSelectTool())
+
+    defaults = parameter_dialog.kwargs["default_values"]
+    assert (defaults["refine-edges"], defaults["prompt-mode"], defaults["detection-threshold"]) == (
+        False, "owlv2-boxes", 0.3
+    )

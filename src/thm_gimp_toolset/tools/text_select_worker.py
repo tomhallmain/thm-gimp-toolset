@@ -16,8 +16,12 @@ def text_select_process(image_path, parameters, output_dir):
         parameters: Dictionary containing:
             - text-prompt: Text description of what to select
             - threshold: Confidence threshold (0.0-1.0)
-            - refine-edges: Whether to refine edges. Pending completion:
-              accepted but not yet applied to the mask.
+            - refine-edges: Clean up the thresholded mask (``mask_refine``).
+              Not applied at threshold 0, whose mask stays soft.
+            - prompt-mode: ``clip-points`` or ``owlv2-boxes``
+              (see ``create_selection_from_prompt``)
+            - detection-threshold: Minimum OWLv2 box score (owlv2-boxes)
+            - mask-decoder: SAM model that makes the mask (``MASK_DECODERS``)
         output_dir: Directory to save output files
     
     Returns:
@@ -32,13 +36,24 @@ def text_select_process(image_path, parameters, output_dir):
     refine_edges = parameters.get("refine-edges", True)
     
     # Import here - these modules are available in worker subprocess
-    from .text_prompt_tool import create_selection_from_prompt
+    from .text_prompt_tool import (
+        CLIP_POINTS, DEFAULT_DETECTION_THRESHOLD, MASK_DECODERS, create_selection_from_prompt,
+    )
+    from .mask_refine import refine_mask
+    from ..utils.logging_setup import get_logger
     import numpy as np
     from PIL import Image
+
+    prompt_mode = parameters.get("prompt-mode", CLIP_POINTS)
+    detection_threshold = float(parameters.get("detection-threshold", DEFAULT_DETECTION_THRESHOLD))
+    mask_decoder = parameters.get("mask-decoder", MASK_DECODERS[0])
     
     # Call the text prompt tool to generate segmentation
     try:
-        result = create_selection_from_prompt(image_path, text_prompt)
+        result = create_selection_from_prompt(
+            image_path, text_prompt, prompt_mode=prompt_mode, detection_threshold=detection_threshold,
+            mask_decoder=mask_decoder,
+        )
     except Exception as e:
         raise RuntimeError(f"Failed to create selection from prompt: {e}") from e
     
@@ -65,6 +80,12 @@ def text_select_process(image_path, parameters, output_dir):
     # Ensure mask is uint8
     if mask.dtype != np.uint8:
         mask = (mask * 255).astype(np.uint8)
+
+    if refine_edges:
+        if threshold > 0.0:
+            mask = refine_mask(mask)
+        else:
+            get_logger("tools.text_select_worker").info("Refine edges skipped: threshold 0 keeps a soft mask")
     
     # An empty selection is returned without a mask, so the GIMP side can
     # tell the user nothing was selected.

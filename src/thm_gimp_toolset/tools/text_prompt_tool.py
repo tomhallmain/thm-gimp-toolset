@@ -14,8 +14,31 @@ from ..utils.logging_setup import get_logger
 
 logger = get_logger("tools.text_prompt_tool")
 
+# How SAM is prompted: CLIP patch centres as points, or OWLv2 boxes.
+CLIP_POINTS = "clip-points"
+OWLV2_BOXES = "owlv2-boxes"
+PROMPT_MODES = (CLIP_POINTS, OWLV2_BOXES)
+DEFAULT_DETECTION_THRESHOLD = 0.1
 
-def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
+# The SAM model that turns the prompt points or boxes into a mask
+# (details in models.clip_sam_model.DECODERS).
+MASK_DECODERS = ("mobile-sam", "hq-sam-tiny", "hq-sam-vit-b", "hq-sam-vit-l", "hq-sam-vit-h")
+
+# One per process, so repeated calls (e.g. the evaluation script) reuse loaded models.
+_manager = None
+
+
+def _model_manager():
+    global _manager
+    if _manager is None:
+        from .model_manager import ModelManager
+
+        _manager = ModelManager()
+    return _manager
+
+
+def create_selection_from_prompt(image_path, prompt, model_name="clip-sam", prompt_mode=CLIP_POINTS,
+                                 detection_threshold=DEFAULT_DETECTION_THRESHOLD, mask_decoder=MASK_DECODERS[0]):
     """
     Create a segmentation mask from a text prompt.
 
@@ -23,12 +46,19 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
         image_path: Path to input image file
         prompt: Text description of what to select
         model_name: Name of the model to use (default: "clip-sam")
+        prompt_mode: ``CLIP_POINTS``: CLIP scores image patches and SAM gets
+            the best patch centres as points. ``OWLV2_BOXES``: OWLv2 detects
+            the prompt's boxes and SAM segments inside them; no box scoring
+            ``detection_threshold`` or more gives an all-zero mask.
+        detection_threshold: Minimum OWLv2 score for a box (OWLV2_BOXES only)
+        mask_decoder: One of ``MASK_DECODERS``: the SAM model that makes the mask
 
     Returns:
         Dictionary containing:
         - mask: numpy array of the segmentation mask
         - polygons: list of polygon coordinates for GIMP selection
-        - confidence: confidence score (0-1)
+        - confidence: the best box's OWLv2 score (OWLV2_BOXES), or the
+          mask's mean (CLIP_POINTS)
 
     Raises:
         FileNotFoundError: If image file doesn't exist
@@ -40,10 +70,13 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
     from PIL import Image
     import os
     
-    from .model_manager import ModelManager
     from .selection_converter import mask_to_polygon_coordinates
 
     # Validate inputs
+    if prompt_mode not in PROMPT_MODES:
+        raise ValueError(f"Unknown prompt mode {prompt_mode!r}; choose one of {', '.join(PROMPT_MODES)}")
+    if mask_decoder not in MASK_DECODERS:
+        raise ValueError(f"Unknown mask decoder {mask_decoder!r}; choose one of {', '.join(MASK_DECODERS)}")
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Image file not found: {image_path}")
 
@@ -62,16 +95,31 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam"):
 
     # Initialize model manager
     try:
-        model_manager = ModelManager()
+        model_manager = _model_manager()
         model = model_manager.get_model(model_name)
     except ValueError as e:
         raise ValueError(f"Invalid model name '{model_name}': {e}") from e
     except Exception as e:
         raise RuntimeError(f"Failed to load model '{model_name}': {e}") from e
 
+    if prompt_mode == OWLV2_BOXES:
+        try:
+            detections = model_manager.get_model("owlv2").detect(image, prompt, detection_threshold)
+        except Exception as e:
+            raise RuntimeError(f"Object detection failed: {e}") from e
+        logger.info(f"OWLv2 boxes for {prompt!r}: {detections}")
+        if not detections:
+            width, height = image.size
+            return {"mask": np.zeros((height, width), dtype=np.float32), "polygons": [], "confidence": 0.0}
+        try:
+            mask = model.segment_with_boxes(image, [box for _, box in detections], decoder=mask_decoder)
+        except Exception as e:
+            raise RuntimeError(f"Segmentation failed: {e}") from e
+        return {"mask": mask, "polygons": [], "confidence": detections[0][0]}
+
     # Generate segmentation mask
     try:
-        mask = model.segment(image, prompt)
+        mask = model.segment(image, prompt, decoder=mask_decoder)
     except Exception as e:
         raise RuntimeError(f"Segmentation failed: {e}") from e
 

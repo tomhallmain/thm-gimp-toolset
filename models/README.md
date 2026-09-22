@@ -7,8 +7,9 @@ This directory stores downloaded models for the THM GIMP Toolset plugin.
 Model files will be automatically downloaded when first used (if model dependencies are installed). The following models are supported:
 
 - **CLIP + MobileSAM**: CLIP + MobileSAM for open-vocabulary segmentation (lightweight, ~200MB total)
-- **OWL-ViT**: Open-Vocabulary Detection with Vision Transformer (coming soon)
-- **SEEM**: Segment Everything Everywhere Model (coming soon)
+- **OWLv2**: open-vocabulary object detection, for text-select's owlv2-boxes mode (~600MB)
+- **HQ-SAM**: higher-quality mask decoders for text-select (tiny ~40MB; vit-b/l/h about 0.4, 1.2 and 2.5GB)
+- **rembg** (background removal) and **Real-ESRGAN** (super-resolution)
 
 ## Installation
 
@@ -31,9 +32,9 @@ Model files are stored in subdirectories:
 - `clip-sam/clip/` - CLIP model files (downloaded automatically)
 - `clip-sam/sam/` - MobileSAM checkpoint (`mobile_sam.pt`, ~40MB)
 - `rembg/` - background removal models, in rembg's own layout (e.g. `models/isnet-general-use/isnet-general-use.onnx`, ~170MB; others as chosen)
+- `owlv2/` - OWLv2 detector for text-select's owlv2-boxes mode (Hugging Face cache layout, ~600MB)
 - `realesrgan/` - Real-ESRGAN weights for super-resolution (`RealESRGAN_x2plus.pth`, `RealESRGAN_x4plus.pth`, ~64MB each; `realesr-general-x4v3.pth` if chosen)
-- `owl-vit/` - OWL-ViT model files (future)
-- `seem/` - SEEM model files (future)
+- `clip-sam/sam-hq/` - HQ-SAM checkpoints (`sam_hq_vit_tiny.pth`, and `sam_hq_vit_b/l/h.pth` when chosen)
 
 ## Automatic Download
 
@@ -50,7 +51,7 @@ If automatic download fails, you can download MobileSAM manually:
 
 ## Missing Dependencies
 
-If the CLIP + MobileSAM dependencies are missing, or the model fails to load, text-select reports an error. Placeholder models only stand in for models that are not implemented yet (OWL-ViT, SEEM).
+If a model's dependencies are missing, or the model fails to load, the tool reports an error; there are no placeholder models.
 
 ## Size
 

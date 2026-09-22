@@ -79,6 +79,11 @@ class PlannedOp:
 
 # Ranges are a narrowed subset of each operation's GEGL range, picked so a
 # single operation changes the image visibly but not beyond recognition.
+# Left out on purpose: operations that reliably make the image
+# unrecognisable (cubism, mosaic, polar-coordinates, whirl-pinch, alien-map,
+# edge-*, emboss, value-invert, threshold), noise generators (perlin,
+# plasma, ...), and anything that needs auxiliary inputs or has a
+# load/save/sink role.
 CATALOGUE = (
     OpSpec("gegl:brightness-contrast", "tone", (
         ParamSpec("brightness", -0.15, 0.15, neutral=0.0),

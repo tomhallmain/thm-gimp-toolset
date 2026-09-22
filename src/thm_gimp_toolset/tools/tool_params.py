@@ -11,6 +11,7 @@ from typing import Optional
 
 from .gegl_randomizer import MAX_INTENSITY, MAX_SEED, MIN_INTENSITY
 from .rembg_model import METHOD_CHOICES as REMBG_METHOD_CHOICES
+from .text_prompt_tool import DEFAULT_DETECTION_THRESHOLD, MASK_DECODERS, PROMPT_MODES
 from .upscale_model import MODEL_CHOICES as UPSCALE_MODEL_CHOICES
 
 
@@ -70,7 +71,19 @@ TOOL_PARAMS = {
         Param("text-prompt", str, "Text Prompt", "Describe what to select", "a cat"),
         Param("threshold", float, "Confidence Threshold", "Minimum confidence score",
               0.5, 0.0, 1.0, 0.05),
-        Param("refine-edges", bool, "Refine edges", "Apply edge refinement to selection", True),
+        Param("refine-edges", bool, "Refine edges",
+              "Remove speckle and small stray regions, fill small holes, and smooth the outline", True),
+        Param("prompt-mode", str, "Object Finder",
+              "clip-points: CLIP picks image patches as SAM points. owlv2-boxes: OWLv2 finds "
+              "the object's box, which gives SAM its extent and reports when nothing matches",
+              PROMPT_MODES[0], choices=PROMPT_MODES),
+        Param("detection-threshold", float, "Detection Threshold",
+              "owlv2-boxes only: minimum OWLv2 score for a box; lower finds more, including wrong objects",
+              DEFAULT_DETECTION_THRESHOLD, 0.01, 0.9, 0.01),
+        Param("mask-decoder", str, "Mask Model",
+              "mobile-sam: fast. hq-sam-*: HQ-SAM, trained for finer boundaries; tiny is about as fast "
+              "as mobile-sam, vit-b/l/h are larger and slower (use a GPU; first use downloads the weights)",
+              MASK_DECODERS[0], choices=MASK_DECODERS),
     ),
     "remove-background": (
         Param("method", str, "Removal Method",

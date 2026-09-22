@@ -1,6 +1,6 @@
 # THM GIMP Toolset
 
-A GIMP plugin toolkit that enables text-prompted image selection and other tools using modern models (CLIP + MobileSAM, OWL-ViT, or SEEM).
+A GIMP plugin toolkit that enables text-prompted image selection and other tools using modern models (CLIP or OWLv2 with MobileSAM or HQ-SAM, rembg, Real-ESRGAN).
 
 ## Features
 
@@ -194,8 +194,28 @@ The real-model text-select test is opt-in, because open_clip may download
 CLIP weights on first use. To run it, set `THM_RUN_MODEL_TESTS=1` first. It
 also needs `models/clip-sam/sam/mobile_sam.pt`. The same variable enables the
 real-model super-resolution test, which needs `RealESRGAN_x2plus.pth` and
-`RealESRGAN_x4plus.pth` in `models/realesrgan/`, and the real-model
-background-removal tests, which need `isnet-general-use.onnx` under `models/rembg/`.
+`RealESRGAN_x4plus.pth` in `models/realesrgan/`, the real-model
+background-removal tests, which need `isnet-general-use.onnx` under `models/rembg/`,
+the OWLv2 text-select test, which needs OWLv2 downloaded into `models/owlv2/`, and
+the HQ-SAM test, which needs `models/clip-sam/sam-hq/sam_hq_vit_tiny.pth`.
+
+### Evaluating text-select
+
+`scripts/evaluate_segmentation.py` scores text-select variants (baseline,
+refine-edges, OWLv2 boxes, both) against hand-drawn masks, with IoU for the
+region and a boundary F-score for edge quality. A case folder holds the
+images, their masks (white = selected, same size as the image) and a
+`cases.json`:
+
+```json
+[{"image": "dog.jpg", "mask": "dog.mask.png", "prompt": "a dog"}]
+```
+
+```bash
+venv\Scripts\python scripts/evaluate_segmentation.py eval_cases [--variant owlv2 ...] [--output-dir eval_out]
+```
+
+With `--output-dir`, the predicted masks and `results.json` are saved too.
 
 The tests that launch `gimp-console` are opt-in: set `THM_RUN_GIMP_TESTS=1`.
 They cover `run_tool.py randomize-filters` and the GEGL API check below, and
@@ -300,7 +320,15 @@ The plugin provides multiple tools accessible from GIMP's menu:
 - **Select by Text Prompt** (`Tools > THM GIMP Toolset > Select by Text Prompt...`)
   - Describe what to select in natural language
   - Adjustable confidence threshold
-  - Edge refinement options
+  - Refine edges: removes speckle and small stray regions, fills small
+    holes, and smooths the outline
+  - Object Finder: `clip-points` (CLIP picks image patches as SAM points)
+    or `owlv2-boxes` (OWLv2 finds the object's box, which gives SAM its
+    extent and reports when nothing matches), with a detection threshold
+    for OWLv2
+  - Mask Model: `mobile-sam` (fast, the default) or HQ-SAM, trained for
+    finer boundaries: `hq-sam-tiny` (about as fast), `hq-sam-vit-b`,
+    `hq-sam-vit-l`, `hq-sam-vit-h` (larger and slower; use a GPU)
 
 - **Remove Background** (`Tools > THM GIMP Toolset > Remove Background...`)
   - Automatic background removal with rembg matting models: `auto`
@@ -360,6 +388,11 @@ venv\Scripts\python scripts/run_tool.py text-select photo.png --output-dir out -
 The plugin uses models for core functionality:
 
 - **CLIP + MobileSAM**: Text-prompted segmentation (lightweight, ~200MB total)
+- **OWLv2** (`google/owlv2-base-patch16-ensemble`, ~600MB): text-select's
+  `owlv2-boxes` Object Finder. The installer pre-downloads it into `models/owlv2/`
+- **HQ-SAM** (`segment-anything-hq`): text-select's `hq-sam-*` mask models.
+  The installer pre-downloads the tiny one into `models/clip-sam/sam-hq/`;
+  vit-b/l/h (about 0.4, 1.2 and 2.5 GB) download when first chosen
 - **Real-ESRGAN**: Super resolution. The installer pre-downloads the x2 and x4
   models into `models/realesrgan/`; other choices download on first use
 - **rembg**: Background removal. The installer pre-downloads `isnet-general-use`

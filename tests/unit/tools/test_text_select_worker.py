@@ -12,11 +12,12 @@ from thm_gimp_toolset.tools.text_select_worker import text_select_process
 
 @pytest.fixture
 def fake_segmentation(monkeypatch):
-    """Make create_selection_from_prompt return ``state["mask"]`` and record prompts."""
-    state = {"mask": None, "prompts": []}
+    """Make create_selection_from_prompt return ``state["mask"]``; record prompts and keyword arguments."""
+    state = {"mask": None, "prompts": [], "kwargs": []}
 
-    def fake(image_path, prompt, model_name="clip-sam"):
+    def fake(image_path, prompt, **kwargs):
         state["prompts"].append(prompt)
+        state["kwargs"].append(kwargs)
         return {"mask": state["mask"], "polygons": [], "confidence": 0.4}
 
     monkeypatch.setattr(text_prompt_tool, "create_selection_from_prompt", fake)
@@ -73,3 +74,46 @@ def test_all_zero_mask_returns_no_mask(fake_segmentation, tmp_path):
     result = _run({}, tmp_path)
 
     assert "mask" not in result
+
+
+def _speckled_mask():
+    mask = box_mask((100, 100), (30, 30, 70, 70))
+    mask[5, 5] = 255
+    return mask
+
+
+@pytest.mark.parametrize("refine, speckle", [(True, 0), (False, 255)])
+def test_refine_edges_removes_speckle_only_when_on(fake_segmentation, tmp_path, refine, speckle):
+    fake_segmentation["mask"] = _speckled_mask()
+
+    result = _run({"refine-edges": refine}, tmp_path)
+
+    assert np.asarray(load_image(result["mask"]))[5, 5] == speckle
+
+
+def test_refine_edges_is_skipped_for_a_soft_mask(fake_segmentation, tmp_path):
+    fake_segmentation["mask"] = _speckled_mask()
+
+    result = _run({"refine-edges": True, "threshold": 0.0}, tmp_path)
+
+    assert np.asarray(load_image(result["mask"]))[5, 5] == 255
+
+
+def test_finder_and_decoder_settings_are_passed_on(fake_segmentation, tmp_path):
+    fake_segmentation["mask"] = box_mask((20, 30), (5, 10, 15, 20))
+
+    _run({"prompt-mode": "owlv2-boxes", "detection-threshold": 0.25, "mask-decoder": "hq-sam-tiny"}, tmp_path)
+
+    assert fake_segmentation["kwargs"] == [
+        {"prompt_mode": "owlv2-boxes", "detection_threshold": 0.25, "mask_decoder": "hq-sam-tiny"}
+    ]
+
+
+def test_defaults_use_clip_points(fake_segmentation, tmp_path):
+    fake_segmentation["mask"] = box_mask((20, 30), (5, 10, 15, 20))
+
+    _run({}, tmp_path)
+
+    assert fake_segmentation["kwargs"] == [
+        {"prompt_mode": "clip-points", "detection_threshold": 0.1, "mask_decoder": "mobile-sam"}
+    ]

@@ -26,12 +26,13 @@ classifiers = [
 dependencies = [
     "numpy>=1.21.0",
     "pillow>=9.0.0",
-    "transformers>=4.30.0",
+    "transformers>=4.35.0",  # 4.35 added OWLv2
     "open-clip-torch>=2.20.0",
-    # Note: MobileSAM requires the mobile_sam package, not segment-anything
-    # segment-anything is kept for compatibility but mobile_sam is preferred
-    # The toolset uses CLIP + MobileSAM for text-prompted segmentation
-    "segment-anything>=1.0",
+    # Text-select's HQ-SAM mask decoders. The default decoder, MobileSAM, is
+    # not on PyPI: scripts/install_to_gimp.py installs mobile_sam from git.
+    "segment-anything-hq>=0.3",
+    # TinyViT, the image encoder of MobileSAM and Light HQ-SAM
+    "timm>=0.9",
     # Headless: nothing uses OpenCV's GUI, and rembg requires this build. Having
     # it alongside opencv-python breaks cv2, since both install the same module.
     "opencv-python-headless>=4.8.0",

@@ -35,7 +35,7 @@ class ModelManager:
         Get a model instance, loading it if necessary.
 
         Args:
-            model_name: Name of the model ("clip-sam", "owl-vit", "seem")
+            model_name: Name of the model ("clip-sam" or "owlv2")
 
         Returns:
             Model instance
@@ -56,10 +56,8 @@ class ModelManager:
         # Load model based on name
         if model_name == "clip-sam":
             model = self._load_clip_sam()
-        elif model_name == "owl-vit":
-            model = self._load_owl_vit()
-        elif model_name == "seem":
-            model = self._load_seem()
+        elif model_name == "owlv2":
+            model = self._load_owlv2()
         else:
             raise ValueError(
                 f"Unsupported model: {model_name}. "
@@ -75,8 +73,8 @@ class ModelManager:
 
     def _load_clip_sam(self):
         """
-        Load the CLIP-SAM model. Failures raise, with no PlaceholderModel
-        fallback, so the user sees an error, not a centred-rectangle selection.
+        Load the CLIP-SAM model. Failures raise, so the user sees an error
+        rather than a made-up selection.
         """
         try:
             from .models.clip_sam_model import CLIPSAMModel
@@ -87,61 +85,16 @@ class ModelManager:
         except Exception as e:
             raise RuntimeError(f"Failed to load CLIP-SAM model: {e}") from e
 
-    def _load_owl_vit(self):
-        """Load OWL-ViT model."""
-        # TODO: Implement OWL-ViT loading in Phase 3
-        return PlaceholderModel("owl-vit")
+    def _load_owlv2(self):
+        """The OWLv2 detector. Its weights load on first ``detect``, so this doesn't download."""
+        from .models.owlv2_detector import OWLv2Detector
 
-    def _load_seem(self):
-        """Load SEEM model."""
-        # TODO: Implement SEEM loading in Phase 3
-        return PlaceholderModel("seem")
+        return OWLv2Detector(models_dir=self.models_dir)
 
     def list_available_models(self):
         """Return list of available model names."""
-        return ["clip-sam", "owl-vit", "seem"]
+        return ["clip-sam", "owlv2"]
 
     def get_model_path(self, model_name: str) -> Path:
         """Get the path where a model should be stored."""
         return self.models_dir / model_name
-
-
-class PlaceholderModel:
-    """
-    Placeholder model that provides fallback functionality.
-    
-    Stands in for models that are not implemented yet (owl-vit, seem).
-    Provides a simple rectangular selection as a fallback.
-    """
-
-    def __init__(self, name: str):
-        """Initialize placeholder model."""
-        self.name = name
-
-    def segment(self, image, prompt: str):
-        """
-        Placeholder segmentation method.
-        
-        Returns a simple rectangular mask as fallback when
-        actual models are not available.
-
-        Args:
-            image: PIL Image
-            prompt: Text prompt
-
-        Returns:
-            Dummy mask array (simple rectangle in center)
-        """
-        import numpy as np
-
-        # Return a simple rectangular mask in the center
-        # This provides some visual feedback even without real models
-        h, w = image.height, image.width
-        mask = np.zeros((h, w), dtype=np.uint8)
-        
-        # Create a rectangle in the center (20% of image size)
-        margin_h, margin_w = int(h * 0.4), int(w * 0.4)
-        mask[margin_h:h-margin_h, margin_w:w-margin_w] = 255
-        
-        return mask
-

@@ -13,9 +13,11 @@
 numpy>=1.21.0
 pillow>=9.0.0
 # torch and torchvision - install separately (see above)
-transformers>=4.30.0
+transformers>=4.35.0
 open-clip-torch>=2.20.0
-segment-anything>=1.0
+segment-anything-hq>=0.3
+timm>=0.9
+# mobile_sam is not on PyPI: pip install git+https://github.com/ChaoningZhang/MobileSAM.git
 opencv-python-headless>=4.8.0
 scikit-image>=0.21.0
 spandrel>=0.3.0
