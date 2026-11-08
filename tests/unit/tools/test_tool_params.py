@@ -4,6 +4,7 @@ import pytest
 
 from thm_gimp_toolset.tools import tool_params
 from thm_gimp_toolset.tools.tool_params import TOOL_PARAMS, Param
+from thm_gimp_toolset.utils.translations import _
 
 FLAGS = object()
 
@@ -24,12 +25,12 @@ def test_defaults_are_within_range_and_fresh(tool):
 def test_property_tuples_match_the_wrapper_format():
     props = tool_params.properties("text-select", FLAGS)
 
-    assert props["text-prompt"] == (str, "Text Prompt", "Describe what to select", "a cat", FLAGS)
+    assert props["text-prompt"] == (str, _("Text Prompt"), _("Describe what to select"), "a cat", FLAGS)
     assert props["threshold"] == (
-        float, "Confidence Threshold", "Minimum confidence score", 0.5, 0.0, 1.0, 0.05, FLAGS
+        float, _("Confidence Threshold"), _("Minimum confidence score"), 0.5, 0.0, 1.0, 0.05, FLAGS
     )
     assert tool_params.properties("randomize-filters", FLAGS)["seed"][:7] == (
-        int, "Seed", TOOL_PARAMS["randomize-filters"][1].blurb, 0, 0, 2**31 - 1, 1
+        int, _("Seed"), TOOL_PARAMS["randomize-filters"][1].blurb, 0, 0, 2**31 - 1, 1
     )
 
 

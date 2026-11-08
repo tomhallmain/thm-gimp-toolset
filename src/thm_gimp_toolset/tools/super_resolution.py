@@ -9,6 +9,7 @@ import os
 from gi.repository import GObject
 
 from .base_tool import BaseTool
+from ..utils.translations import _
 
 
 class SuperResolutionTool(BaseTool):
@@ -135,16 +136,16 @@ class SuperResolutionTool(BaseTool):
         import os
 
         if not os.path.exists(image_path):
-            raise FileNotFoundError(f"Image file not found: {image_path}")
+            raise FileNotFoundError(_("Image file not found: {0}").format(image_path))
 
         try:
             image = Image.open(image_path).convert("RGB")
         except Exception as e:
-            raise RuntimeError(f"Failed to load image: {e}") from e
+            raise RuntimeError(_("Failed to load image: {0}").format(e)) from e
 
         width, height = image.size
         if width == 0 or height == 0:
-            raise RuntimeError("Invalid image dimensions")
+            raise RuntimeError(_("Invalid image dimensions"))
 
         # Simple upscaling (will be replaced with AI model)
         new_width = int(width * scale_factor)
@@ -178,14 +179,14 @@ class SuperResolutionTool(BaseTool):
 
         image_path = output_files.get("image")
         if not image_path:
-            raise RuntimeError("No output image path in results")
+            raise RuntimeError(_("No output image path in results"))
 
         if not os.path.exists(image_path):
-            raise RuntimeError(f"Output image file not found: {image_path}")
+            raise RuntimeError(_("Output image file not found: {0}").format(image_path))
 
         scale_factor = output_files.get("scale-factor", 2.0)
         layer_name = f"Upscaled {scale_factor}x"
         layer = GimpBridge.load_image_as_layer(image, image_path, layer_name)
         if not layer:
-            raise RuntimeError("Failed to load upscaled image as layer")
+            raise RuntimeError(_("Failed to load upscaled image as layer"))
 

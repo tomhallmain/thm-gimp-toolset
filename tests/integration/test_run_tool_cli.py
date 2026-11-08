@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from tests.helpers import load_image
+from thm_gimp_toolset.utils.translations import _
 
 RUN_TOOL = Path(__file__).resolve().parents[2] / "scripts" / "run_tool.py"
 
@@ -174,4 +175,4 @@ def test_randomize_filters_batch_reports_each_input(gimp_console, png_factory, t
     assert "seed" in lines[0], lines[0]
     assert lines[0]["seed"] > 0
     assert Path(lines[0]["outputs"]["image"]).name == "good.randomize-filters.png"
-    assert "not found" in lines[1]["error"]
+    assert _("input not found: {0}").format(missing) in lines[1]["error"]

@@ -6,6 +6,7 @@ No GIMP dependencies - runs in isolated subprocess.
 import os
 
 from . import rembg_model
+from ..utils.translations import _
 
 
 def background_remove_process(image_path, parameters, output_dir):
@@ -40,7 +41,7 @@ def background_remove_process(image_path, parameters, output_dir):
         try:
             background = ImageColor.getrgb(color_text)[:3]
         except ValueError:
-            raise ValueError(f"Invalid background colour {color_text!r}; use hex such as #FFFFFF") from None
+            raise ValueError(_("Invalid background colour {0!r}; use hex such as #FFFFFF").format(color_text)) from None
     smoothing = float(parameters.get("edge-smoothing", 0.0))
 
     with Image.open(image_path) as source:

@@ -10,6 +10,7 @@ to load there.
 import os
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("tools.rembg_model")
 
@@ -34,7 +35,7 @@ def resolve_method(method):
     if method == AUTO:
         return DEFAULT_MODEL
     if method not in METHOD_CHOICES:
-        raise ValueError(f"Unknown removal method {method!r}; choose one of {', '.join(METHOD_CHOICES)}")
+        raise ValueError(_("Unknown removal method {0!r}; choose one of {1}").format(method, ', '.join(METHOD_CHOICES)))
     return method
 
 
@@ -63,21 +64,23 @@ def get_session(name, cpu_only=False):
         from rembg import new_session
     except ModuleNotFoundError as e:
         raise RuntimeError(
-            f"Background removal dependencies are not installed: {e}. "
-            "It needs rembg plus onnxruntime (CPU) or onnxruntime-gpu."
+            _("Background removal dependencies are not installed: {0}. It needs rembg plus onnxruntime (CPU) or onnxruntime-gpu.").format(e)
         ) from e
     except (ImportError, OSError) as e:
         # Installed, but a native library (e.g. an onnxruntime DLL) failed to load.
-        raise RuntimeError(f"Background removal dependencies are installed but failed to load: {e}") from e
+        raise RuntimeError(_("Background removal dependencies are installed but failed to load: {0}").format(e)) from e
     if not cpu_only and _cuda_provider_available():
         _load_torch_cuda_libraries()
     try:
         session = new_session(name, providers=CPU_PROVIDERS) if cpu_only else new_session(name)
     except Exception as e:
         raise RuntimeError(
-            f"Failed to load background removal model {name!r} from {os.environ['U2NET_HOME']}: {e}"
+            _("Failed to load background removal model {0!r} from {1}: {2}").format(name, os.environ['U2NET_HOME'], e)
         ) from e
-    logger.info(f"Loaded rembg model {name}{' (CPU only)' if cpu_only else ''}")
+    if cpu_only:
+        logger.info(_("Loaded rembg model {0} (CPU only)").format(name))
+    else:
+        logger.info(_("Loaded rembg model {0}").format(name))
     _sessions[key] = session
     return session
 
@@ -97,7 +100,7 @@ def _load_torch_cuda_libraries():
     try:
         import torch  # noqa: F401
     except Exception as e:
-        logger.info(f"torch not importable ({e}); onnxruntime-gpu has to find CUDA and cuDNN itself")
+        logger.info(_("torch not importable ({0}); onnxruntime-gpu has to find CUDA and cuDNN itself").format(e))
 
 
 def _is_gpu_failure(error):
@@ -118,6 +121,6 @@ def predict_mask(image, name):
     except Exception as e:
         if not _is_gpu_failure(e):
             raise
-        logger.warning(f"GPU background removal failed; running on the CPU instead. GPU error: {e}")
+        logger.warning(_("GPU background removal failed; running on the CPU instead. GPU error: {0}").format(e))
         mask = remove(image, session=get_session(name, cpu_only=True), only_mask=True)
     return mask.convert("L")

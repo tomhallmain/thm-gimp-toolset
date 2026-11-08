@@ -16,6 +16,7 @@ from gi.repository import Gimp
 from ..tools import gegl_randomizer
 from ..tools.gegl_randomizer import MAX_SEED
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("plugin.gegl_randomize")
 
@@ -59,18 +60,18 @@ def randomize_filters(image, drawable, intensity=1.0, seed=0, new_layer=True, me
     _check_gimp_version()
     if not gegl_randomizer.MIN_INTENSITY <= intensity <= gegl_randomizer.MAX_INTENSITY:
         raise ValueError(
-            f"intensity must be between {gegl_randomizer.MIN_INTENSITY} and "
-            f"{gegl_randomizer.MAX_INTENSITY}, got {intensity}"
+            _("intensity must be between {0} and {1}, got {2}").format(
+                gegl_randomizer.MIN_INTENSITY, gegl_randomizer.MAX_INTENSITY, intensity
+            )
         )
     seed = int(seed)
     if not 0 <= seed <= MAX_SEED:
-        raise ValueError(f"seed must be between 0 and {MAX_SEED}, got {seed}")
+        raise ValueError(_("seed must be between 0 and {0}, got {1}").format(MAX_SEED, seed))
     if not drawable.is_layer():
-        raise RandomizeError("Randomize Filters works on layers, not on layer masks or channels.")
+        raise RandomizeError(_("Randomize Filters works on layers, not on layer masks or channels."))
     if image.get_base_type() == Gimp.ImageBaseType.INDEXED:
         raise RandomizeError(
-            "Indexed images are not supported. Convert the image to RGB or "
-            "grayscale first (Image > Mode)."
+            _("Indexed images are not supported. Convert the image to RGB or grayscale first (Image > Mode).")
         )
 
     catalogue, limits = _available_catalogue()
@@ -78,7 +79,7 @@ def randomize_filters(image, drawable, intensity=1.0, seed=0, new_layer=True, me
         seed = random.SystemRandom().randint(1, MAX_SEED)
     short_side = min(drawable.get_width(), drawable.get_height())
     planned = gegl_randomizer.plan(random.Random(seed), short_side, intensity, catalogue)
-    logger.info(f"Randomize seed {seed}: {[op.label for op in planned]}")
+    logger.info(_("Randomize seed {0}: {1}").format(seed, [op.label for op in planned]))
 
     image.undo_group_start()
     try:
@@ -95,10 +96,10 @@ def _check_gimp_version():
     try:
         parsed = tuple(int(part) for part in str(version).split(".")[:2])
     except ValueError:
-        raise RandomizeError(f"Could not read the GIMP version ({version!r}).") from None
+        raise RandomizeError(_("Could not read the GIMP version ({0!r}).").format(version)) from None
     if parsed < MIN_GIMP_VERSION:
         required = ".".join(str(part) for part in MIN_GIMP_VERSION)
-        raise RandomizeError(f"Randomize Filters needs GIMP {required} or newer; this is GIMP {version}.")
+        raise RandomizeError(_("Randomize Filters needs GIMP {0} or newer; this is GIMP {1}.").format(required, version))
 
 
 def _available_catalogue():
@@ -112,12 +113,12 @@ def _available_catalogue():
     limits = {}
     for spec in gegl_randomizer.CATALOGUE:
         if spec.operation not in available:
-            logger.warning(f"Skipping {spec.operation}: not available in this GIMP build")
+            logger.warning(_("Skipping {0}: not available in this GIMP build").format(spec.operation))
             continue
         pspecs = _pspecs(spec.operation)
         missing = spec.property_names() - set(pspecs)
         if missing:
-            logger.warning(f"Skipping {spec.operation}: unknown properties {sorted(missing)}")
+            logger.warning(_("Skipping {0}: unknown properties {1}").format(spec.operation, sorted(missing)))
             continue
         kept.append(spec)
         limits[spec.operation] = {
@@ -125,7 +126,7 @@ def _available_catalogue():
             for name in spec.property_names()
         }
     if not kept:
-        raise RandomizeError("None of the GEGL operations Randomize Filters uses are available.")
+        raise RandomizeError(_("None of the GEGL operations Randomize Filters uses are available."))
     return kept, limits
 
 
@@ -150,14 +151,14 @@ def _clamp(name, value, bounds):
     if isinstance(maximum, (int, float)):
         clamped = min(clamped, maximum)
     if clamped != value:
-        logger.warning(f"Clamped {name}={value} to GEGL's limits {bounds}")
+        logger.warning(_("Clamped {0}={1} to GEGL's limits {2}").format(name, value, bounds))
     return type(value)(clamped)
 
 
 def _duplicate_layer(image, layer, seed):
     """Copy ``layer`` directly above itself; the name carries the seed."""
     copy = layer.copy()
-    copy.set_name(f"Randomized (seed {seed})")
+    copy.set_name(_("Randomized (seed {0})").format(seed))
     image.insert_layer(copy, layer.get_parent(), image.get_item_position(layer))
     return copy
 

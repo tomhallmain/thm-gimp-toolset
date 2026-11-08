@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("tools.upscale_model")
 
@@ -55,7 +56,7 @@ def resolve_model(choice, scale_factor):
     if choice == AUTO:
         return "realesrgan-x2plus" if scale_factor <= 2 else "realesrgan-x4plus"
     if choice not in MODEL_FILES:
-        raise ValueError(f"Unknown upscaling model {choice!r}; choose one of {', '.join(MODEL_CHOICES)}")
+        raise ValueError(_("Unknown upscaling model {0!r}; choose one of {1}").format(choice, ', '.join(MODEL_CHOICES)))
     return choice
 
 
@@ -82,13 +83,13 @@ def download_weights(url, path):
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
-    logger.info(f"Downloading {url} to {path}")
+    logger.info(_("Downloading {0} to {1}").format(url, path))
     try:
         urllib.request.urlretrieve(url, partial)
         os.replace(partial, path)
     finally:
         partial.unlink(missing_ok=True)
-    logger.info(f"Download complete: {path}")
+    logger.info(_("Download complete: {0}").format(path))
 
 
 class Upscaler:
@@ -114,18 +115,18 @@ def load(name, models_dir=None):
         import torch
         from spandrel import ImageModelDescriptor, ModelLoader
     except ModuleNotFoundError as e:
-        raise RuntimeError(f"Upscaling dependencies are not installed: {e}") from e
+        raise RuntimeError(_("Upscaling dependencies are not installed: {0}").format(e)) from e
     except (ImportError, OSError) as e:
         # Installed, but a native library (e.g. a torch DLL) failed to load.
-        raise RuntimeError(f"Upscaling dependencies are installed but failed to load: {e}") from e
+        raise RuntimeError(_("Upscaling dependencies are installed but failed to load: {0}").format(e)) from e
 
     path = weights_path(name, models_dir)
     try:
         descriptor = ModelLoader().load_from_file(str(path))
     except Exception as e:
-        raise RuntimeError(f"Failed to load upscaling model from {path}: {e}") from e
+        raise RuntimeError(_("Failed to load upscaling model from {0}: {1}").format(path, e)) from e
     if not isinstance(descriptor, ImageModelDescriptor):
-        raise RuntimeError(f"{path} is not an image-to-image model")
+        raise RuntimeError(_("{0} is not an image-to-image model").format(path))
 
     on_gpu = torch.cuda.is_available()
     device = torch.device("cuda" if on_gpu else "cpu")
@@ -134,7 +135,10 @@ def load(name, models_dir=None):
     descriptor.eval()
     if half:
         descriptor.half()
-    logger.info(f"Loaded {name} ({descriptor.scale}x) on {device}{' fp16' if half else ''}")
+    if half:
+        logger.info(_("Loaded {0} ({1}x) on {2} fp16").format(name, descriptor.scale, device))
+    else:
+        logger.info(_("Loaded {0} ({1}x) on {2}").format(name, descriptor.scale, device))
 
     def run(array):
         import numpy as np
@@ -177,7 +181,7 @@ def upscale(upscaler, array, tile=DEFAULT_TILE):
             if not upscaler.on_gpu or "out of memory" not in str(e).lower() or tile // 2 < MIN_TILE:
                 raise
             tile //= 2
-            logger.warning(f"GPU out of memory; retrying with {tile} px tiles")
+            logger.warning(_("GPU out of memory; retrying with {0} px tiles").format(tile))
             _empty_cuda_cache()
 
 

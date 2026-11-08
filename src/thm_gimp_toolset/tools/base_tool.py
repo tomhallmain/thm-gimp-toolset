@@ -14,6 +14,7 @@ from pathlib import Path
 from gi.repository import Gimp, GObject, GLib
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 from ..plugin.worker_interface import DEFAULT_TIMEOUT_SECONDS, WorkerInterface
 
 logger = get_logger("tools.base_tool")
@@ -36,7 +37,7 @@ class BaseTool(ABC):
     """Abstract base class for all AI tools in the toolset."""
 
     # Start of the error message for unexpected failures in _process.
-    failure_prefix = "AI processing failed"
+    failure_prefix = _("AI processing failed")
     # Seconds the default _process lets the worker subprocess run.
     WORKER_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
     # Export only the selected layer (at its own size), not the visible image.
@@ -114,31 +115,31 @@ class BaseTool(ABC):
             GIMP procedure return values
         """
         tool_name = self.__class__.__name__
-        logger.info(f"{tool_name}.run() called - run_mode: {run_mode}, n_drawables: {n_drawables}")
+        logger.info(_("{0}.run() called - run_mode: {1}, n_drawables: {2}").format(tool_name, run_mode, n_drawables))
         
         if run_mode == Gimp.RunMode.INTERACTIVE:
             # Show tool-specific dialog
-            logger.debug(f"{tool_name}: Showing interactive dialog")
+            logger.debug(_("{0}: Showing interactive dialog").format(tool_name))
             parameters = self.create_dialog(
                 procedure, run_mode, image, n_drawables, drawables
             )
             if not parameters:
-                logger.info(f"{tool_name}: User cancelled dialog")
+                logger.info(_("{0}: User cancelled dialog").format(tool_name))
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, GLib.Error()
                 )
-            logger.debug(f"{tool_name}: Dialog returned parameters: {parameters}")
+            logger.debug(_("{0}: Dialog returned parameters: {1}").format(tool_name, parameters))
             self._store_in_config(args, parameters)
         else:
             # Non-interactive mode (scripting)
-            logger.debug(f"{tool_name}: Non-interactive mode, parsing args")
+            logger.debug(_("{0}: Non-interactive mode, parsing args").format(tool_name))
             parameters = self._parse_args(args)
 
         # Validate inputs
         if not image or n_drawables == 0 or not drawables:
-            logger.error(f"{tool_name}: Invalid inputs - image: {image}, n_drawables: {n_drawables}")
+            logger.error(_("{0}: Invalid inputs - image: {1}, n_drawables: {2}").format(tool_name, image, n_drawables))
             error = GLib.Error.new_literal(
-                Gimp.PDBStatusType.CALLING_ERROR, "Invalid image or drawable", 0
+                Gimp.PDBStatusType.CALLING_ERROR, _("Invalid image or drawable"), 0
             )
             return procedure.new_return_values(
                 Gimp.PDBStatusType.CALLING_ERROR, error
@@ -150,7 +151,7 @@ class BaseTool(ABC):
         try:
             self._process(image, drawables, parameters)
         except ToolUserError as e:
-            logger.error(f"{tool_name}: {e.title}: {e.message}")
+            logger.error("{0}: {1}: {2}".format(tool_name, e.title, e.message))
             if show_dialogs:
                 self._show_message(e.title, e.message)
             error = GLib.Error.new_literal(
@@ -160,8 +161,8 @@ class BaseTool(ABC):
                 Gimp.PDBStatusType.EXECUTION_ERROR, error
             )
         except Exception as e:
-            error_msg = f"{self.failure_prefix}: {str(e)}"
-            logger.error(f"{tool_name}: {error_msg}", exc_info=True)
+            error_msg = "{0}: {1}".format(self.failure_prefix, e)
+            logger.error("{0}: {1}".format(tool_name, error_msg), exc_info=True)
             if show_dialogs:
                 self._show_error(error_msg)
             error = GLib.Error.new_literal(
@@ -171,7 +172,7 @@ class BaseTool(ABC):
                 Gimp.PDBStatusType.EXECUTION_ERROR, error
             )
 
-        logger.info(f"{tool_name}: Tool execution completed successfully")
+        logger.info(_("{0}: Tool execution completed successfully").format(tool_name))
         return procedure.new_return_values(Gimp.PDBStatusType.SUCCESS, GLib.Error())
 
     def _process(self, image, drawables, parameters):
@@ -185,24 +186,23 @@ class BaseTool(ABC):
         """
         tool_name = self.__class__.__name__
         with tempfile.TemporaryDirectory() as tmpdir:
-            logger.debug(f"{tool_name}: Created temporary directory: {tmpdir}")
+            logger.debug(_("{0}: Created temporary directory: {1}").format(tool_name, tmpdir))
             # Save current layer to temp file
-            logger.debug(f"{tool_name}: Saving layer to temporary file")
+            logger.debug(_("{0}: Saving layer to temporary file").format(tool_name))
             # _load_results_to_gimp may need the source layer, e.g. its position.
             self.drawable = drawables[0]
             image_path = self._save_layer_to_temp(image, drawables[0], tmpdir)
-            logger.debug(f"{tool_name}: Layer saved to: {image_path}")
+            logger.debug(_("{0}: Layer saved to: {1}").format(tool_name, image_path))
 
             # Validate image file was created and is not blank
             if not os.path.exists(image_path):
-                raise RuntimeError("Failed to create temporary image file")
+                raise RuntimeError(_("Failed to create temporary image file"))
 
             # Validate the saved image is not blank before sending to worker
             from ..plugin.gimp_bridge import GimpBridge
             if not GimpBridge._validate_saved_image(image_path):
                 raise RuntimeError(
-                    "Failed to save layer: The saved image appears to be blank. "
-                    "This may indicate an issue with layer copying or export."
+                    _("Failed to save layer: The saved image appears to be blank. This may indicate an issue with layer copying or export.")
                 )
 
             # Copy input image to debug directory for inspection
@@ -218,12 +218,12 @@ class BaseTool(ABC):
 
                 # Copy the input image file
                 shutil.copy2(image_path, debug_image_path)
-                logger.info(f"Debug: Copied input image to {debug_image_path}")
+                logger.info(_("Debug: Copied input image to {0}").format(debug_image_path))
             except Exception as e:
-                logger.debug(f"Could not copy input image to debug directory: {e}")
+                logger.debug(_("Could not copy input image to debug directory: {0}").format(e))
 
             # Run AI processing in subprocess
-            logger.info(f"{tool_name}: Starting AI processing with parameters: {parameters}")
+            logger.info(_("{0}: Starting AI processing with parameters: {1}").format(tool_name, parameters))
 
             # Get tool name for worker (e.g., "text_select" from "TextSelectTool")
             worker_tool_name = self._get_worker_tool_name()
@@ -236,19 +236,19 @@ class BaseTool(ABC):
                 output_dir=tmpdir,
                 timeout=self.WORKER_TIMEOUT_SECONDS,
             )
-            logger.debug(f"{tool_name}: Processing complete, output files: {output_files}")
+            logger.debug(_("{0}: Processing complete, output files: {1}").format(tool_name, output_files))
 
             # Validate process() returned results
             if not output_files:
-                raise RuntimeError("Processing returned no results")
+                raise RuntimeError(_("Processing returned no results"))
 
             if not isinstance(output_files, dict):
-                raise RuntimeError("Processing returned invalid result format")
+                raise RuntimeError(_("Processing returned invalid result format"))
 
             # Load results back into GIMP
-            logger.debug(f"{tool_name}: Loading results back into GIMP")
+            logger.debug(_("{0}: Loading results back into GIMP").format(tool_name))
             self._load_results_to_gimp(image, output_files)
-            logger.info(f"{tool_name}: Successfully loaded results into GIMP")
+            logger.info(_("{0}: Successfully loaded results into GIMP").format(tool_name))
 
     def _save_layer_to_temp(self, image, drawable, tmpdir):
         """
@@ -269,7 +269,7 @@ class BaseTool(ABC):
         success = save(image, drawable, temp_path)
 
         if not success:
-            raise RuntimeError(f"Failed to save layer to temporary file: {temp_path}")
+            raise RuntimeError(_("Failed to save layer to temporary file: {0}").format(temp_path))
 
         return temp_path
 
@@ -287,7 +287,7 @@ class BaseTool(ABC):
         # Base implementation does nothing - subclasses must override
         # This ensures tools explicitly implement their loading logic
         if not output_files:
-            raise RuntimeError("No output files to load")
+            raise RuntimeError(_("No output files to load"))
 
     def _parse_args(self, args):
         """
@@ -306,7 +306,7 @@ class BaseTool(ABC):
             try:
                 parameters[name] = args.get_property(name)
             except Exception as e:
-                logger.debug(f"No config value for '{name}', using the default: {e}")
+                logger.debug(_("No config value for '{0}', using the default: {1}").format(name, e))
         return parameters
 
     def _store_in_config(self, config, parameters):
@@ -321,7 +321,7 @@ class BaseTool(ABC):
                 try:
                     config.set_property(name, parameters[name])
                 except Exception as e:
-                    logger.debug(f"Could not store '{name}' in the procedure config: {e}")
+                    logger.debug(_("Could not store '{0}' in the procedure config: {1}").format(name, e))
 
     def _show_error(self, message):
         """
@@ -332,7 +332,7 @@ class BaseTool(ABC):
         """
         from ..plugin.dialog_manager import DialogManager
 
-        DialogManager.show_error_dialog("Error", message)
+        DialogManager.show_error_dialog(_("Error"), message)
 
     def _show_message(self, title, message):
         """Show an informational dialog to the user."""

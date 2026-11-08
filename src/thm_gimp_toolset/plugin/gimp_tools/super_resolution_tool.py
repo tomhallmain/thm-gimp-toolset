@@ -11,6 +11,7 @@ from ...tools import tool_params
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
+from ...utils.translations import _
 
 
 class SuperResolutionTool(BaseTool):
@@ -47,7 +48,7 @@ class SuperResolutionTool(BaseTool):
                     default_values[key] = most_recent[key]
 
         result = DialogManager.create_parameter_dialog(
-            title="Super Resolution / Upscale",
+            title=_("Super Resolution / Upscale"),
             properties=properties,
             default_values=default_values,
             select_options=tool_params.select_options("super-resolution"),
@@ -67,7 +68,7 @@ class SuperResolutionTool(BaseTool):
         """Open the upscaled image in its own GIMP image window."""
         image_path = output_files.get("image")
         if not image_path or not os.path.exists(image_path):
-            raise RuntimeError(f"Output image not found: {image_path}")
+            raise RuntimeError(_("Output image not found: {0}").format(image_path))
         
         # The result is larger than the source canvas, so it opens as a new image.
         GimpBridge.open_image_in_new_display(image_path)

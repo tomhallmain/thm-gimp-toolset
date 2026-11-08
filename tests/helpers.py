@@ -3,6 +3,7 @@ Shared test helpers: plain functions and fakes used by more than one test
 module. Fixtures belong in the nearest conftest.py that covers every user.
 """
 
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -11,6 +12,19 @@ import numpy as np
 from PIL import Image
 
 from .gi_stub import PDBStatusType
+
+# --- Messages --------------------------------------------------------------
+
+
+def format_pattern(message):
+    """
+    Regex (for ``pytest.raises(match=...)``) matching ``message`` with each
+    ``.format`` field, e.g. ``{0}`` or ``{1!r}``, standing for any text.
+    Pass the translated msgid: ``format_pattern(_("Failed: {0}"))``.
+    """
+    parts = re.split(r"\{[^{}]*\}", message)
+    return ".*".join(re.escape(part) for part in parts)
+
 
 # --- Images and masks ------------------------------------------------------
 

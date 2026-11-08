@@ -10,6 +10,7 @@ import pytest
 
 from thm_gimp_toolset.cli import gegl_check
 from thm_gimp_toolset.tools.gegl_randomizer import CATALOGUE, MAX_OPERATIONS
+from thm_gimp_toolset.utils.translations import _
 
 
 @pytest.fixture(scope="module")
@@ -64,7 +65,7 @@ def test_randomize_adds_a_named_layer_carrying_its_filters(checks):
     randomize = _result(checks, "randomize")
 
     assert randomize["layers"] == 2
-    assert randomize["name"] == f"Randomized (seed {gegl_check.RANDOMIZE_SEED})"
+    assert randomize["name"] == _("Randomized (seed {0})").format(gegl_check.RANDOMIZE_SEED)
     assert 1 <= len(randomize["applied"]) <= MAX_OPERATIONS
     assert randomize["filters"] == len(randomize["applied"])
 

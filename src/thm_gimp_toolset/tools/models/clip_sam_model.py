@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from ...utils.logging_setup import get_logger
+from ...utils.translations import _
 from ..text_prompt_tool import MASK_DECODERS
 
 logger = get_logger("tools.models.clip_sam_model")
@@ -65,9 +66,7 @@ class CLIPSAMModel:
         """
         if not MODELS_AVAILABLE:
             raise ImportError(
-                "CLIP-SAM needs torch, open_clip and mobile_sam. MobileSAM is not on "
-                "PyPI; install it with: "
-                "pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
+                _("CLIP-SAM needs torch, open_clip and mobile_sam. MobileSAM is not on PyPI; install it with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git")
             )
         
         if models_dir is None:
@@ -128,12 +127,12 @@ class CLIPSAMModel:
         if decoder in self._sam_predictors:
             return self._sam_predictors[decoder]
         if decoder not in DECODERS:
-            raise ValueError(f"Unknown mask decoder {decoder!r}; choose one of {', '.join(DECODERS)}")
+            raise ValueError(_("Unknown mask decoder {0!r}; choose one of {1}").format(decoder, ', '.join(DECODERS)))
         package, model_type, relative_path, url = DECODERS[decoder]
         try:
             module = importlib.import_module(package)
         except ImportError as e:
-            raise RuntimeError(f"Mask decoder {decoder!r} needs the {package!r} package ({INSTALL_HINTS[package]}): {e}") from e
+            raise RuntimeError(_("Mask decoder {0!r} needs the {1!r} package ({2}): {3}").format(decoder, package, INSTALL_HINTS[package], e)) from e
 
         checkpoint = self.models_dir / relative_path
         if not checkpoint.exists():
@@ -144,7 +143,7 @@ class CLIPSAMModel:
             sam.eval()
             predictor = module.SamPredictor(sam)
         except Exception as e:
-            raise RuntimeError(f"Failed to load {decoder} checkpoint from {checkpoint}: {e}") from e
+            raise RuntimeError(_("Failed to load {0} checkpoint from {1}: {2}").format(decoder, checkpoint, e)) from e
         logger.info(f"Loaded mask decoder {decoder} ({package} {model_type}) on {self._get_device()}")
         self._sam_predictors[decoder] = predictor
         return predictor
@@ -310,13 +309,13 @@ class CLIPSAMModel:
         import numpy as np
 
         if not boxes:
-            raise ValueError("segment_with_boxes needs at least one box")
+            raise ValueError(_("segment_with_boxes needs at least one box"))
         predictor = self._load_sam(decoder)
         predictor.set_image(np.array(image))
         combined = None
         for box in boxes:
             # One mask per box: a box is not ambiguous the way a single point is.
-            masks, _, _ = predictor.predict(
+            masks, _scores, _logits = predictor.predict(
                 box=np.array(box, dtype=np.float32), multimask_output=False, return_logits=True
             )
             probability = _probability(masks[0])

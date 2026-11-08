@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,9 +12,11 @@ from unittest.mock import MagicMock
 import pytest
 
 from tests import gi_stub
+from tests.helpers import format_pattern
 from thm_gimp_toolset.cli import run_tool
 from thm_gimp_toolset.plugin import gegl_randomize
 from thm_gimp_toolset.tools.tool_params import TOOL_PARAMS
+from thm_gimp_toolset.utils.translations import _
 
 
 @pytest.fixture
@@ -168,7 +171,9 @@ def test_old_console_is_warned_about_before_running(tmp_path, fake_gimp_run, mon
 
     assert code == 1
     assert len(fake_gimp_run.calls) == 1
-    assert "needs GIMP 3.2+" in logger.warning.call_args.args[0]
+    assert logger.warning.call_args.args[0] == _(
+        "{0} looks like GIMP {1}.{2}; {3} needs GIMP {4}.{5}+ and will fail in it"
+    ).format("gimp-console-3.0.exe", 3, 0, "randomize-filters", 3, 2)
     assert "RandomizeError: needs GIMP 3.2" in logger.error.call_args.args[0]
 
 
@@ -181,7 +186,9 @@ def test_console_on_path_is_the_fallback(monkeypatch):
 def test_no_console_found_names_the_options(monkeypatch):
     monkeypatch.setattr(run_tool.shutil, "which", lambda name: None)
 
-    with pytest.raises(FileNotFoundError, match="--gimp.*GIMP_CONSOLE"):
+    with pytest.raises(FileNotFoundError, match=re.escape(
+        _("Could not find gimp-console. Pass --gimp PATH or set GIMP_CONSOLE.")
+    )):
         run_tool.find_gimp_console(None, {})
 
 
@@ -221,7 +228,8 @@ def test_worker_failures_are_per_input(tmp_path, fake_worker):
 
     results = run_tool.run_worker_tool("text-select", [tmp_path / "missing.png", good], {}, out)
 
-    assert "FileNotFoundError" in results[0]["error"]
+    assert results[0]["error"].startswith("FileNotFoundError: ")
+    assert _("input not found: {0}").format(tmp_path / "missing.png") in results[0]["error"]
     assert "outputs" in results[1]
     fake_worker.error = RuntimeError("model failed")
     assert "model failed" in run_tool.run_worker_tool("text-select", [good], {}, out)[0]["error"]
@@ -246,8 +254,8 @@ def test_gimp_route_runs_one_batch_and_maps_results(tmp_path, fake_gimp_run, mon
     assert call.timeout == 30
     assert "GIMP_TOOLSET_WORKER_MODE" not in call.env
     assert results[0] == {"input": str(first), "outputs": {"image": "a-out"}, "seed": 7, "applied": []}
-    assert "not found" in results[1]["error"]
-    assert "no result" in results[2]["error"]
+    assert _("input not found: {0}").format(tmp_path / "missing.png") in results[1]["error"]
+    assert re.search(format_pattern(_("GIMP returned no result (exit code {0}); see the log")), results[2]["error"])
 
 
 def test_gimp_route_skips_gimp_when_no_input_exists(tmp_path, fake_gimp_run):
@@ -256,7 +264,7 @@ def test_gimp_route_skips_gimp_when_no_input_exists(tmp_path, fake_gimp_run):
     )
 
     assert fake_gimp_run.calls == []
-    assert "not found" in results[0]["error"]
+    assert _("input not found: {0}").format(tmp_path / "missing.png") in results[0]["error"]
 
 
 def test_gimp_timeout_fails_every_job(tmp_path, fake_gimp_run):
@@ -265,7 +273,7 @@ def test_gimp_timeout_fails_every_job(tmp_path, fake_gimp_run):
 
     results = run_tool.run_gimp_tool("randomize-filters", inputs, {}, tmp_path, Path("gimp"), timeout=5)
 
-    assert all("did not finish" in result["error"] for result in results)
+    assert all(result["error"] == _("GIMP did not finish within {0} s").format(5) for result in results)
 
 
 def test_parse_result_lines_can_key_by_another_field():
@@ -341,7 +349,7 @@ def test_batch_reports_a_failed_export(monkeypatch):
     results = _run_batch([{"index": 0, "input": "a.png", "output": "out.png"}], {"intensity": 1.0, "seed": 0},
                          monkeypatch)
 
-    assert "could not export" in results[0]["error"]
+    assert results[0]["error"] == "RuntimeError: " + _("GIMP could not export {0}").format("out.png")
 
 
 # --- main --------------------------------------------------------------------
@@ -393,7 +401,7 @@ def test_missing_output_file_becomes_an_error(tmp_path):
 
     checked = run_tool.check_output_files({"input": "a.png", "outputs": {"image": str(missing)}})
 
-    assert checked == {"input": "a.png", "error": f"output file missing after the run: {missing}"}
+    assert checked == {"input": "a.png", "error": _("output file missing after the run: {0}").format(missing)}
 
 
 def test_non_file_outputs_are_not_checked():
@@ -412,7 +420,7 @@ def test_main_reports_a_worker_output_that_does_not_exist(tmp_path, monkeypatch)
 
     (line,) = [json.loads(text) for text in stdout.getvalue().splitlines()]
     assert code == 1
-    assert "output file missing" in line["error"]
+    assert line["error"] == _("output file missing after the run: {0}").format(gone)
 
 
 @pytest.mark.parametrize("exported", [True, False], ids=["exported", "not-exported"])

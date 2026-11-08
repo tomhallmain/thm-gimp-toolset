@@ -11,6 +11,7 @@ from ...tools import tool_params
 from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
+from ...utils.translations import _
 
 
 class BackgroundRemoveTool(BaseTool):
@@ -47,7 +48,7 @@ class BackgroundRemoveTool(BaseTool):
                     default_values[key] = most_recent[key]
 
         result = DialogManager.create_parameter_dialog(
-            title="Remove Background",
+            title=_("Remove Background"),
             properties=properties,
             default_values=default_values,
             select_options=tool_params.select_options("remove-background"),
@@ -67,12 +68,12 @@ class BackgroundRemoveTool(BaseTool):
         """Load processed image back into GIMP as a new layer."""
         image_path = output_files.get("image")
         if not image_path or not os.path.exists(image_path):
-            raise RuntimeError(f"Output image not found: {image_path}")
+            raise RuntimeError(_("Output image not found: {0}").format(image_path))
         
-        layer_name = "Background Removed"
+        layer_name = _("Background Removed")
         # The input was the selected layer alone, so the result goes where that layer is.
         offsets = GimpBridge.drawable_offsets(self.drawable)
         layer = GimpBridge.load_image_as_layer(image, image_path, layer_name, offsets=offsets)
         if not layer:
-            raise RuntimeError("Failed to load processed image as layer")
+            raise RuntimeError(_("Failed to load processed image as layer"))
 

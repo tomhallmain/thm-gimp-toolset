@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 from typing import Optional
 
+from ..utils.translations import _
+
 
 class ModelManager:
     """Manages AI model loading and caching."""
@@ -45,12 +47,12 @@ class ModelManager:
             RuntimeError: If model loading fails unexpectedly
         """
         if not model_name or not isinstance(model_name, str):
-            raise ValueError(f"Invalid model name: {model_name}")
+            raise ValueError(_("Invalid model name: {0}").format(model_name))
 
         if model_name in self._loaded_models:
             model = self._loaded_models[model_name]
             if model is None:
-                raise RuntimeError(f"Model '{model_name}' was previously loaded but is None")
+                raise RuntimeError(_("Model '{0}' was previously loaded but is None").format(model_name))
             return model
 
         # Load model based on name
@@ -60,13 +62,12 @@ class ModelManager:
             model = self._load_owlv2()
         else:
             raise ValueError(
-                f"Unsupported model: {model_name}. "
-                f"Available models: {', '.join(self.list_available_models())}"
+                _("Unsupported model: {0}. Available models: {1}").format(model_name, ', '.join(self.list_available_models()))
             )
 
         # Validate model loaded successfully
         if model is None:
-            raise RuntimeError(f"Model '{model_name}' loaded but returned None")
+            raise RuntimeError(_("Model '{0}' loaded but returned None").format(model_name))
 
         self._loaded_models[model_name] = model
         return model
@@ -81,9 +82,9 @@ class ModelManager:
             # Pass the base models directory, CLIPSAMModel will create clip-sam subdirectory
             return CLIPSAMModel(models_dir=self.models_dir)
         except ImportError as e:
-            raise RuntimeError(f"CLIP-SAM dependencies are not installed: {e}") from e
+            raise RuntimeError(_("CLIP-SAM dependencies are not installed: {0}").format(e)) from e
         except Exception as e:
-            raise RuntimeError(f"Failed to load CLIP-SAM model: {e}") from e
+            raise RuntimeError(_("Failed to load CLIP-SAM model: {0}").format(e)) from e
 
     def _load_owlv2(self):
         """The OWLv2 detector. Its weights load on first ``detect``, so this doesn't download."""

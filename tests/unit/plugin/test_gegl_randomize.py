@@ -6,10 +6,11 @@ from unittest.mock import MagicMock
 import pytest
 
 from tests import gi_stub
-from tests.helpers import fake_layer, fake_pspecs
+from tests.helpers import fake_layer, fake_pspecs, format_pattern
 from thm_gimp_toolset.plugin import gegl_randomize
 from thm_gimp_toolset.plugin.gegl_randomize import MAX_SEED, RandomizeError, randomize_filters
 from thm_gimp_toolset.tools.gegl_randomizer import CATALOGUE, plan
+from thm_gimp_toolset.utils.translations import _
 
 SPECS = {spec.operation: spec for spec in CATALOGUE}
 WIDTH, HEIGHT = 800, 600
@@ -33,7 +34,7 @@ def test_applies_the_seeded_plan_to_a_new_layer(gegl):
     assert result.seed == 1234
     assert result.applied == expected
     assert result.layer is layer.copy.return_value
-    result.layer.set_name.assert_called_once_with("Randomized (seed 1234)")
+    result.layer.set_name.assert_called_once_with(_("Randomized (seed {0})").format(1234))
     image.insert_layer.assert_called_once_with(
         result.layer, layer.get_parent.return_value, image.get_item_position.return_value
     )
@@ -48,7 +49,7 @@ def test_applies_the_seeded_plan_to_a_new_layer(gegl):
 
 
 def test_merge_filters_bakes_each_filter(gegl):
-    _, _, result = _randomize(merge_filters=True)
+    _image, _layer, result = _randomize(merge_filters=True)
 
     assert result.layer.merge_filter.call_count == len(gegl.filters)
     result.layer.append_filter.assert_not_called()
@@ -75,7 +76,7 @@ def test_run_is_one_undo_group_even_on_failure(gegl):
 
 
 def test_seed_zero_picks_and_returns_a_fresh_seed(gegl):
-    _, _, result = _randomize(seed=0)
+    _image, _layer, result = _randomize(seed=0)
 
     assert 1 <= result.seed <= MAX_SEED
     assert result.applied == plan(random.Random(result.seed), min(WIDTH, HEIGHT), 1.0, CATALOGUE)
@@ -85,7 +86,9 @@ def test_indexed_image_is_rejected(gegl):
     image = MagicMock(name="image")
     image.get_base_type.return_value = gi_stub.Gimp.ImageBaseType.INDEXED
 
-    with pytest.raises(RandomizeError, match="Indexed"):
+    with pytest.raises(RandomizeError, match=format_pattern(
+        _("Indexed images are not supported. Convert the image to RGB or grayscale first (Image > Mode).")
+    )):
         _randomize(image=image)
     image.undo_group_start.assert_not_called()
 
@@ -94,15 +97,21 @@ def test_non_layer_drawable_is_rejected(gegl):
     layer = fake_layer(WIDTH, HEIGHT)
     layer.is_layer.return_value = False
 
-    with pytest.raises(RandomizeError, match="layers"):
+    with pytest.raises(RandomizeError, match=format_pattern(
+        _("Randomize Filters works on layers, not on layer masks or channels.")
+    )):
         _randomize(layer=layer)
 
 
-@pytest.mark.parametrize("version", ["3.0.4", "2.10.38", "unknown"])
-def test_gimp_before_3_2_is_rejected(gegl, version):
+@pytest.mark.parametrize("version, message", [
+    ("3.0.4", "Randomize Filters needs GIMP {0} or newer; this is GIMP {1}."),
+    ("2.10.38", "Randomize Filters needs GIMP {0} or newer; this is GIMP {1}."),
+    ("unknown", "Could not read the GIMP version ({0!r})."),
+])
+def test_gimp_before_3_2_is_rejected(gegl, version, message):
     gi_stub.Gimp.version.return_value = version
 
-    with pytest.raises(RandomizeError, match="GIMP"):
+    with pytest.raises(RandomizeError, match=format_pattern(_(message))):
         _randomize()
     assert gegl.filters == []
 
@@ -128,7 +137,9 @@ def test_operations_missing_from_gegl_are_never_planned(gegl):
 def test_no_usable_operations_is_an_error(gegl):
     gegl.available.clear()
 
-    with pytest.raises(RandomizeError, match="None of the GEGL operations"):
+    with pytest.raises(RandomizeError, match=format_pattern(
+        _("None of the GEGL operations Randomize Filters uses are available.")
+    )):
         _randomize()
 
 
@@ -139,7 +150,7 @@ def test_values_are_clamped_to_gegl_limits(gegl):
 
     for seed in range(1, 100):
         gegl.filters.clear()
-        _, _, result = _randomize(seed=seed)
+        _image, _layer, result = _randomize(seed=seed)
         for drawable_filter, op in zip(gegl.filters, result.applied):
             for name, value in _properties(drawable_filter).items():
                 assert type(value) is type(op.properties[name])

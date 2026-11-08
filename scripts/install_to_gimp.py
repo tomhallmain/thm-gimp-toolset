@@ -15,6 +15,18 @@ import re
 import shutil
 from pathlib import Path
 
+# The translation layer is stdlib-only, so it imports from src/ before the venv
+# exists. Worker mode keeps the package from trying its GIMP imports.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+_worker_mode = os.environ.get("GIMP_TOOLSET_WORKER_MODE")
+os.environ["GIMP_TOOLSET_WORKER_MODE"] = "1"
+from thm_gimp_toolset.utils.translations import _  # noqa: E402
+
+if _worker_mode is None:
+    del os.environ["GIMP_TOOLSET_WORKER_MODE"]
+else:
+    os.environ["GIMP_TOOLSET_WORKER_MODE"] = _worker_mode
+
 
 def find_gimp_plugins_dir():
     """
@@ -56,7 +68,7 @@ def find_gimp_plugins_dir():
         gimp_plugins_dir = os.path.join(gimp_config_dir, "plug-ins")
 
     else:
-        print(f"Unsupported platform: {system}")
+        print(_("Unsupported platform: {0}").format(system))
         return None
 
     # Try to find GIMP installation
@@ -67,12 +79,12 @@ def find_gimp_plugins_dir():
             break
 
     if not gimp_exe:
-        print("Could not find GIMP installation.")
-        print("Please install GIMP 3.0 or specify the path manually.")
+        print(_("Could not find GIMP installation."))
+        print(_("Please install GIMP 3.0 or specify the path manually."))
         return None
 
-    print(f"Found GIMP at: {gimp_exe}")
-    print(f"GIMP plugins directory: {gimp_plugins_dir}")
+    print(_("Found GIMP at: {0}").format(gimp_exe))
+    print(_("GIMP plugins directory: {0}").format(gimp_plugins_dir))
 
     return gimp_plugins_dir
 
@@ -114,32 +126,32 @@ def setup_venv(project_root, recreate=False, base_python=None):
     
     if venv_dir.exists():
         if recreate:
-            print(f"Removing existing virtual environment at: {venv_dir}")
+            print(_("Removing existing virtual environment at: {0}").format(venv_dir))
             try:
                 shutil.rmtree(venv_dir)
-                print("Virtual environment removed.")
+                print(_("Virtual environment removed."))
             except Exception as e:
-                print(f"Error removing virtual environment: {e}")
+                print(_("Error removing virtual environment: {0}").format(e))
                 return None, False
         else:
-            print(f"Virtual environment already exists at: {venv_dir}")
-            print("  (Use --recreate-venv to recreate it)")
+            print(_("Virtual environment already exists at: {0}").format(venv_dir))
+            print("  " + _("(Use --recreate-venv to recreate it)"))
             if base_python:
-                print("  --base-python only applies when the venv is created; add --recreate-venv")
+                print("  " + _("--base-python only applies when the venv is created; add --recreate-venv"))
     
     if not venv_dir.exists():
-        print(f"Creating virtual environment at: {venv_dir}")
+        print(_("Creating virtual environment at: {0}").format(venv_dir))
         try:
             if base_python:
                 version, base_prefix = describe_interpreter(base_python)
-                print(f"  Using {base_python} (Python {version}, based on {base_prefix})")
+                print("  " + _("Using {0} (Python {1}, based on {2})").format(base_python, version, base_prefix))
                 subprocess.check_call([str(base_python), "-m", "venv", str(venv_dir)])
             else:
                 venv.create(venv_dir, with_pip=True)
-            print("Virtual environment created successfully!")
+            print(_("Virtual environment created successfully!"))
             was_created = True
         except Exception as e:
-            print(f"Error creating virtual environment: {e}")
+            print(_("Error creating virtual environment: {0}").format(e))
             return None, False
     
     # Determine Python executable path based on platform
@@ -150,7 +162,7 @@ def setup_venv(project_root, recreate=False, base_python=None):
         python_exe = venv_dir / "bin" / "python"
     
     if not python_exe.exists():
-        print(f"Warning: Python executable not found at {python_exe}")
+        print(_("Warning: Python executable not found at {0}").format(python_exe))
         return None, False
     
     return python_exe, was_created
@@ -183,9 +195,9 @@ def detect_cuda_version():
             match = re.search(r"CUDA Version:\s*(\d+\.\d+)", result.stdout)
             if match:
                 cuda_version = match.group(1)
-                print(f"Detected NVIDIA GPU with CUDA {cuda_version}")
+                print(_("Detected NVIDIA GPU with CUDA {0}").format(cuda_version))
             else:
-                print("Detected NVIDIA GPU but could not determine CUDA version")
+                print(_("Detected NVIDIA GPU but could not determine CUDA version"))
     except (subprocess.TimeoutExpired, FileNotFoundError, subprocess.SubprocessError):
         # nvidia-smi not available or timed out
         pass
@@ -208,7 +220,7 @@ def detect_cuda_version():
                         versions.sort(key=lambda x: tuple(map(int, x.split('.'))))
                         cuda_version = versions[-1]
                         has_gpu = True
-                        print(f"Detected CUDA {cuda_version} installation")
+                        print(_("Detected CUDA {0} installation").format(cuda_version))
                         break
                 except OSError:
                     pass
@@ -231,7 +243,7 @@ def detect_cuda_version():
                             if match:
                                 cuda_version = match.group(1)
                                 has_gpu = True
-                                print(f"Detected CUDA {cuda_version} installation")
+                                print(_("Detected CUDA {0} installation").format(cuda_version))
                                 break
                     except (OSError, IOError):
                         pass
@@ -267,10 +279,10 @@ def get_pytorch_index_url(cuda_version=None):
             return ("https://download.pytorch.org/whl/cu117", "CUDA 11.7")
         else:
             # Older CUDA versions - use 11.8 as fallback (most compatible)
-            return ("https://download.pytorch.org/whl/cu118", f"CUDA {cuda_version} (using 11.8 build)")
+            return ("https://download.pytorch.org/whl/cu118", _("CUDA {0} (using 11.8 build)").format(cuda_version))
     
     # No CUDA detected - use CPU version
-    return ("https://download.pytorch.org/whl/cpu", "CPU-only")
+    return ("https://download.pytorch.org/whl/cpu", _("CPU-only"))
 
 
 def install_dependencies(venv_python, project_root):
@@ -284,7 +296,7 @@ def install_dependencies(venv_python, project_root):
     Returns:
         True if successful, False otherwise
     """
-    print("\nInstalling dependencies into virtual environment...")
+    print("\n" + _("Installing dependencies into virtual environment..."))
     try:
         # Upgrade pip first
         subprocess.check_call(
@@ -293,20 +305,20 @@ def install_dependencies(venv_python, project_root):
         )
         
         # Detect CUDA version and GPU availability
-        print("\nDetecting system configuration for PyTorch...")
+        print("\n" + _("Detecting system configuration for PyTorch..."))
         cuda_version, has_gpu = detect_cuda_version()
         
         # Determine PyTorch installation URL
         index_url, description = get_pytorch_index_url(cuda_version)
         
-        print(f"\nInstalling PyTorch ({description})...")
+        print("\n" + _("Installing PyTorch ({0})...").format(description))
         if has_gpu and cuda_version:
-            print(f"  GPU detected with CUDA {cuda_version}")
+            print("  " + _("GPU detected with CUDA {0}").format(cuda_version))
         elif has_gpu:
-            print("  GPU detected but CUDA version unclear - using CUDA 11.8 build")
+            print("  " + _("GPU detected but CUDA version unclear - using CUDA 11.8 build"))
         else:
-            print("  No GPU detected - installing CPU-only version")
-            print("  (For GPU support, install CUDA and reinstall PyTorch)")
+            print("  " + _("No GPU detected - installing CPU-only version"))
+            print("  " + _("(For GPU support, install CUDA and reinstall PyTorch)"))
         
         try:
             subprocess.check_call(
@@ -314,11 +326,11 @@ def install_dependencies(venv_python, project_root):
                  "--index-url", index_url],
                 cwd=project_root
             )
-            print("PyTorch installed successfully!")
+            print(_("PyTorch installed successfully!"))
         except subprocess.CalledProcessError as e:
-            print(f"Warning: Failed to install PyTorch: {e}")
-            print("You may need to install PyTorch manually based on your system.")
-            print("Visit: https://pytorch.org/get-started/locally/")
+            print(_("Warning: Failed to install PyTorch: {0}").format(e))
+            print(_("You may need to install PyTorch manually based on your system."))
+            print(_("Visit: https://pytorch.org/get-started/locally/"))
             response = input("Continue with other dependencies? (y/n): ")
             if response.lower() != 'y':
                 return False
@@ -332,7 +344,7 @@ def install_dependencies(venv_python, project_root):
         # ONNX Runtime for background removal (rembg). The CPU and GPU packages
         # conflict, so remove the other one first (a no-op if it is absent).
         runtime, other = ("onnxruntime-gpu", "onnxruntime") if has_gpu else ("onnxruntime", "onnxruntime-gpu")
-        print(f"\nInstalling {runtime} (required for background removal)...")
+        print("\n" + _("Installing {0} (required for background removal)...").format(runtime))
         try:
             subprocess.call(
                 [str(venv_python), "-m", "pip", "uninstall", "-y", other],
@@ -342,34 +354,34 @@ def install_dependencies(venv_python, project_root):
                 [str(venv_python), "-m", "pip", "install", runtime],
                 cwd=project_root
             )
-            print(f"{runtime} installed successfully!")
+            print(_("{0} installed successfully!").format(runtime))
         except subprocess.CalledProcessError as e:
-            print(f"Warning: Failed to install {runtime}: {e}")
-            print("Background removal will report an error until it is installed.")
-            print(f"Install manually with: pip install {runtime}")
+            print(_("Warning: Failed to install {0}: {1}").format(runtime, e))
+            print(_("Background removal will report an error until it is installed."))
+            print(_("Install manually with: pip install {0}").format(runtime))
 
         # Install MobileSAM package (required for CLIP + MobileSAM model)
         # Note: mobile_sam is not on PyPI, must install from GitHub
-        print("\nInstalling MobileSAM package (required for CLIP-SAM model)...")
+        print("\n" + _("Installing MobileSAM package (required for CLIP-SAM model)..."))
         try:
             subprocess.check_call(
                 [str(venv_python), "-m", "pip", "install", 
                  "git+https://github.com/ChaoningZhang/MobileSAM.git"],
                 cwd=project_root
             )
-            print("MobileSAM package installed successfully!")
+            print(_("MobileSAM package installed successfully!"))
         except subprocess.CalledProcessError as e:
-            print(f"Warning: Failed to install MobileSAM package: {e}")
-            print("The plugin will use placeholder models until MobileSAM is installed.")
-            print("Install manually with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git")
+            print(_("Warning: Failed to install MobileSAM package: {0}").format(e))
+            print(_("The plugin will use placeholder models until MobileSAM is installed."))
+            print(_("Install manually with: pip install git+https://github.com/ChaoningZhang/MobileSAM.git"))
             # Don't fail installation, just warn
         
-        print("Dependencies installed successfully!")
+        print(_("Dependencies installed successfully!"))
         return True
     except subprocess.CalledProcessError as e:
-        print(f"Error installing dependencies: {e}")
-        print("You may need to install them manually:")
-        print(f"  {venv_python} -m pip install -e {project_root}")
+        print(_("Error installing dependencies: {0}").format(e))
+        print(_("You may need to install them manually:"))
+        print("  {0} -m pip install -e {1}".format(venv_python, project_root))
         return False
 
 
@@ -405,16 +417,16 @@ def download_models_optional(venv_python):
             return True
         else:
             # Don't fail installation if model download fails
-            print("Model download failed (will download on first use):")
+            print(_("Model download failed (will download on first use):"))
             if result.stderr:
                 print(result.stderr[:500])  # Print first 500 chars of error
             return False
             
     except subprocess.TimeoutExpired:
-        print("Model download timed out (will download on first use)")
+        print(_("Model download timed out (will download on first use)"))
         return False
     except Exception as e:
-        print(f"Could not download models: {e} (will download on first use)")
+        print(_("Could not download models: {0} (will download on first use)").format(e))
         return False
 
 
@@ -427,7 +439,7 @@ def install_plugin(recreate_venv=False, reinstall_deps=False, base_python=None):
         reinstall_deps: If True, reinstall dependencies even if venv already existed
         base_python: Interpreter to create the venv from (see setup_venv)
     """
-    print("Installing GIMP Toolset Plugin...")
+    print(_("Installing GIMP Toolset Plugin..."))
     print("=" * 60)
 
     # Get project root
@@ -439,21 +451,21 @@ def install_plugin(recreate_venv=False, reinstall_deps=False, base_python=None):
     venv_dir = project_root / "venv"
     if recreate_venv and venv_dir.exists():
         if running_from(venv_dir):
-            print(f"Error: --recreate-venv can't delete {venv_dir} while running from it.")
-            print(f"  Run this script with a Python outside the venv, e.g. {Path(sys.base_prefix)}")
+            print(_("Error: --recreate-venv can't delete {0} while running from it.").format(venv_dir))
+            print("  " + _("Run this script with a Python outside the venv, e.g. {0}").format(Path(sys.base_prefix)))
             return False
         if base_python and Path(base_python).resolve().is_relative_to(venv_dir.resolve()):
-            print(f"Error: --base-python {base_python} is inside the venv being recreated.")
+            print(_("Error: --base-python {0} is inside the venv being recreated.").format(base_python))
             return False
 
     # Step 1: Set up virtual environment
-    print("\n[Step 1/3] Setting up virtual environment...")
+    print("\n" + _("[Step 1/3] Setting up virtual environment..."))
     venv_python, venv_was_created = setup_venv(
         project_root, recreate=recreate_venv, base_python=base_python
     )
     if not venv_python:
-        print("Warning: Could not set up virtual environment.")
-        print("You may need to create it manually: python -m venv venv")
+        print(_("Warning: Could not set up virtual environment."))
+        print(_("You may need to create it manually: python -m venv venv"))
         response = input("Continue anyway? (y/n): ")
         if response.lower() != 'y':
             return False
@@ -463,30 +475,30 @@ def install_plugin(recreate_venv=False, reinstall_deps=False, base_python=None):
         should_install_deps = venv_was_created or reinstall_deps
         
         if should_install_deps:
-            print("\n[Step 2/3] Installing dependencies...")
+            print("\n" + _("[Step 2/3] Installing dependencies..."))
             if not install_dependencies(venv_python, project_root):
-                print("Warning: Dependency installation failed.")
+                print(_("Warning: Dependency installation failed."))
                 response = input("Continue with plugin installation? (y/n): ")
                 if response.lower() != 'y':
                     return False
         else:
-            print("\n[Step 2/3] Skipping dependency installation...")
-            print("  Dependencies already installed in existing virtual environment.")
-            print("  (Use --reinstall-deps to reinstall dependencies)")
+            print("\n" + _("[Step 2/3] Skipping dependency installation..."))
+            print("  " + _("Dependencies already installed in existing virtual environment."))
+            print("  " + _("(Use --reinstall-deps to reinstall dependencies)"))
 
     # Step 3: Download models (optional, can be skipped)
-    print("\n[Step 3/4] Downloading AI models (optional)...")
+    print("\n" + _("[Step 3/4] Downloading AI models (optional)..."))
     download_models_success = download_models_optional(venv_python)
     if download_models_success:
-        print("✓ Models downloaded successfully")
+        print(_("✓ Models downloaded successfully"))
     else:
-        print("⚠ Model download skipped or failed (models will download on first use)")
+        print(_("⚠ Model download skipped or failed (models will download on first use)"))
     
     # Step 4: Find GIMP plugins directory
-    print("\n[Step 4/4] Installing plugin launcher to GIMP...")
+    print("\n" + _("[Step 4/4] Installing plugin launcher to GIMP..."))
     plugins_dir = find_gimp_plugins_dir()
     if not plugins_dir:
-        print("Installation failed: Could not find GIMP plugins directory")
+        print(_("Installation failed: Could not find GIMP plugins directory"))
         return False
 
     # Create plugins directory if it doesn't exist
@@ -502,17 +514,17 @@ def install_plugin(recreate_venv=False, reinstall_deps=False, base_python=None):
     if old_plugin_file.exists():
         try:
             old_plugin_file.unlink()
-            print(f"Removed old plugin file: {old_plugin_file}")
+            print(_("Removed old plugin file: {0}").format(old_plugin_file))
         except Exception as e:
-            print(f"Warning: Could not remove old plugin file: {e}")
+            print(_("Warning: Could not remove old plugin file: {0}").format(e))
     
     old_plugin_subdir = Path(plugins_dir) / "gimp_toolset"
     if old_plugin_subdir.exists():
         try:
             shutil.rmtree(old_plugin_subdir)
-            print(f"Removed old plugin directory: {old_plugin_subdir}")
+            print(_("Removed old plugin directory: {0}").format(old_plugin_subdir))
         except Exception as e:
-            print(f"Warning: Could not remove old plugin directory: {e}")
+            print(_("Warning: Could not remove old plugin directory: {0}").format(e))
 
     # Create launcher script in the subdirectory
     target_file = plugin_subdir / "thm_gimp_toolset.py"
@@ -621,22 +633,22 @@ except Exception as e:
         if platform.system() != "Windows":
             os.chmod(target_file, 0o755)
         
-        print(f"Created plugin launcher: {target_file}")
-        print(f"  -> Points to project at: {project_root}")
+        print(_("Created plugin launcher: {0}").format(target_file))
+        print("  " + _("-> Points to project at: {0}").format(project_root))
     except Exception as e:
-        print(f"Error creating plugin launcher: {e}")
+        print(_("Error creating plugin launcher: {0}").format(e))
         return False
 
     print("\n" + "=" * 60)
-    print("Installation complete!")
-    print("\nNext steps:")
-    print("  1. Restart GIMP")
-    print("  2. The plugin should appear in: Tools > THM GIMP Toolset > Select by Text Prompt...")
-    print("\nTo activate the virtual environment for development:")
+    print(_("Installation complete!"))
+    print("\n" + _("Next steps:"))
+    print("  " + _("1. Restart GIMP"))
+    print("  " + _("2. The plugin should appear in: Tools > THM GIMP Toolset > Select by Text Prompt..."))
+    print("\n" + _("To activate the virtual environment for development:"))
     if platform.system() == "Windows":
-        print(f"     {project_root / 'venv' / 'Scripts' / 'activate'}")
+        print("     {0}".format(project_root / "venv" / "Scripts" / "activate"))
     else:
-        print(f"     source {project_root / 'venv' / 'bin' / 'activate'}")
+        print("     source {0}".format(project_root / "venv" / "bin" / "activate"))
 
     return True
 
@@ -645,32 +657,32 @@ if __name__ == "__main__":
     import argparse
     
     parser = argparse.ArgumentParser(
-        description="Install GIMP Toolset Plugin",
+        description=_("Install GIMP Toolset Plugin"),
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
+        epilog=_("""
 Examples:
   python install_to_gimp.py                    # Use existing venv or create if missing
   python install_to_gimp.py --recreate-venv    # Remove and recreate venv
   python install_to_gimp.py --reinstall-deps   # Reinstall dependencies in existing venv
   python install_to_gimp.py --recreate-venv --base-python C:\\path\\to\\python.exe
                                                # Recreate the venv from another interpreter
-        """
+        """)
     )
     parser.add_argument(
         "--recreate-venv",
         action="store_true",
-        help="Remove and recreate the virtual environment if it exists"
+        help=_("Remove and recreate the virtual environment if it exists")
     )
     parser.add_argument(
         "--reinstall-deps",
         action="store_true",
-        help="Reinstall dependencies even if virtual environment already exists"
+        help=_("Reinstall dependencies even if virtual environment already exists")
     )
     
     parser.add_argument(
         "--base-python",
         metavar="PATH",
-        help="Interpreter to create the venv from (default: the one running this script)"
+        help=_("Interpreter to create the venv from (default: the one running this script)")
     )
     
     args = parser.parse_args()

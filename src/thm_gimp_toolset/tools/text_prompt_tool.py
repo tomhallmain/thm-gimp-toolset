@@ -11,6 +11,7 @@ to avoid loading them in GIMP's Python process until needed.
 from pathlib import Path
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("tools.text_prompt_tool")
 
@@ -74,67 +75,71 @@ def create_selection_from_prompt(image_path, prompt, model_name="clip-sam", prom
 
     # Validate inputs
     if prompt_mode not in PROMPT_MODES:
-        raise ValueError(f"Unknown prompt mode {prompt_mode!r}; choose one of {', '.join(PROMPT_MODES)}")
+        raise ValueError(
+            _("Unknown prompt mode {0!r}; choose one of {1}").format(prompt_mode, ", ".join(PROMPT_MODES))
+        )
     if mask_decoder not in MASK_DECODERS:
-        raise ValueError(f"Unknown mask decoder {mask_decoder!r}; choose one of {', '.join(MASK_DECODERS)}")
+        raise ValueError(
+            _("Unknown mask decoder {0!r}; choose one of {1}").format(mask_decoder, ", ".join(MASK_DECODERS))
+        )
     if not os.path.exists(image_path):
-        raise FileNotFoundError(f"Image file not found: {image_path}")
+        raise FileNotFoundError(_("Image file not found: {0}").format(image_path))
 
     if not prompt or not prompt.strip():
-        raise ValueError("Text prompt cannot be empty")
+        raise ValueError(_("Text prompt cannot be empty"))
 
     # Load image
     try:
         image = Image.open(image_path).convert("RGB")
     except Exception as e:
-        raise RuntimeError(f"Failed to load image: {e}") from e
+        raise RuntimeError(_("Failed to load image: {0}").format(e)) from e
 
     # Validate image loaded successfully
     if image.size[0] == 0 or image.size[1] == 0:
-        raise RuntimeError("Invalid image dimensions")
+        raise RuntimeError(_("Invalid image dimensions"))
 
     # Initialize model manager
     try:
         model_manager = _model_manager()
         model = model_manager.get_model(model_name)
     except ValueError as e:
-        raise ValueError(f"Invalid model name '{model_name}': {e}") from e
+        raise ValueError(_("Invalid model name '{0}': {1}").format(model_name, e)) from e
     except Exception as e:
-        raise RuntimeError(f"Failed to load model '{model_name}': {e}") from e
+        raise RuntimeError(_("Failed to load model '{0}': {1}").format(model_name, e)) from e
 
     if prompt_mode == OWLV2_BOXES:
         try:
             detections = model_manager.get_model("owlv2").detect(image, prompt, detection_threshold)
         except Exception as e:
-            raise RuntimeError(f"Object detection failed: {e}") from e
-        logger.info(f"OWLv2 boxes for {prompt!r}: {detections}")
+            raise RuntimeError(_("Object detection failed: {0}").format(e)) from e
+        logger.info(_("OWLv2 boxes for {0!r}: {1}").format(prompt, detections))
         if not detections:
             width, height = image.size
             return {"mask": np.zeros((height, width), dtype=np.float32), "polygons": [], "confidence": 0.0}
         try:
-            mask = model.segment_with_boxes(image, [box for _, box in detections], decoder=mask_decoder)
+            mask = model.segment_with_boxes(image, [box for _score, box in detections], decoder=mask_decoder)
         except Exception as e:
-            raise RuntimeError(f"Segmentation failed: {e}") from e
+            raise RuntimeError(_("Segmentation failed: {0}").format(e)) from e
         return {"mask": mask, "polygons": [], "confidence": detections[0][0]}
 
     # Generate segmentation mask
     try:
         mask = model.segment(image, prompt, decoder=mask_decoder)
     except Exception as e:
-        raise RuntimeError(f"Segmentation failed: {e}") from e
+        raise RuntimeError(_("Segmentation failed: {0}").format(e)) from e
 
     # Validate mask
     if mask is None:
-        raise RuntimeError("Model returned None mask")
+        raise RuntimeError(_("Model returned None mask"))
     if mask.size == 0:
-        raise RuntimeError("Model returned empty mask")
+        raise RuntimeError(_("Model returned empty mask"))
 
     # Convert mask to polygon coordinates
     try:
         polygons = mask_to_polygon_coordinates(mask)
     except Exception as e:
         # Log but don't fail - polygons are optional
-        logger.warning(f"Failed to convert mask to polygons: {e}")
+        logger.warning(_("Failed to convert mask to polygons: {0}").format(e))
         polygons = []
 
     # Calculate confidence

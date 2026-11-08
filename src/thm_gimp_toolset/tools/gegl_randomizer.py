@@ -10,6 +10,8 @@ reproduces a plan for the same catalogue, layer size and intensity.
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
+from ..utils.translations import _
+
 MIN_OPERATIONS = 1
 MAX_OPERATIONS = 4
 MIN_INTENSITY = 0.1
@@ -163,16 +165,16 @@ def plan(rng, short_side, intensity, catalogue=CATALOGUE):
         number of categories in ``catalogue``.
     """
     if not MIN_INTENSITY <= intensity <= MAX_INTENSITY:
-        raise ValueError(f"intensity must be between {MIN_INTENSITY} and {MAX_INTENSITY}, got {intensity}")
+        raise ValueError(_("intensity must be between {0} and {1}, got {2}").format(MIN_INTENSITY, MAX_INTENSITY, intensity))
     if short_side < 1:
-        raise ValueError(f"short_side must be at least 1, got {short_side}")
+        raise ValueError(_("short_side must be at least 1, got {0}").format(short_side))
 
     by_category = {}
     for spec in catalogue:
         by_category.setdefault(spec.category, []).append(spec)
     categories = sorted(by_category, key=CATEGORY_ORDER.index)
     if not categories:
-        raise ValueError("catalogue is empty")
+        raise ValueError(_("catalogue is empty"))
 
     # Draw the count before capping it, so the RNG sequence does not depend
     # on the catalogue size.

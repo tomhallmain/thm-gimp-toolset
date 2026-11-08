@@ -23,6 +23,7 @@ from pathlib import Path
 
 from ..tools.gegl_randomizer import CATALOGUE, MAX_OPERATIONS, ParamSpec
 from .run_tool import RESULT_MARKER, SRC_DIR, parse_result_lines, run_gimp_script
+from ..utils.translations import _
 
 MIN_VERSION = (3, 2)
 RANDOMIZE_SEED = 42
@@ -41,6 +42,8 @@ INPUT = {input!r}
 OUTPUT_DIR = {output_dir!r}
 MARKER = {marker!r}
 SEED = {seed!r}
+IMPORT_ERROR = {import_error!r}
+EXPORT_ERROR = {export_error!r}
 
 
 def emit(result):
@@ -75,7 +78,7 @@ def load():
 def save(image, name):
     path = os.path.join(OUTPUT_DIR, name)
     if not Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, image, Gio.File.new_for_path(path), None):
-        raise RuntimeError("GIMP could not export " + path)
+        raise RuntimeError(EXPORT_ERROR.format(path))
     return path
 
 
@@ -168,7 +171,7 @@ try:
     from thm_gimp_toolset.plugin import gegl_randomize
     from thm_gimp_toolset.tools import gegl_randomizer
 except Exception:
-    emit({{"probe": "import", "error": "Could not import the toolset in GIMP: " + traceback.format_exc()}})
+    emit({{"probe": "import", "error": IMPORT_ERROR.format(traceback.format_exc())}})
 else:
     run_probe("version", probe_version)
     run_probe("catalogue", probe_catalogue)
@@ -203,10 +206,16 @@ def write_test_image(path, size=(320, 240)):
 
 
 def build_probe_batch(input_path, output_dir):
-    """Python source for ``python-fu-eval`` that runs every probe on ``input_path``."""
+    """
+    Python source for ``python-fu-eval`` that runs every probe on
+    ``input_path``. Its messages are translated here, since gettext
+    extraction does not look inside the generated source.
+    """
     return _PROBE_BATCH.format(
         src=str(SRC_DIR), input=str(Path(input_path).resolve()), output_dir=str(Path(output_dir).resolve()),
         marker=RESULT_MARKER, seed=RANDOMIZE_SEED,
+        import_error=_("Could not import the toolset in GIMP: {0}"),
+        export_error=_("GIMP could not export {0}"),
     )
 
 
@@ -235,22 +244,22 @@ def problems(results):
 
     def passed(name):
         if name not in results:
-            found.append(f"{name}: no result (GIMP may have crashed; see its output)")
+            found.append(_("{0}: no result (GIMP may have crashed; see its output)").format(name))
             return None
         if "error" in results[name]:
-            found.append(f"{name}: {results[name]['error']}")
+            found.append("{0}: {1}".format(name, results[name]["error"]))
             return None
         return results[name]
 
     for name in ("import", "apply"):
         if name in results:
-            found.append(f"{name}: {results[name].get('error')}")
+            found.append("{0}: {1}".format(name, results[name].get("error")))
 
     version = passed("version")
     if version:
         parsed = parse_version(version["version"])
         if parsed is None or parsed < MIN_VERSION:
-            found.append(f"version: GIMP {version['version']} is older than {'.'.join(map(str, MIN_VERSION))}")
+            found.append(_("version: GIMP {0} is older than {1}").format(version['version'], '.'.join(map(str, MIN_VERSION))))
 
     catalogue = passed("catalogue")
     if catalogue:
@@ -259,28 +268,28 @@ def problems(results):
     for spec in CATALOGUE:
         applied = passed(f"apply:{spec.operation}")
         if applied and not Path(applied["output"]).is_file():
-            found.append(f"apply:{spec.operation}: exported file missing: {applied['output']}")
+            found.append(_("apply:{0}: exported file missing: {1}").format(spec.operation, applied['output']))
 
     append = passed("append")
     if append and append["filters"] != append["expected"]:
-        found.append(f"append: layer lists {append['filters']} filters, expected {append['expected']}")
+        found.append(_("append: layer lists {0} filters, expected {1}").format(append['filters'], append['expected']))
 
     randomize = passed("randomize")
     if randomize:
-        expected_name = f"Randomized (seed {RANDOMIZE_SEED})"
+        # The layer name gegl_randomize._duplicate_layer gives, in the same language
+        expected_name = _("Randomized (seed {0})").format(RANDOMIZE_SEED)
         if randomize["layers"] != 2:
-            found.append(f"randomize: image has {randomize['layers']} layers, expected 2")
+            found.append(_("randomize: image has {0} layers, expected 2").format(randomize['layers']))
         if randomize["name"] != expected_name:
-            found.append(f"randomize: new layer is named {randomize['name']!r}, expected {expected_name!r}")
+            found.append(_("randomize: new layer is named {0!r}, expected {1!r}").format(randomize['name'], expected_name))
         if not 1 <= len(randomize["applied"]) <= MAX_OPERATIONS:
-            found.append(f"randomize: applied {len(randomize['applied'])} operations")
+            found.append(_("randomize: applied {0} operations").format(len(randomize['applied'])))
         if randomize["filters"] != len(randomize["applied"]):
-            found.append(f"randomize: layer lists {randomize['filters']} filters for "
-                         f"{len(randomize['applied'])} applied operations")
+            found.append(_("randomize: layer lists {0} filters for {1} applied operations").format(randomize['filters'], len(randomize['applied'])))
 
     indexed = passed("indexed")
     if indexed and not indexed["rejected"]:
-        found.append("indexed: randomize_filters accepted an indexed image")
+        found.append(_("indexed: randomize_filters accepted an indexed image"))
     return found
 
 
@@ -306,10 +315,9 @@ def pixel_problems(input_path, results):
             continue
         same_size, change = pixel_change(input_path, output)
         if not same_size:
-            found.append(f"apply:{spec.operation}: output size differs from the input")
+            found.append(_("apply:{0}: output size differs from the input").format(spec.operation))
         elif change < MIN_MEAN_CHANGE:
-            found.append(f"apply:{spec.operation}: output barely differs from the input "
-                         f"(mean change {change:.2f})")
+            found.append(_("apply:{0}: output barely differs from the input (mean change {1:.2f})").format(spec.operation, change))
     return found
 
 
@@ -323,19 +331,22 @@ def catalogue_problems(operations):
         entry = operations.get(spec.operation)
         if not entry or not entry["available"]:
             similar = (entry or {}).get("similar")
-            hint = f" (similar: {', '.join(similar)})" if similar else ""
-            found.append(f"catalogue: {spec.operation} is not available{hint}")
+            if similar:
+                found.append(_("catalogue: {0} is not available (similar: {1})").format(
+                    spec.operation, ", ".join(similar)
+                ))
+            else:
+                found.append(_("catalogue: {0} is not available").format(spec.operation))
             continue
         if entry["missing_properties"]:
-            found.append(f"catalogue: {spec.operation} has no properties {entry['missing_properties']}")
+            found.append(_("catalogue: {0} has no properties {1}").format(spec.operation, entry['missing_properties']))
         for param in spec.params:
             if not _range_is_fixed(param):
                 continue
             minimum, maximum = entry["limits"].get(param.name, (None, None))
             for value in (param.low, param.high):
                 if (minimum is not None and value < minimum) or (maximum is not None and value > maximum):
-                    found.append(f"catalogue: {spec.operation} {param.name} range {param.low}-{param.high} "
-                                 f"is outside GEGL's {minimum}-{maximum}")
+                    found.append(_("catalogue: {0} {1} range {2}-{3} is outside GEGL's {4}-{5}").format(spec.operation, param.name, param.low, param.high, minimum, maximum))
                     break
     return found
 
@@ -358,10 +369,10 @@ def format_report(results, found):
     for spec in CATALOGUE:
         applied = results.get(f"apply:{spec.operation}", {})
         if "output" in applied:
-            lines.append(f"  ok    {applied['label']}  ->  {applied['output']}")
+            lines.append("  {0:<5} {1}  ->  {2}".format(_("ok"), applied["label"], applied["output"]))
         else:
-            lines.append(f"  FAIL  {spec.operation}: {applied.get('error', 'no result')}")
+            lines.append("  {0:<5} {1}: {2}".format(_("FAIL"), spec.operation, applied.get("error", _("no result"))))
     lines.append("")
-    lines.extend(f"PROBLEM: {problem}" for problem in found)
-    lines.append("All checks passed." if not found else f"{len(found)} problem(s).")
+    lines.extend(_("PROBLEM: {0}").format(problem) for problem in found)
+    lines.append(_("All checks passed.") if not found else _("{0} problem(s).").format(len(found)))
     return "\n".join(lines)

@@ -5,6 +5,8 @@ No GIMP dependencies - runs in isolated subprocess.
 
 import os
 
+from ..utils.translations import _
+
 
 def text_select_process(image_path, parameters, output_dir):
     """
@@ -55,18 +57,18 @@ def text_select_process(image_path, parameters, output_dir):
             mask_decoder=mask_decoder,
         )
     except Exception as e:
-        raise RuntimeError(f"Failed to create selection from prompt: {e}") from e
+        raise RuntimeError(_("Failed to create selection from prompt: {0}").format(e)) from e
     
     # Validate result
     if not result or "mask" not in result:
-        raise RuntimeError("Segmentation returned invalid result")
+        raise RuntimeError(_("Segmentation returned invalid result"))
     
     # Apply threshold if needed
     mask = result["mask"]
     
     # Validate mask
     if mask is None or mask.size == 0:
-        raise RuntimeError("Received empty or invalid mask")
+        raise RuntimeError(_("Received empty or invalid mask"))
     
     if threshold > 0.0:
         # Apply threshold to mask (assuming mask is normalized 0-1)
@@ -85,7 +87,7 @@ def text_select_process(image_path, parameters, output_dir):
         if threshold > 0.0:
             mask = refine_mask(mask)
         else:
-            get_logger("tools.text_select_worker").info("Refine edges skipped: threshold 0 keeps a soft mask")
+            get_logger("tools.text_select_worker").info(_("Refine edges skipped: threshold 0 keeps a soft mask"))
     
     # An empty selection is returned without a mask, so the GIMP side can
     # tell the user nothing was selected.

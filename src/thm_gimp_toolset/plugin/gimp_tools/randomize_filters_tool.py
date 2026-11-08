@@ -9,13 +9,14 @@ from ...tools.base_tool import BaseTool, ToolUserError
 from ...tools import tool_params
 from ..dialog_manager import DialogManager
 from ..gegl_randomize import RandomizeError, randomize_filters
+from ...utils.translations import _
 
 
 class RandomizeFiltersTool(BaseTool):
     """Apply 1-4 random GEGL filters that keep the image recognisable."""
 
-    TITLE = "Randomize Filters"
-    failure_prefix = "Randomize Filters failed"
+    TITLE = _("Randomize Filters")
+    failure_prefix = _("Randomize Filters failed")
 
     def get_properties(self):
         """Return GObject properties for this tool's UI."""

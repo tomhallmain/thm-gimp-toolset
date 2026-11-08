@@ -11,6 +11,7 @@ from pathlib import Path
 import traceback
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("plugin.worker_interface")
 
@@ -73,7 +74,7 @@ class WorkerInterface:
         """
         python_exe = WorkerInterface.get_python_executable()
         if not python_exe:
-            raise RuntimeError("Could not find Python executable. Please set GIMP_TOOLSET_PYTHON environment variable or ensure venv is set up.")
+            raise RuntimeError(_("Could not find Python executable. Please set GIMP_TOOLSET_PYTHON environment variable or ensure venv is set up."))
         
         # Create a worker script in a temporary location
         worker_script = WorkerInterface._create_worker_script()
@@ -88,7 +89,7 @@ class WorkerInterface:
             "--parameters", json.dumps(parameters)
         ]
         
-        logger.debug(f"Running subprocess: {args}")
+        logger.debug(_("Running subprocess: {0}").format(args))
         
         try:
             # Run the subprocess
@@ -101,14 +102,17 @@ class WorkerInterface:
                 env=WorkerInterface._worker_environment(),
             )
             
-            logger.debug(f"Subprocess stdout: {result.stdout[:500]}")
+            logger.debug(_("Subprocess stdout: {0}").format(result.stdout[:500]))
             if result.stderr:
-                logger.debug(f"Subprocess stderr: {result.stderr[:500]}")
+                logger.debug(_("Subprocess stderr: {0}").format(result.stderr[:500]))
             
             if result.returncode != 0:
-                error_msg = f"Subprocess failed with code {result.returncode}"
                 if result.stderr:
-                    error_msg += f": {result.stderr[:500]}"
+                    error_msg = _("Subprocess failed with code {0}: {1}").format(
+                        result.returncode, result.stderr[:500]
+                    )
+                else:
+                    error_msg = _("Subprocess failed with code {0}").format(result.returncode)
                 error_output = None
                 if result.stdout:
                     # Try to parse error from JSON output
@@ -122,12 +126,12 @@ class WorkerInterface:
                 # (e.g. native CUDA libraries tearing down) still produced its outputs.
                 if not (isinstance(error_output, dict) and error_output.get("success")):
                     raise RuntimeError(error_msg)
-                logger.warning(f"Worker reported success but exited with code {result.returncode}; using its outputs")
+                logger.warning(_("Worker reported success but exited with code {0}; using its outputs").format(result.returncode))
             
             # Parse the output
             output = json.loads(result.stdout.strip())
             if not output.get("success"):
-                raise RuntimeError(output.get("error", "Unknown error"))
+                raise RuntimeError(output.get("error", _("Unknown error")))
             
             # Get output files dictionary
             output_files = output.get("outputs", {})
@@ -137,24 +141,24 @@ class WorkerInterface:
                 if isinstance(file_path, str):
                     # It's a file path - check if it exists
                     if not os.path.exists(file_path):
-                        logger.warning(f"Output file not found: {file_path} (type: {file_type})")
+                        logger.warning(_("Output file not found: {0} (type: {1})").format(file_path, file_type))
                 elif isinstance(file_path, list):
                     # It's a list (e.g., polygons) - skip file existence check
-                    logger.debug(f"Output '{file_type}' is a list with {len(file_path)} items")
+                    logger.debug(_("Output '{0}' is a list with {1} items").format(file_type, len(file_path)))
                 else:
-                    logger.debug(f"Output '{file_type}' is {type(file_path)} (not a file path)")
+                    logger.debug(_("Output '{0}' is {1} (not a file path)").format(file_type, type(file_path)))
             
             return output_files
             
         except subprocess.TimeoutExpired:
-            raise RuntimeError(f"Tool '{tool_name}' timed out after {timeout:g} seconds")
+            raise RuntimeError(_("Tool '{0}' timed out after {1:g} seconds").format(tool_name, timeout))
         except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse subprocess output: {e}")
-            logger.error(f"stdout: {result.stdout[:500] if 'result' in locals() else 'N/A'}")
-            raise RuntimeError(f"Failed to parse tool output: {str(e)}")
+            logger.error(_("Failed to parse subprocess output: {0}").format(e))
+            logger.error(_("stdout: {0}").format(result.stdout[:500] if 'result' in locals() else 'N/A'))
+            raise RuntimeError(_("Failed to parse tool output: {0}").format(e))
         except Exception as e:
-            logger.error(f"Subprocess error: {e}", exc_info=True)
-            raise RuntimeError(f"Failed to run tool '{tool_name}': {str(e)}")
+            logger.error(_("Subprocess error: {0}").format(e), exc_info=True)
+            raise RuntimeError(_("Failed to run tool '{0}': {1}").format(tool_name, e))
         finally:
             # Clean up worker script
             try:

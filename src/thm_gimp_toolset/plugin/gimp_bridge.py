@@ -10,6 +10,7 @@ import array
 from gi.repository import Gimp, GObject, Gio, GLib, Gegl
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("plugin.gimp_bridge")
 
@@ -42,7 +43,7 @@ class GimpBridge:
             layer.set_opacity(100.0)
             return GimpBridge.save_layer_to_file(temp_image, layer, file_path)
         except Exception as e:
-            logger.error(f"Could not export the layer on its own: {e}", exc_info=True)
+            logger.error(_("Could not export the layer on its own: {0}").format(e), exc_info=True)
             return False
         finally:
             temp_image.delete()
@@ -67,14 +68,14 @@ class GimpBridge:
             True if successful, False otherwise
         """
         try:
-            logger.debug(f"Saving layer to file: {file_path}")
+            logger.debug(_("Saving layer to file: {0}").format(file_path))
             
             # Method 1: Try the simplest approach first - export the drawable directly
             pdb = GimpBridge._get_pdb()
             export_proc = pdb.lookup_procedure("file-png-export")
             
             if not export_proc:
-                logger.error("Procedure 'file-png-export' not found")
+                logger.error(_("Procedure 'file-png-export' not found"))
                 return False
             
             # Create a simple export config
@@ -97,7 +98,7 @@ class GimpBridge:
                 export_config.set_property("interlaced", False)
                 export_config.set_property("save-transparent", True)
             except Exception as e:
-                logger.debug(f"Could not set some PNG properties: {e}")
+                logger.debug(_("Could not set some PNG properties: {0}").format(e))
             
             # Run export
             export_result = export_proc.run(export_config)
@@ -106,16 +107,16 @@ class GimpBridge:
             if export_result and export_result.length() > 0:
                 status = export_result.index(0)
                 if status == Gimp.PDBStatusType.SUCCESS and os.path.exists(file_path):
-                    logger.info(f"Successfully saved layer to: {file_path}")
+                    logger.info(_("Successfully saved layer to: {0}").format(file_path))
                     success = True
                 else:
-                    logger.error(f"Export failed with status: {status}")
+                    logger.error(_("Export failed with status: {0}").format(status))
                     success = False
             
             return success
             
         except Exception as e:
-            logger.error(f"Error saving layer to file: {e}", exc_info=True)
+            logger.error(_("Error saving layer to file: {0}").format(e), exc_info=True)
             return False
     
     @staticmethod
@@ -139,26 +140,26 @@ class GimpBridge:
             with Image.open(file_path) as img:
                 width, height = img.size
                 if width == 0 or height == 0:
-                    logger.warning(f"Image has zero dimensions: {width}x{height}")
+                    logger.warning(_("Image has zero dimensions: {0}x{1}").format(width, height))
                     return False
                 pixels = np.array(img.convert("RGBA")).reshape(-1, 4)
 
             if not pixels[:, 3].any():
-                logger.warning(f"Image appears to be blank (fully transparent): {file_path}")
+                logger.warning(_("Image appears to be blank (fully transparent): {0}").format(file_path))
                 return False
             if (pixels == pixels[0]).all():
-                logger.warning(f"Image appears to be blank (all pixels identical): {file_path}")
+                logger.warning(_("Image appears to be blank (all pixels identical): {0}").format(file_path))
                 return False
 
-            logger.debug(f"Image validation passed: {width}x{height}")
+            logger.debug(_("Image validation passed: {0}x{1}").format(width, height))
             return True
 
         except ImportError:
             # PIL not available - skip validation
-            logger.debug("PIL not available, skipping image validation")
+            logger.debug(_("PIL not available, skipping image validation"))
             return True
         except Exception as e:
-            logger.warning(f"Could not validate image (assuming valid): {e}")
+            logger.warning(_("Could not validate image (assuming valid): {0}").format(e))
             # If validation fails, assume it's valid (don't block on validation errors)
             return True
 
@@ -181,13 +182,13 @@ class GimpBridge:
             RuntimeError: If loading fails
         """
         if not os.path.exists(file_path):
-            raise FileNotFoundError(f"Image file not found: {file_path}")
+            raise FileNotFoundError(_("Image file not found: {0}").format(file_path))
 
         if not image:
-            raise ValueError("Invalid image object")
+            raise ValueError(_("Invalid image object"))
 
         try:
-            logger.debug(f"Loading image as layer: {file_path}")
+            logger.debug(_("Loading image as layer: {0}").format(file_path))
             
             # Always use the alternative method which properly adds the layer to the image
             layer = GimpBridge._load_image_as_layer_alternative(image, file_path, layer_name)
@@ -196,7 +197,7 @@ class GimpBridge:
             return layer
 
         except Exception as e:
-            logger.error(f"Error loading image as layer: {e}", exc_info=True)
+            logger.error(_("Error loading image as layer: {0}").format(e), exc_info=True)
             return None
 
     @staticmethod
@@ -212,18 +213,18 @@ class GimpBridge:
             RuntimeError: If GIMP can't load it
         """
         if not os.path.exists(file_path):
-            raise FileNotFoundError(f"Image file not found: {file_path}")
+            raise FileNotFoundError(_("Image file not found: {0}").format(file_path))
 
         load_proc = GimpBridge._get_file_load_procedure(file_path)
         if not load_proc:
-            raise RuntimeError(f"Could not find file-load procedure for: {file_path}")
+            raise RuntimeError(_("Could not find file-load procedure for: {0}").format(file_path))
 
         config = load_proc.create_config()
         config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
         config.set_property("file", Gio.File.new_for_path(file_path))
         result = load_proc.run(config)
         if not result or result.length() < 2 or result.index(0) != Gimp.PDBStatusType.SUCCESS:
-            raise RuntimeError(f"Failed to load image file: {file_path}")
+            raise RuntimeError(_("Failed to load image file: {0}").format(file_path))
 
         loaded_image = result.index(1)
         Gimp.Display.new(loaded_image)
@@ -239,7 +240,7 @@ class GimpBridge:
             # Load as a new image first using file-type-specific procedure
             load_proc = GimpBridge._get_file_load_procedure(file_path)
             if not load_proc:
-                raise RuntimeError(f"Could not find file-load procedure for: {file_path}")
+                raise RuntimeError(_("Could not find file-load procedure for: {0}").format(file_path))
             
             config = load_proc.create_config()
             config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
@@ -248,19 +249,19 @@ class GimpBridge:
             
             result = load_proc.run(config)
             if not result or result.length() == 0:
-                raise RuntimeError("Failed to load image file")
+                raise RuntimeError(_("Failed to load image file"))
             
             # In GIMP 3.0, file-load procedures return (status, image)
             status = result.index(0)
             if status != Gimp.PDBStatusType.SUCCESS:
-                raise RuntimeError(f"Failed to load image file: status={status}")
+                raise RuntimeError(_("Failed to load image file: status={0}").format(status))
             
             # Get the image from the second index
             if result.length() < 2:
-                raise RuntimeError("Load result missing image")
+                raise RuntimeError(_("Load result missing image"))
             loaded_image = result.index(1)
             if not loaded_image:
-                raise RuntimeError("No image returned from load")
+                raise RuntimeError(_("No image returned from load"))
             
             # Get the first layer from the loaded image
             # Use get_layers() for GIMP 3.0
@@ -272,7 +273,7 @@ class GimpBridge:
             
             if not layers or len(layers) == 0:
                 loaded_image.delete()
-                raise RuntimeError("Loaded image has no layers")
+                raise RuntimeError(_("Loaded image has no layers"))
             
             source_layer = layers[0]
             
@@ -296,7 +297,7 @@ class GimpBridge:
             
             new_layer = Gimp.Layer.new(
                 image,
-                layer_name or source_layer.get_name() or "Loaded Layer",
+                layer_name or source_layer.get_name() or _("Loaded Layer"),
                 width,
                 height,
                 layer_type,
@@ -321,10 +322,10 @@ class GimpBridge:
                 Gegl.Buffer.copy(src_buffer, src_rect, Gegl.AbyssPolicy.CLAMP, dest_buffer, dst_rect)
                 
                 new_layer.update(0, 0, width, height)
-                logger.debug("Copied pixel data using buffer copy with correct signature")
+                logger.debug(_("Copied pixel data using buffer copy with correct signature"))
                 
             except Exception as e:
-                logger.debug(f"Could not copy pixel data using buffer: {e}")
+                logger.debug(_("Could not copy pixel data using buffer: {0}").format(e))
                 # Try alternative: Use edit-copy-visible
                 try:
                     copy_proc = pdb.lookup_procedure("gimp-edit-copy-visible")
@@ -342,9 +343,9 @@ class GimpBridge:
                                 paste_config.set_property("floating", False)
                                 paste_proc.run(paste_config)
                                 new_layer.update(0, 0, width, height)
-                                logger.debug("Copied layer using copy-visible/paste method")
+                                logger.debug(_("Copied layer using copy-visible/paste method"))
                 except Exception as e2:
-                    logger.warning(f"Could not copy layer: {e2}")
+                    logger.warning(_("Could not copy layer: {0}").format(e2))
             
             # Delete the temporary loaded image
             loaded_image.delete()
@@ -352,7 +353,7 @@ class GimpBridge:
             return new_layer
             
         except Exception as e:
-            logger.error(f"Alternative loading failed: {e}", exc_info=True)
+            logger.error(_("Alternative loading failed: {0}").format(e), exc_info=True)
             raise
 
     @staticmethod
@@ -392,7 +393,7 @@ class GimpBridge:
         
         procedure = pdb.lookup_procedure(proc_name)
         if not procedure:
-            logger.warning(f"Could not find procedure '{proc_name}' for extension '{ext}', trying generic 'file-load'")
+            logger.warning(_("Could not find procedure '{0}' for extension '{1}', trying generic 'file-load'").format(proc_name, ext))
             # Try generic file-load as fallback (might not exist in GIMP 3.0)
             procedure = pdb.lookup_procedure("file-load")
         
@@ -417,28 +418,28 @@ class GimpBridge:
             RuntimeError: If selection creation fails
         """
         if not os.path.exists(mask_path):
-            raise FileNotFoundError(f"Mask file not found: {mask_path}")
+            raise FileNotFoundError(_("Mask file not found: {0}").format(mask_path))
         
         if not image:
-            raise ValueError("Invalid image object")
+            raise ValueError(_("Invalid image object"))
         
         # One undo group, so the whole operation (including the temporary
         # mask layer) is a single undo step; the mask layer is always removed.
         mask_layer = None
         image.undo_group_start()
         try:
-            logger.info(f"Creating selection from mask: {mask_path}")
+            logger.info(_("Creating selection from mask: {0}").format(mask_path))
             pdb = GimpBridge._get_pdb()
             
             # SIMPLE APPROACH: Load mask as layer directly in the main image
             mask_layer = GimpBridge.load_image_as_layer(image, mask_path, "temp_mask")
             if not mask_layer:
-                raise RuntimeError("Failed to load mask as layer")
+                raise RuntimeError(_("Failed to load mask as layer"))
             
             # Verify the mask layer has content by checking dimensions
             width = mask_layer.get_width()
             height = mask_layer.get_height()
-            logger.debug(f"Mask layer dimensions: {width}x{height}")
+            logger.debug(_("Mask layer dimensions: {0}x{1}").format(width, height))
             
             # METHOD 1: Use gimp-image-select-color to select white pixels
             try:
@@ -457,14 +458,14 @@ class GimpBridge:
                     try:
                         config.set_property("threshold", 10.0)
                     except:
-                        logger.debug("threshold property not available")
+                        logger.debug(_("threshold property not available"))
                     
                     result = select_color_proc.run(config)
                     if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                        logger.info("Selection created via gimp-image-select-color")
+                        logger.info(_("Selection created via gimp-image-select-color"))
                         return True
             except Exception as e:
-                logger.debug(f"Color selection failed: {e}")
+                logger.debug(_("Color selection failed: {0}").format(e))
             
             # METHOD 2: Use gimp-image-select-contiguous-color (magic wand)
             try:
@@ -494,10 +495,10 @@ class GimpBridge:
                     
                     result = select_contiguous_proc.run(config)
                     if result and result.length() > 0 and result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                        logger.info("Selection created via contiguous color")
+                        logger.info(_("Selection created via contiguous color"))
                         return True
             except Exception as e:
-                logger.debug(f"Contiguous color selection failed: {e}")
+                logger.debug(_("Contiguous color selection failed: {0}").format(e))
             
             # METHOD 3: Convert layer to channel and load as selection
             try:
@@ -525,19 +526,19 @@ class GimpBridge:
                                         delete_config.set_property("item", channel)
                                         delete_proc.run(delete_config)
                                 except Exception as e:
-                                    logger.debug(f"Could not delete channel: {e}")
+                                    logger.debug(_("Could not delete channel: {0}").format(e))
                                 
                                 if load_result and load_result.length() > 0 and load_result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                                    logger.info("Selection created via channel method")
+                                    logger.info(_("Selection created via channel method"))
                                     return True
             except Exception as e:
-                logger.debug(f"Channel method failed: {e}")
+                logger.debug(_("Channel method failed: {0}").format(e))
             
             # If we get here, all methods failed
-            raise RuntimeError("All selection creation methods failed")
+            raise RuntimeError(_("All selection creation methods failed"))
             
         except Exception as e:
-            error_msg = f"Failed to create selection from mask: {e}"
+            error_msg = _("Failed to create selection from mask: {0}").format(e)
             logger.error(error_msg, exc_info=True)
             raise RuntimeError(error_msg) from e
         finally:
@@ -556,7 +557,7 @@ class GimpBridge:
         # Load mask as a separate image using file-type-specific procedure
         load_proc = GimpBridge._get_file_load_procedure(mask_path)
         if not load_proc:
-            raise RuntimeError(f"Could not find file-load procedure for: {mask_path}")
+            raise RuntimeError(_("Could not find file-load procedure for: {0}").format(mask_path))
         
         load_config = load_proc.create_config()
         load_config.set_property("run-mode", Gimp.RunMode.NONINTERACTIVE)
@@ -565,19 +566,19 @@ class GimpBridge:
         
         load_result = load_proc.run(load_config)
         if not load_result or load_result.length() == 0:
-            raise RuntimeError("Failed to load mask image")
+            raise RuntimeError(_("Failed to load mask image"))
         
         # In GIMP 3.0, file-load procedures return (status, image)
         status = load_result.index(0)
         if status != Gimp.PDBStatusType.SUCCESS:
-            raise RuntimeError(f"Failed to load mask image: status={status}")
+            raise RuntimeError(_("Failed to load mask image: status={0}").format(status))
         
         # Get the image from the second index
         if load_result.length() < 2:
-            raise RuntimeError("Load result missing image")
+            raise RuntimeError(_("Load result missing image"))
         mask_image = load_result.index(1)
         if not mask_image:
-            raise RuntimeError("No mask image returned from load")
+            raise RuntimeError(_("No mask image returned from load"))
         
         # Get the first layer of the mask image
         mask_layers_result = mask_image.get_layers()
@@ -588,13 +589,13 @@ class GimpBridge:
         
         if not mask_layers or len(mask_layers) == 0:
             mask_image.delete()
-            raise RuntimeError("Mask image has no layers")
+            raise RuntimeError(_("Mask image has no layers"))
         
         mask_layer = mask_layers[0]
         
         # PRIMARY APPROACH: Copy mask layer to main image as temporary layer, then create selection
         # This avoids the drawables array issue by working within the same image
-        logger.debug("Attempting to copy mask layer to main image and create selection")
+        logger.debug(_("Attempting to copy mask layer to main image and create selection"))
         try:
             # Get mask layer dimensions
             mask_width = mask_layer.get_width()
@@ -656,7 +657,7 @@ class GimpBridge:
                             
                             # Use the loaded layer instead
                             temp_layer = loaded_layer
-                            logger.debug("Loaded mask file as layer in main image")
+                            logger.debug(_("Loaded mask file as layer in main image"))
                             
                             # Clean up temp file
                             try:
@@ -664,13 +665,13 @@ class GimpBridge:
                             except:
                                 pass
                         else:
-                            raise RuntimeError("Failed to load mask file as layer")
+                            raise RuntimeError(_("Failed to load mask file as layer"))
                     else:
-                        raise RuntimeError("Failed to export mask layer")
+                        raise RuntimeError(_("Failed to export mask layer"))
                 else:
-                    raise RuntimeError("file-png-export procedure not found")
+                    raise RuntimeError(_("file-png-export procedure not found"))
             except Exception as e:
-                logger.debug(f"File-based copy failed: {e}, trying direct buffer access")
+                logger.debug(_("File-based copy failed: {0}, trying direct buffer access").format(e))
                 # Fallback: try direct buffer access
                 try:
                     src_buffer = mask_layer.get_buffer()
@@ -680,11 +681,11 @@ class GimpBridge:
                     if pixel_data:
                         dest_buffer.set(0, 0, mask_width, mask_height, pixel_data)
                         temp_layer.update(0, 0, mask_width, mask_height)
-                        logger.debug("Copied mask using direct buffer access")
+                        logger.debug(_("Copied mask using direct buffer access"))
                     else:
-                        raise RuntimeError("Could not get pixel data")
+                        raise RuntimeError(_("Could not get pixel data"))
                 except Exception as e2:
-                    logger.debug(f"Direct buffer access also failed: {e2}")
+                    logger.debug(_("Direct buffer access also failed: {0}").format(e2))
                     # Remove temp layer and raise
                     try:
                         remove_proc = pdb.lookup_procedure("gimp-image-remove-layer")
@@ -731,16 +732,16 @@ class GimpBridge:
                                         remove_config.set_property("layer", temp_layer)
                                         remove_proc.run(remove_config)
                                 except Exception as e:
-                                    logger.debug(f"Could not remove temp layer: {e}")
+                                    logger.debug(_("Could not remove temp layer: {0}").format(e))
                                 
                                 if load_result and load_result.length() > 0:
                                     if load_result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                                        logger.info(f"Successfully created selection from mask via channel: {mask_path}")
+                                        logger.info(_("Successfully created selection from mask via channel: {0}").format(mask_path))
                                         return True
                                     else:
-                                        logger.debug(f"Selection load failed with status: {load_result.index(0)}")
+                                        logger.debug(_("Selection load failed with status: {0}").format(load_result.index(0)))
             except Exception as e:
-                logger.debug(f"Channel-based selection failed: {e}")
+                logger.debug(_("Channel-based selection failed: {0}").format(e))
             
             # APPROACH 2: Use gimp-image-select-item (fallback)
             try:
@@ -757,16 +758,16 @@ class GimpBridge:
                     
                     if select_result and select_result.length() > 0:
                         if select_result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                            logger.debug("Selection created successfully via select-item, keeping temp layer visible")
+                            logger.debug(_("Selection created successfully via select-item, keeping temp layer visible"))
                             # Don't remove the temp layer immediately - let user see it
                             # They can remove it manually if needed
-                            logger.info(f"Successfully created selection from mask: {mask_path}")
-                            logger.debug("Note: Temporary mask layer left in image for reference")
+                            logger.info(_("Successfully created selection from mask: {0}").format(mask_path))
+                            logger.debug(_("Note: Temporary mask layer left in image for reference"))
                             return True
                         else:
-                            logger.debug(f"Selection creation failed with status: {select_result.index(0)}")
+                            logger.debug(_("Selection creation failed with status: {0}").format(select_result.index(0)))
             except Exception as e:
-                logger.debug(f"Select-item approach failed: {e}")
+                logger.debug(_("Select-item approach failed: {0}").format(e))
             
             # If both approaches failed, clean up
             mask_image.delete()
@@ -780,7 +781,7 @@ class GimpBridge:
             except:
                 pass
         except Exception as e:
-            logger.debug(f"Layer copy approach failed: {e}", exc_info=True)
+            logger.debug(_("Layer copy approach failed: {0}").format(e), exc_info=True)
             # Clean up on failure
             try:
                 mask_image.delete()
@@ -813,15 +814,15 @@ class GimpBridge:
                     select_all_proc.run(select_all_config)
         
         # FALLBACK: Try copy/paste (has known issues with drawables array format)
-        logger.debug("Attempting copy/paste approach (fallback method)")
+        logger.debug(_("Attempting copy/paste approach (fallback method)"))
         
         # Validate mask_layer is still available
         if not mask_layer:
-            logger.error("mask_layer is None or invalid - cannot proceed with copy/paste")
+            logger.error(_("mask_layer is None or invalid - cannot proceed with copy/paste"))
             mask_image.delete()
-            raise RuntimeError("Mask layer not available for copy/paste")
+            raise RuntimeError(_("Mask layer not available for copy/paste"))
         
-        logger.debug(f"mask_layer type: {type(mask_layer)}, value: {mask_layer}")
+        logger.debug(_("mask_layer type: {0}, value: {1}").format(type(mask_layer), mask_layer))
         copy_proc = pdb.lookup_procedure("gimp-edit-copy")
         if copy_proc:
             try:
@@ -829,7 +830,7 @@ class GimpBridge:
                 # GIMP 3.0 needs GimpCoreObjectArray - try list format
                 # Note: This may fail due to array conversion issues
                 drawables_array = [mask_layer]
-                logger.debug(f"Created drawables_array with {len(drawables_array)} item(s), first item type: {type(drawables_array[0]) if drawables_array else 'N/A'}")
+                logger.debug(_("Created drawables_array with {0} item(s), first item type: {1}").format(len(drawables_array), type(drawables_array[0]) if drawables_array else 'N/A'))
                 copy_config.set_property("drawables", drawables_array)
                 copy_result = copy_proc.run(copy_config)
                 
@@ -846,11 +847,11 @@ class GimpBridge:
                         
                         if paste_result and paste_result.length() > 0:
                             if paste_result.index(0) == Gimp.PDBStatusType.SUCCESS:
-                                logger.info(f"Successfully created selection from mask: {mask_path}")
+                                logger.info(_("Successfully created selection from mask: {0}").format(mask_path))
                                 return True
             except Exception as e:
-                logger.debug(f"Copy-paste failed: {e}")
+                logger.debug(_("Copy-paste failed: {0}").format(e))
         
         # Clean up and fail
         mask_image.delete()
-        raise RuntimeError("All selection creation methods failed")
+        raise RuntimeError(_("All selection creation methods failed"))

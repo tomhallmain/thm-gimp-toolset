@@ -6,7 +6,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
+from tests.helpers import format_pattern
 from thm_gimp_toolset.tools import rembg_model
+from thm_gimp_toolset.utils.translations import _
 
 
 @pytest.fixture
@@ -94,7 +96,10 @@ def test_missing_rembg_raises_a_named_error(monkeypatch, tmp_path):
     monkeypatch.setenv("U2NET_HOME", "")
     monkeypatch.delenv("U2NET_HOME")
 
-    with pytest.raises(RuntimeError, match="onnxruntime"):
+    with pytest.raises(RuntimeError, match=format_pattern(_(
+        "Background removal dependencies are not installed: {0}. "
+        "It needs rembg plus onnxruntime (CPU) or onnxruntime-gpu."
+    ))):
         rembg_model.get_session("u2net")
 
 
@@ -110,7 +115,9 @@ def test_broken_rembg_install_is_not_reported_as_missing(monkeypatch, tmp_path):
     monkeypatch.setattr(rembg_model, "models_dir", lambda: tmp_path)
     monkeypatch.setenv("U2NET_HOME", str(tmp_path))
 
-    with pytest.raises(RuntimeError, match="installed but failed to load.*DLL load failed"):
+    with pytest.raises(RuntimeError, match=format_pattern(
+        _("Background removal dependencies are installed but failed to load: {0}")
+    ) + "DLL load failed"):
         rembg_model.get_session("u2net")
 
 

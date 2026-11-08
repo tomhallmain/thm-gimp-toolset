@@ -22,18 +22,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from thm_gimp_toolset.tools import segmentation_eval  # noqa: E402
 from thm_gimp_toolset.tools.text_prompt_tool import MASK_DECODERS  # noqa: E402
 from thm_gimp_toolset.tools.text_select_worker import text_select_process  # noqa: E402
+from thm_gimp_toolset.utils.translations import _  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("cases_dir", type=Path, help="folder with cases.json, images and masks")
+    parser = argparse.ArgumentParser(description=_(
+        "Score text-select variants against hand-drawn masks (IoU and boundary "
+        "F-score). See thm_gimp_toolset/tools/segmentation_eval.py for the case "
+        "folder layout (images, masks and cases.json)."
+    ))
+    parser.add_argument("cases_dir", type=Path, help=_("folder with cases.json, images and masks"))
     parser.add_argument("--variant", action="append", choices=sorted(segmentation_eval.VARIANTS),
-                        help="variant to run, repeatable (default: all)")
-    parser.add_argument("--threshold", type=float, default=0.5, help="mask threshold for every variant")
-    parser.add_argument("--detection-threshold", type=float, help="OWLv2 box score threshold")
+                        help=_("variant to run, repeatable (default: all)"))
+    parser.add_argument("--threshold", type=float, default=0.5, help=_("mask threshold for every variant"))
+    parser.add_argument("--detection-threshold", type=float, help=_("OWLv2 box score threshold"))
     parser.add_argument("--mask-decoder", choices=MASK_DECODERS,
-                        help="use this SAM model in every variant (e.g. hq-sam-vit-h)")
-    parser.add_argument("--output-dir", type=Path, help="save predicted masks and results.json here")
+                        help=_("use this SAM model in every variant (e.g. hq-sam-vit-h)"))
+    parser.add_argument("--output-dir", type=Path, help=_("save predicted masks and results.json here"))
     args = parser.parse_args()
 
     try:

@@ -13,9 +13,11 @@ from tests.helpers import fake_layer
 from thm_gimp_toolset.cli import gegl_check
 from thm_gimp_toolset.cli.run_tool import parse_result_lines
 from thm_gimp_toolset.tools.gegl_randomizer import CATALOGUE
+from thm_gimp_toolset.utils.translations import _
 
 OPERATIONS = [spec.operation for spec in CATALOGUE]
 PROBES = {"version", "catalogue", "append", "randomize", "indexed", *(f"apply:{op}" for op in OPERATIONS)}
+RANDOMIZED_NAME = _("Randomized (seed {0})").format(gegl_check.RANDOMIZE_SEED)
 
 
 @pytest.fixture
@@ -57,7 +59,9 @@ def test_every_probe_reports(tmp_path, monkeypatch, gegl, gimp_image):
                for entry in results["catalogue"]["operations"].values())
     assert results["append"]["filters"] == results["append"]["expected"] == 2
     assert results["randomize"]["seed"] == gegl_check.RANDOMIZE_SEED
-    assert "Indexed" in results["indexed"]["rejected"]
+    assert results["indexed"]["rejected"] == _(
+        "Indexed images are not supported. Convert the image to RGB or grayscale first (Image > Mode)."
+    )
     output = Path(results["apply:gegl:sepia"]["output"])
     assert output == (tmp_path / "out" / "gegl_sepia.png").resolve()
 
@@ -97,8 +101,8 @@ def test_missing_operation_is_reported_and_not_applied(tmp_path, monkeypatch, ge
     assert "apply:gegl:sepia" not in results
     assert results["catalogue"]["operations"]["gegl:sepia"] == {"available": False, "similar": []}
     found = gegl_check.problems(results)
-    assert "catalogue: gegl:sepia is not available" in found
-    assert any(problem.startswith("apply:gegl:sepia: no result") for problem in found)
+    assert _("catalogue: {0} is not available").format("gegl:sepia") in found
+    assert _("{0}: no result (GIMP may have crashed; see its output)").format("apply:gegl:sepia") in found
 
 
 def test_missing_operation_lists_similar_names(tmp_path, monkeypatch, gegl, gimp_image):
@@ -108,7 +112,9 @@ def test_missing_operation_lists_similar_names(tmp_path, monkeypatch, gegl, gimp
     results = _run_probes(tmp_path, monkeypatch)
 
     assert results["catalogue"]["operations"]["gegl:sepia"] == {"available": False, "similar": ["gimp:sepia"]}
-    assert "catalogue: gegl:sepia is not available (similar: gimp:sepia)" in gegl_check.problems(results)
+    assert _("catalogue: {0} is not available (similar: {1})").format("gegl:sepia", "gimp:sepia") in (
+        gegl_check.problems(results)
+    )
 
 
 def test_probe_script_paths_survive_quotes(tmp_path):
@@ -128,7 +134,7 @@ def _passing_results(tmp_path):
             spec.operation: {"available": True, "missing_properties": [], "limits": {}} for spec in CATALOGUE
         }},
         "append": {"filters": 2, "expected": 2},
-        "randomize": {"seed": 42, "layers": 2, "name": "Randomized (seed 42)", "applied": ["a", "b"], "filters": 2},
+        "randomize": {"seed": 42, "layers": 2, "name": RANDOMIZED_NAME, "applied": ["a", "b"], "filters": 2},
         "indexed": {"rejected": "Indexed images are not supported."},
     }
     for spec in CATALOGUE:
@@ -145,22 +151,22 @@ def test_passing_results_have_no_problems(tmp_path):
 @pytest.mark.parametrize(
     "probe, change, expected",
     [
-        ("version", {"version": "3.0.4"}, "older than 3.2"),
-        ("append", {"filters": 0}, "lists 0 filters"),
-        ("randomize", {"layers": 1}, "1 layers"),
-        ("randomize", {"name": "Layer"}, "named 'Layer'"),
-        ("randomize", {"applied": [], "filters": 0}, "applied 0 operations"),
-        ("randomize", {"filters": 5}, "5 filters for 2"),
-        ("indexed", {"rejected": None}, "accepted an indexed image"),
-        ("append", {"error": "AttributeError: no get_filters"}, "no get_filters"),
+        ("version", {"version": "3.0.4"}, _("version: GIMP {0} is older than {1}").format("3.0.4", "3.2")),
+        ("append", {"filters": 0}, _("append: layer lists {0} filters, expected {1}").format(0, 2)),
+        ("randomize", {"layers": 1}, _("randomize: image has {0} layers, expected 2").format(1)),
+        ("randomize", {"name": "Layer"},
+         _("randomize: new layer is named {0!r}, expected {1!r}").format("Layer", RANDOMIZED_NAME)),
+        ("randomize", {"applied": [], "filters": 0}, _("randomize: applied {0} operations").format(0)),
+        ("randomize", {"filters": 5}, _("randomize: layer lists {0} filters for {1} applied operations").format(5, 2)),
+        ("indexed", {"rejected": None}, _("indexed: randomize_filters accepted an indexed image")),
+        ("append", {"error": "AttributeError: no get_filters"}, "append: AttributeError: no get_filters"),
     ],
 )
 def test_each_failure_is_named(tmp_path, probe, change, expected):
     results = _passing_results(tmp_path)
     results[probe] = {**results[probe], **change}
 
-    (problem,) = gegl_check.problems(results)
-    assert problem.startswith(probe) and expected in problem
+    assert gegl_check.problems(results) == [expected]
 
 
 def test_missing_results_and_import_errors_are_problems(tmp_path):
@@ -170,8 +176,8 @@ def test_missing_results_and_import_errors_are_problems(tmp_path):
 
     found = gegl_check.problems(results)
 
-    assert any(problem.startswith("version: no result") for problem in found)
-    assert any(problem.startswith("import: Could not import") for problem in found)
+    assert _("{0}: no result (GIMP may have crashed; see its output)").format("version") in found
+    assert "import: Could not import the toolset in GIMP" in found
 
 
 def test_missing_export_is_a_problem(tmp_path):
@@ -179,7 +185,7 @@ def test_missing_export_is_a_problem(tmp_path):
     Path(results["apply:gegl:sepia"]["output"]).unlink()
 
     assert gegl_check.problems(results) == [
-        f"apply:gegl:sepia: exported file missing: {results['apply:gegl:sepia']['output']}"
+        _("apply:{0}: exported file missing: {1}").format("gegl:sepia", results["apply:gegl:sepia"]["output"])
     ]
 
 
@@ -193,8 +199,10 @@ def test_catalogue_ranges_outside_gegl_limits_are_flagged():
     found = gegl_check.catalogue_problems(operations)
 
     assert len(found) == 2
-    assert any("gegl:saturation scale range 0.5-1.5 is outside GEGL's 0.0-1.0" in problem for problem in found)
-    assert any("gegl:exposure has no properties ['black-level']" in problem for problem in found)
+    assert _("catalogue: {0} {1} range {2}-{3} is outside GEGL's {4}-{5}").format(
+        "gegl:saturation", "scale", 0.5, 1.5, 0.0, 1.0
+    ) in found
+    assert _("catalogue: {0} has no properties {1}").format("gegl:exposure", ["black-level"]) in found
 
 
 # --- pixels and the test image -------------------------------------------------
@@ -223,8 +231,11 @@ def test_pixel_problems_flags_unchanged_and_resized_outputs(tmp_path):
     found = gegl_check.pixel_problems(source, results)
 
     assert len(found) == 2
-    assert any(problem.startswith("apply:gegl:sepia: output barely differs") for problem in found)
-    assert any(problem.startswith("apply:gegl:pixelize: output size differs") for problem in found)
+    _same_size, change = gegl_check.pixel_change(source, results["apply:gegl:sepia"]["output"])
+    assert _("apply:{0}: output barely differs from the input (mean change {1:.2f})").format(
+        "gegl:sepia", change
+    ) in found
+    assert _("apply:{0}: output size differs from the input").format("gegl:pixelize") in found
 
 
 def test_test_image_has_structure(tmp_path):

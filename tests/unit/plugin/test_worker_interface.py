@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 
 from thm_gimp_toolset.plugin import worker_interface
 from thm_gimp_toolset.plugin.worker_interface import WorkerInterface
+from thm_gimp_toolset.utils.translations import _
 
 SRC_DIR = Path(worker_interface.__file__).resolve().parents[2]
 
@@ -98,7 +100,9 @@ def test_nonzero_exit_without_output_raises(fake_run, tmp_path):
 def test_timeout_raises(fake_run, tmp_path):
     fake_run.error = subprocess.TimeoutExpired(cmd="python", timeout=300)
 
-    with pytest.raises(RuntimeError, match="300 seconds"):
+    with pytest.raises(RuntimeError, match=re.escape(
+        _("Tool '{0}' timed out after {1:g} seconds").format("text_select", worker_interface.DEFAULT_TIMEOUT_SECONDS)
+    )):
         _run_tool(tmp_path)
 
 

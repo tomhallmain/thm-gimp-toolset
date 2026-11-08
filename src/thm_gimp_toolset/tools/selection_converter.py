@@ -11,6 +11,8 @@ from __future__ import annotations  # Defer evaluation of type hints
 
 from typing import List, Tuple, Any
 
+from ..utils.translations import _
+
 
 def mask_to_polygon_coordinates(mask, simplify: bool = True) -> List[List[Tuple[int, int]]]:
     # Lazy import numpy - only when actually converting
@@ -29,13 +31,13 @@ def mask_to_polygon_coordinates(mask, simplify: bool = True) -> List[List[Tuple[
         ValueError: If mask is invalid or empty
     """
     if mask is None:
-        raise ValueError("Mask cannot be None")
+        raise ValueError(_("Mask cannot be None"))
 
     if mask.size == 0:
-        raise ValueError("Mask cannot be empty")
+        raise ValueError(_("Mask cannot be empty"))
 
     if len(mask.shape) != 2:
-        raise ValueError(f"Mask must be 2D array, got shape {mask.shape}")
+        raise ValueError(_("Mask must be 2D array, got shape {0}").format(mask.shape))
 
     polygons = []
     
@@ -75,7 +77,7 @@ def mask_to_polygon_coordinates(mask, simplify: bool = True) -> List[List[Tuple[
             import cv2
             
             # Find contours
-            contours, _ = cv2.findContours(
+            contours, _hierarchy = cv2.findContours(
                 binary_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
             )
             

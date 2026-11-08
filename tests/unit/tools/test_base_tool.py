@@ -14,6 +14,7 @@ from thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool import SuperResolu
 from thm_gimp_toolset.plugin.gimp_tools.text_select_tool import TextSelectTool
 from thm_gimp_toolset.plugin.worker_interface import WorkerInterface
 from thm_gimp_toolset.tools.base_tool import BaseTool, ToolUserError
+from thm_gimp_toolset.utils.translations import _
 
 
 class _Tool(BaseTool):
@@ -222,4 +223,4 @@ def test_overridden_process_failure_uses_failure_prefix(fake_procedure, dialog_c
     tool.failure_prefix = "Tool failed"
 
     assert _run(tool, fake_procedure, run_mode=RunMode.WITH_LAST_VALS) is PDBStatusType.EXECUTION_ERROR
-    assert dialog_calls.error == [("Error", "Tool failed: boom")]
+    assert dialog_calls.error == [(_("Error"), "Tool failed: boom")]

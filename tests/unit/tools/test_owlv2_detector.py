@@ -7,6 +7,8 @@ from PIL import Image
 
 from thm_gimp_toolset.tools.models import owlv2_detector
 from thm_gimp_toolset.tools.models.owlv2_detector import OWLv2Detector
+from tests.helpers import format_pattern
+from thm_gimp_toolset.utils.translations import _
 
 
 @pytest.fixture
@@ -61,5 +63,5 @@ def test_at_most_max_boxes_are_returned(detector):
 def test_missing_transformers_raises_a_named_error(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "transformers", None)
 
-    with pytest.raises(RuntimeError, match="transformers"):
+    with pytest.raises(RuntimeError, match=format_pattern(_("OWLv2 needs torch and transformers 4.35 or newer: {0}"))):
         OWLv2Detector(tmp_path).load()

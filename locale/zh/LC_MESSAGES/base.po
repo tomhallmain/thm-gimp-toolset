@@ -1,0 +1,1957 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: 1.0\n"
+"POT-Creation-Date: 2026-11-07 19:36-0500\n"
+"PO-Revision-Date: 2026-11-07 19:36-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
+"Language-Team: zh Team <<EMAIL>>\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: scripts\check_gegl_api.py:30
+msgid ""
+"Check the GIMP/GEGL API that Randomize Filters relies on, in a headless "
+"gimp-console (GIMP 3.2+). Applies each catalogue operation on its own and "
+"writes the results to --output-dir for a visual check, plus report.json. "
+"Exits 0 when every check passes."
+msgstr ""
+"检查 Randomize Filters 所依赖的 GIMP/GEGL API，在无界面 gimp-"
+"console（GIMP 3.2+）中进行。对每个目录操作单独执行，并将结果写入 --output-dir 以进行可视化检查，同时生成 "
+"report.json。全部检查通过时退出码为 0。"
+
+#: scripts\check_gegl_api.py:37
+msgid "image to filter (default: a generated test image)"
+msgstr "要过滤的图像（默认：生成的测试图像）"
+
+#: scripts\check_gegl_api.py:38
+msgid "path to gimp-console (default: GIMP_CONSOLE or the installed GIMP)"
+msgstr "gimp-console 的路径（默认：GIMP_CONSOLE 或已安装的 GIMP）"
+
+#: scripts\check_gegl_api.py:39
+msgid "seconds to wait for gimp-console"
+msgstr "等待 gimp-console 的秒数"
+
+#: scripts\check_gegl_api.py:52
+msgid "gimp-console did not finish within {0} s"
+msgstr "gimp-console 未在 {0} 秒内完成"
+
+#: scripts\check_gegl_api.py:59
+msgid "gimp-console exit code {0}"
+msgstr "gimp-console 退出代码 {0}"
+
+#: scripts\download_models.py:26
+msgid "Downloading AI models..."
+msgstr "正在下载 AI 模型..."
+
+#: scripts\download_models.py:36
+msgid "Models directory: {0}"
+msgstr "模型目录：{0}"
+
+#: scripts\download_models.py:40
+msgid "[1/4] Downloading CLIP-SAM model..."
+msgstr "[1/4] 正在下载 CLIP-SAM 模型..."
+
+#: scripts\download_models.py:43
+msgid "[OK] CLIP-SAM model loaded successfully"
+msgstr "[OK] CLIP‑SAM 模型加载成功"
+
+#: scripts\download_models.py:47
+msgid "Triggering model initialization to download components..."
+msgstr "正在触发模型初始化以下载组件..."
+
+#: scripts\download_models.py:60
+msgid "[OK] Model components downloaded and verified"
+msgstr "[OK] 模型组件已下载并验证"
+
+#: scripts\download_models.py:63
+msgid "[WARN] Model test failed (expected): {0}"
+msgstr "[WARN] 模型测试失败（预期）: {0}"
+
+#: scripts\download_models.py:64
+msgid "[OK] Model components should be downloaded"
+msgstr "[OK] 应下载模型组件"
+
+#: scripts\download_models.py:66
+msgid "⚠ Could not verify model: {0}"
+msgstr "⚠ 无法验证模型：{0}"
+
+#: scripts\download_models.py:67
+msgid "Model files may still be downloading..."
+msgstr "模型文件可能仍在下载中..."
+
+#: scripts\download_models.py:73
+msgid "[OK] HQ-SAM tiny"
+msgstr "[OK] HQ‑SAM 小"
+
+#: scripts\download_models.py:75
+msgid "[WARN] HQ-SAM tiny not downloaded (downloads on first use): {0}"
+msgstr "[WARN] HQ-SAM tiny 未下载（首次使用时下载）: {0}"
+
+#: scripts\download_models.py:78
+msgid "[ERROR] Failed to download CLIP-SAM model: {0}"
+msgstr "[错误] 下载 CLIP‑SAM 模型失败: {0}"
+
+#: scripts\download_models.py:79 scripts\download_models.py:91
+#: scripts\download_models.py:103 scripts\download_models.py:115
+msgid "Models will be downloaded on first use instead."
+msgstr "模型将在首次使用时下载。"
+
+#: scripts\download_models.py:83
+msgid "[2/4] Downloading Real-ESRGAN weights..."
+msgstr "[2/4] 正在下载 Real-ESRGAN 权重..."
+
+#: scripts\download_models.py:88 scripts\download_models.py:100
+msgid "[OK] {0}"
+msgstr "[OK] {0}"
+
+#: scripts\download_models.py:90
+msgid "[ERROR] Failed to download Real-ESRGAN weights: {0}"
+msgstr "[ERROR] 下载 Real-ESRGAN 权重失败: {0}"
+
+#: scripts\download_models.py:95
+msgid "[3/4] Downloading background removal model..."
+msgstr "[3/4] 正在下载背景移除模型..."
+
+#: scripts\download_models.py:102
+msgid "[ERROR] Failed to download background removal model: {0}"
+msgstr "[ERROR] 下载背景移除模型失败: {0}"
+
+#: scripts\download_models.py:107
+msgid "[4/4] Downloading OWLv2 detector..."
+msgstr "[4/4] 正在下载 OWLv2 检测器..."
+
+#: scripts\download_models.py:112
+msgid "[OK] OWLv2"
+msgstr "[OK] OWLv2"
+
+#: scripts\download_models.py:114
+msgid "[ERROR] Failed to download OWLv2: {0}"
+msgstr "[错误] 下载 OWLv2 失败: {0}"
+
+#: scripts\download_models.py:120
+msgid "Model download complete!"
+msgstr "模型下载完成！"
+
+#: scripts\download_models.py:122
+msgid "Models are stored in:"
+msgstr "模型存储在："
+
+#: scripts\download_models.py:127
+msgid "[ERROR] Model dependencies not installed: {0}"
+msgstr "[ERROR] 模型依赖未安装: {0}"
+
+#: scripts\download_models.py:129
+msgid "Install model dependencies first:"
+msgstr "先安装模型依赖项："
+
+#: scripts\download_models.py:133
+msgid "[ERROR] Error downloading models: {0}"
+msgstr "[错误] 下载模型时出错: {0}"
+
+#: scripts\evaluate_segmentation.py:29
+msgid ""
+"Score text-select variants against hand-drawn masks (IoU and boundary "
+"F-score). See thm_gimp_toolset/tools/segmentation_eval.py for the case "
+"folder layout (images, masks and cases.json)."
+msgstr ""
+"对比手绘掩码对文本选择变体进行评分（IoU 和边界 F 分数）。请参阅 "
+"thm_gimp_toolset/tools/segmentation_eval.py 了解案例文件夹布局（images、masks 和 "
+"cases.json）。"
+
+#: scripts\evaluate_segmentation.py:34
+msgid "folder with cases.json, images and masks"
+msgstr "包含 cases.json、图像和掩码的文件夹"
+
+#: scripts\evaluate_segmentation.py:36
+msgid "variant to run, repeatable (default: all)"
+msgstr "要运行的变体，可重复（默认：全部）"
+
+#: scripts\evaluate_segmentation.py:37
+msgid "mask threshold for every variant"
+msgstr "每个变体的掩码阈值"
+
+#: scripts\evaluate_segmentation.py:38
+msgid "OWLv2 box score threshold"
+msgstr "OWLv2 箱分阈值"
+
+#: scripts\evaluate_segmentation.py:40
+msgid "use this SAM model in every variant (e.g. hq-sam-vit-h)"
+msgstr "在所有变体中使用此 SAM 模型（例如 hq-sam-vit-h）"
+
+#: scripts\evaluate_segmentation.py:41
+msgid "save predicted masks and results.json here"
+msgstr "在此保存预测的掩码和 results.json"
+
+#: scripts\install_to_gimp.py:71
+msgid "Unsupported platform: {0}"
+msgstr "不受支持的平台：{0}"
+
+#: scripts\install_to_gimp.py:82
+msgid "Could not find GIMP installation."
+msgstr "未找到 GIMP 安装。"
+
+#: scripts\install_to_gimp.py:83
+msgid "Please install GIMP 3.0 or specify the path manually."
+msgstr "请安装 GIMP 3.0，或手动指定路径。"
+
+#: scripts\install_to_gimp.py:86
+msgid "Found GIMP at: {0}"
+msgstr "在以下位置找到 GIMP：{0}"
+
+#: scripts\install_to_gimp.py:87
+msgid "GIMP plugins directory: {0}"
+msgstr "GIMP 插件目录：{0}"
+
+#: scripts\install_to_gimp.py:129
+msgid "Removing existing virtual environment at: {0}"
+msgstr "正在删除现有虚拟环境: {0}"
+
+#: scripts\install_to_gimp.py:132
+msgid "Virtual environment removed."
+msgstr "虚拟环境已删除。"
+
+#: scripts\install_to_gimp.py:134
+msgid "Error removing virtual environment: {0}"
+msgstr "删除虚拟环境时出错：{0}"
+
+#: scripts\install_to_gimp.py:137
+msgid "Virtual environment already exists at: {0}"
+msgstr "虚拟环境已存在于：{0}"
+
+#: scripts\install_to_gimp.py:138
+msgid "(Use --recreate-venv to recreate it)"
+msgstr "（使用 --recreate-venv 重新创建）"
+
+#: scripts\install_to_gimp.py:140
+msgid ""
+"--base-python only applies when the venv is created; add --recreate-venv"
+msgstr "--base-python 仅在创建 venv 时适用；添加 --recreate-venv"
+
+#: scripts\install_to_gimp.py:143
+msgid "Creating virtual environment at: {0}"
+msgstr "正在创建虚拟环境于：{0}"
+
+#: scripts\install_to_gimp.py:147
+msgid "Using {0} (Python {1}, based on {2})"
+msgstr "使用 {0}（Python {1}，基于 {2}）"
+
+#: scripts\install_to_gimp.py:151
+msgid "Virtual environment created successfully!"
+msgstr "虚拟环境创建成功！"
+
+#: scripts\install_to_gimp.py:154
+msgid "Error creating virtual environment: {0}"
+msgstr "创建虚拟环境时出错：{0}"
+
+#: scripts\install_to_gimp.py:165
+msgid "Warning: Python executable not found at {0}"
+msgstr "警告：未在{0}找到 Python 可执行文件"
+
+#: scripts\install_to_gimp.py:198
+msgid "Detected NVIDIA GPU with CUDA {0}"
+msgstr "检测到带有 CUDA {0} 的 NVIDIA GPU"
+
+#: scripts\install_to_gimp.py:200
+msgid "Detected NVIDIA GPU but could not determine CUDA version"
+msgstr "检测到 NVIDIA GPU，但无法确定 CUDA 版本"
+
+#: scripts\install_to_gimp.py:223 scripts\install_to_gimp.py:246
+msgid "Detected CUDA {0} installation"
+msgstr "检测到 CUDA {0} 安装"
+
+#: scripts\install_to_gimp.py:282
+msgid "CUDA {0} (using 11.8 build)"
+msgstr "CUDA {0}（使用 11.8 构建）"
+
+#: scripts\install_to_gimp.py:285
+msgid "CPU-only"
+msgstr "仅 CPU"
+
+#: scripts\install_to_gimp.py:299
+msgid "Installing dependencies into virtual environment..."
+msgstr "正在将依赖项安装到虚拟环境..."
+
+#: scripts\install_to_gimp.py:308
+msgid "Detecting system configuration for PyTorch..."
+msgstr "正在检测 PyTorch 的系统配置..."
+
+#: scripts\install_to_gimp.py:314
+msgid "Installing PyTorch ({0})..."
+msgstr "正在安装 PyTorch ({0})..."
+
+#: scripts\install_to_gimp.py:316
+msgid "GPU detected with CUDA {0}"
+msgstr "检测到配备 CUDA {0} 的 GPU"
+
+#: scripts\install_to_gimp.py:318
+msgid "GPU detected but CUDA version unclear - using CUDA 11.8 build"
+msgstr "检测到 GPU，但 CUDA 版本不明 – 使用 CUDA 11.8 构建"
+
+#: scripts\install_to_gimp.py:320
+msgid "No GPU detected - installing CPU-only version"
+msgstr "未检测到 GPU – 正在安装仅 CPU 版"
+
+#: scripts\install_to_gimp.py:321
+msgid "(For GPU support, install CUDA and reinstall PyTorch)"
+msgstr "(如需 GPU 支持，请安装 CUDA 并重新安装 PyTorch)"
+
+#: scripts\install_to_gimp.py:329
+msgid "PyTorch installed successfully!"
+msgstr "PyTorch 安装成功！"
+
+#: scripts\install_to_gimp.py:331
+msgid "Warning: Failed to install PyTorch: {0}"
+msgstr "警告：安装 PyTorch 失败：{0}"
+
+#: scripts\install_to_gimp.py:332
+msgid "You may need to install PyTorch manually based on your system."
+msgstr "您可能需要根据系统手动安装 PyTorch。"
+
+#: scripts\install_to_gimp.py:333
+msgid "Visit: https://pytorch.org/get-started/locally/"
+msgstr "访问: https://pytorch.org/get-started/locally/"
+
+#: scripts\install_to_gimp.py:347
+msgid "Installing {0} (required for background removal)..."
+msgstr "正在安装 {0}（背景移除所需）..."
+
+#: scripts\install_to_gimp.py:357
+msgid "{0} installed successfully!"
+msgstr "{0} 安装成功！"
+
+#: scripts\install_to_gimp.py:359
+msgid "Warning: Failed to install {0}: {1}"
+msgstr "警告：安装 {0} 失败：{1}"
+
+#: scripts\install_to_gimp.py:360
+msgid "Background removal will report an error until it is installed."
+msgstr "背景移除将在安装前报告错误。"
+
+#: scripts\install_to_gimp.py:361
+msgid "Install manually with: pip install {0}"
+msgstr "手动安装：pip install {0}"
+
+#: scripts\install_to_gimp.py:365
+msgid "Installing MobileSAM package (required for CLIP-SAM model)..."
+msgstr "正在安装 MobileSAM 包（CLIP‑SAM 模型所需）..."
+
+#: scripts\install_to_gimp.py:372
+msgid "MobileSAM package installed successfully!"
+msgstr "MobileSAM 包已成功安装！"
+
+#: scripts\install_to_gimp.py:374
+msgid "Warning: Failed to install MobileSAM package: {0}"
+msgstr "警告：安装 MobileSAM 包失败：{0}"
+
+#: scripts\install_to_gimp.py:375
+msgid "The plugin will use placeholder models until MobileSAM is installed."
+msgstr "插件将在 MobileSAM 安装前使用占位模型。"
+
+#: scripts\install_to_gimp.py:376
+msgid ""
+"Install manually with: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+msgstr "手动安装：pip install git+https://github.com/ChaoningZhang/MobileSAM.git"
+
+#: scripts\install_to_gimp.py:379
+msgid "Dependencies installed successfully!"
+msgstr "依赖项已成功安装！"
+
+#: scripts\install_to_gimp.py:382
+msgid "Error installing dependencies: {0}"
+msgstr "安装依赖项时出错: {0}"
+
+#: scripts\install_to_gimp.py:383
+msgid "You may need to install them manually:"
+msgstr "您可能需要手动安装它们："
+
+#: scripts\install_to_gimp.py:420
+msgid "Model download failed (will download on first use):"
+msgstr "模型下载失败（将在首次使用时下载）:"
+
+#: scripts\install_to_gimp.py:426
+msgid "Model download timed out (will download on first use)"
+msgstr "模型下载超时（将在首次使用时下载）"
+
+#: scripts\install_to_gimp.py:429
+msgid "Could not download models: {0} (will download on first use)"
+msgstr "无法下载模型：{0}（将在首次使用时下载）"
+
+#: scripts\install_to_gimp.py:442
+msgid "Installing GIMP Toolset Plugin..."
+msgstr "正在安装 GIMP 工具集插件..."
+
+#: scripts\install_to_gimp.py:454
+msgid "Error: --recreate-venv can't delete {0} while running from it."
+msgstr "错误：--recreate-venv 在从其运行时无法删除 {0}。"
+
+#: scripts\install_to_gimp.py:455
+msgid "Run this script with a Python outside the venv, e.g. {0}"
+msgstr "在 venv 之外使用 Python 运行此脚本，例如 {0}"
+
+#: scripts\install_to_gimp.py:458
+msgid "Error: --base-python {0} is inside the venv being recreated."
+msgstr "错误：--base-python {0} 位于正在重新创建的 venv 中。"
+
+#: scripts\install_to_gimp.py:462
+msgid "[Step 1/3] Setting up virtual environment..."
+msgstr "[步骤 1/3] 正在设置虚拟环境..."
+
+#: scripts\install_to_gimp.py:467
+msgid "Warning: Could not set up virtual environment."
+msgstr "警告：无法设置虚拟环境。"
+
+#: scripts\install_to_gimp.py:468
+msgid "You may need to create it manually: python -m venv venv"
+msgstr "您可能需要手动创建它：python -m venv venv"
+
+#: scripts\install_to_gimp.py:478
+msgid "[Step 2/3] Installing dependencies..."
+msgstr "[步骤 2/3] 正在安装依赖..."
+
+#: scripts\install_to_gimp.py:480
+msgid "Warning: Dependency installation failed."
+msgstr "警告：依赖项安装失败。"
+
+#: scripts\install_to_gimp.py:485
+msgid "[Step 2/3] Skipping dependency installation..."
+msgstr "[步骤 2/3] 正在跳过依赖项安装..."
+
+#: scripts\install_to_gimp.py:486
+msgid "Dependencies already installed in existing virtual environment."
+msgstr "依赖已在现有虚拟环境中安装。"
+
+#: scripts\install_to_gimp.py:487
+msgid "(Use --reinstall-deps to reinstall dependencies)"
+msgstr "(使用 --reinstall-deps 重新安装依赖项)"
+
+#: scripts\install_to_gimp.py:490
+msgid "[Step 3/4] Downloading AI models (optional)..."
+msgstr "[步骤 3/4] 正在下载 AI 模型（可选）..."
+
+#: scripts\install_to_gimp.py:493
+msgid "✓ Models downloaded successfully"
+msgstr "✓ 模型已成功下载"
+
+#: scripts\install_to_gimp.py:495
+msgid "⚠ Model download skipped or failed (models will download on first use)"
+msgstr "⚠ 模型下载被跳过或失败（模型将在首次使用时下载）"
+
+#: scripts\install_to_gimp.py:498
+msgid "[Step 4/4] Installing plugin launcher to GIMP..."
+msgstr "[步骤 4/4] 正在为 GIMP 安装插件启动器..."
+
+#: scripts\install_to_gimp.py:501
+msgid "Installation failed: Could not find GIMP plugins directory"
+msgstr "安装失败：未找到 GIMP 插件目录"
+
+#: scripts\install_to_gimp.py:517
+msgid "Removed old plugin file: {0}"
+msgstr "已删除旧插件文件：{0}"
+
+#: scripts\install_to_gimp.py:519
+msgid "Warning: Could not remove old plugin file: {0}"
+msgstr "警告：无法删除旧插件文件：{0}"
+
+#: scripts\install_to_gimp.py:525
+msgid "Removed old plugin directory: {0}"
+msgstr "已删除旧插件目录：{0}"
+
+#: scripts\install_to_gimp.py:527
+msgid "Warning: Could not remove old plugin directory: {0}"
+msgstr "警告：无法删除旧插件目录：{0}"
+
+#: scripts\install_to_gimp.py:636
+msgid "Created plugin launcher: {0}"
+msgstr "已创建插件启动器：{0}"
+
+#: scripts\install_to_gimp.py:637
+msgid "-> Points to project at: {0}"
+msgstr "-> 指向项目于: {0}"
+
+#: scripts\install_to_gimp.py:639
+msgid "Error creating plugin launcher: {0}"
+msgstr "创建插件启动器时出错：{0}"
+
+#: scripts\install_to_gimp.py:643
+msgid "Installation complete!"
+msgstr "安装完成！"
+
+#: scripts\install_to_gimp.py:644
+msgid "Next steps:"
+msgstr "下一步："
+
+#: scripts\install_to_gimp.py:645
+msgid "1. Restart GIMP"
+msgstr "1. 重启 GIMP"
+
+#: scripts\install_to_gimp.py:646
+msgid ""
+"2. The plugin should appear in: Tools > THM GIMP Toolset > Select by Text "
+"Prompt..."
+msgstr "2. 插件应出现在：工具 > THM GIMP Toolset > 通过文本提示选择..."
+
+#: scripts\install_to_gimp.py:647
+msgid "To activate the virtual environment for development:"
+msgstr "要激活用于开发的虚拟环境："
+
+#: scripts\install_to_gimp.py:660
+msgid "Install GIMP Toolset Plugin"
+msgstr "安装 GIMP 工具套件插件"
+
+#: scripts\install_to_gimp.py:662
+msgid ""
+"\n"
+"Examples:\n"
+"  python install_to_gimp.py                    # Use existing venv or create if missing\n"
+"  python install_to_gimp.py --recreate-venv    # Remove and recreate venv\n"
+"  python install_to_gimp.py --reinstall-deps   # Reinstall dependencies in existing venv\n"
+"  python install_to_gimp.py --recreate-venv --base-python C:\\path\\to\\python.exe\n"
+"                                               # Recreate the venv from another interpreter\n"
+"        "
+msgstr ""
+" Examples:\n"
+"  python install_to_gimp.py                    # 使用现有的 venv，若不存在则创建\n"
+"  python install_to_gimp.py --recreate-venv    # 删除并重新创建 venv\n"
+"  python install_to_gimp.py --reinstall-deps   # 在现有 venv 中重新安装依赖\n"
+"  python install_to_gimp.py --recreate-venv --base-python C:\\\\path\\\\to\\\\python.exe\n"
+"                                               # 使用其他解释器重新创建 venv         "
+
+#: scripts\install_to_gimp.py:674
+msgid "Remove and recreate the virtual environment if it exists"
+msgstr "若已存在，删除并重新创建虚拟环境"
+
+#: scripts\install_to_gimp.py:679
+msgid "Reinstall dependencies even if virtual environment already exists"
+msgstr "即使虚拟环境已存在，也重新安装依赖项"
+
+#: scripts\install_to_gimp.py:685
+msgid ""
+"Interpreter to create the venv from (default: the one running this script)"
+msgstr "用于创建 venv 的解释器（默认：运行此脚本的解释器）"
+
+#: src\thm_gimp_toolset\__init__.py:17
+msgid "GIMP Toolset v{0} initializing..."
+msgstr "GIMP 工具集 v{0} 正在初始化..."
+
+#: src\thm_gimp_toolset\__init__.py:24
+msgid "Running in worker mode, skipping GIMP imports"
+msgstr "在 worker 模式下运行，跳过 GIMP 导入"
+
+#: src\thm_gimp_toolset\__init__.py:33
+msgid "ToolsetPlugin imported successfully (GIMP environment)"
+msgstr "ToolsetPlugin 已成功导入（GIMP 环境）"
+
+#: src\thm_gimp_toolset\__init__.py:38
+msgid "Running in non-GIMP environment, skipping GIMP imports"
+msgstr "在非GIMP环境中运行，跳过GIMP导入"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:217
+#: src\thm_gimp_toolset\cli\run_tool.py:252
+msgid "Could not import the toolset in GIMP: {0}"
+msgstr "无法在 GIMP 中导入工具集：{0}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:218
+#: src\thm_gimp_toolset\cli\run_tool.py:253
+msgid "GIMP could not export {0}"
+msgstr "GIMP 无法导出 {0}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:247
+msgid "{0}: no result (GIMP may have crashed; see its output)"
+msgstr "{0}：无结果（GIMP 可能已崩溃；请查看其输出）"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:262
+msgid "version: GIMP {0} is older than {1}"
+msgstr "版本：GIMP {0} 早于 {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:271
+msgid "apply:{0}: exported file missing: {1}"
+msgstr "apply:{0}: 导出的文件缺失: {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:275
+msgid "append: layer lists {0} filters, expected {1}"
+msgstr "追加：图层列表 {0} 过滤器，预期 {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:280
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:161
+msgid "Randomized (seed {0})"
+msgstr "随机 (种子 {0})"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:282
+msgid "randomize: image has {0} layers, expected 2"
+msgstr "随机化：图像有 {0} 层，期望为 2"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:284
+msgid "randomize: new layer is named {0!r}, expected {1!r}"
+msgstr "随机化：新图层命名为 {0!r}，应为 {1!r}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:286
+msgid "randomize: applied {0} operations"
+msgstr "随机化：已应用 {0} 个操作"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:288
+msgid "randomize: layer lists {0} filters for {1} applied operations"
+msgstr "随机化：图层列表 {0} 过滤器用于 {1} 已应用的操作"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:292
+msgid "indexed: randomize_filters accepted an indexed image"
+msgstr "已索引: randomize_filters 接受了已索引的图像"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:318
+msgid "apply:{0}: output size differs from the input"
+msgstr "apply:{0}: 输出大小与输入不同"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:320
+msgid "apply:{0}: output barely differs from the input (mean change {1:.2f})"
+msgstr "apply:{0}: 输出与输入几乎无差异（平均变化 {1:.2f}）"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:335
+msgid "catalogue: {0} is not available (similar: {1})"
+msgstr "目录：{0} 不可用（类似：{1}）"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:339
+msgid "catalogue: {0} is not available"
+msgstr "目录：{0}不可用"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:342
+msgid "catalogue: {0} has no properties {1}"
+msgstr "目录: {0} 没有属性 {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:349
+msgid "catalogue: {0} {1} range {2}-{3} is outside GEGL's {4}-{5}"
+msgstr "目录：{0} {1} 范围 {2}-{3} 超出 GEGL 的 {4}-{5}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:372
+msgid "ok"
+msgstr "确定"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:374
+msgid "FAIL"
+msgstr "失败"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:374
+msgid "no result"
+msgstr "无结果"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:376
+msgid "PROBLEM: {0}"
+msgstr "问题: {0}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:377
+msgid "All checks passed."
+msgstr "所有检查均已通过。"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:377
+msgid "{0} problem(s)."
+msgstr "{0} 个问题。"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:125
+msgid "--param needs KEY=VALUE, got {0!r}"
+msgstr "--param 需要 KEY=VALUE，获得 {0!r}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:127
+msgid "{0} is fixed to {1} for scripted {2} runs"
+msgstr "{0} 对脚本化的 {2} 运行固定为 {1}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:130
+msgid "unknown parameter {0!r} for {1}; known: {2}"
+msgstr "未知参数 {0!r} 用于 {1}; 已知: {2}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:147
+msgid ""
+"inputs {0} and {1} share the name {2!r}; their outputs would overwrite each "
+"other"
+msgstr "输入 {0} 和 {1} 共享名称 {2!r}；它们的输出将相互覆盖"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:164
+msgid "{0} points at {1}, which does not exist"
+msgstr "{0} 指向 {1}，但它不存在"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:176
+msgid "Could not find gimp-console. Pass --gimp PATH or set GIMP_CONSOLE."
+msgstr "未找到 gimp-console。请使用 --gimp PATH 或设置 GIMP_CONSOLE。"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:196
+#: src\thm_gimp_toolset\cli\run_tool.py:290
+msgid "input not found: {0}"
+msgstr "未找到输入：{0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:201
+#: src\thm_gimp_toolset\cli\run_tool.py:297
+msgid "{0} failed on {1}: {2}"
+msgstr "{0} 在 {1} 上失败: {2}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:236
+msgid "{0}: reported output files are missing: {1}"
+msgstr "{0}：报告的输出文件缺失：{1}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:237
+msgid "output file missing after the run: {0}"
+msgstr "运行后缺少输出文件：{0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:277
+msgid "Ignoring malformed result line {0!r}: {1}"
+msgstr "忽略格式错误的结果行 {0!r}: {1}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:315
+msgid "Running {0}"
+msgstr "正在运行 {0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:327
+msgid "GIMP did not finish within {0} s"
+msgstr "GIMP 未在 {0} 秒内完成"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:332
+msgid ""
+"GIMP exited with code {0} and returned no result for {1} input(s).\n"
+"stdout:\n"
+"{2}\n"
+"stderr:\n"
+"{3}"
+msgstr ""
+"GIMP 以代码 {0} 退出，未返回 {1} 个输入的结果。\n"
+"stdout:\n"
+"{2}\n"
+"stderr:\n"
+"{3}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:334
+msgid "GIMP returned no result (exit code {0}); see the log"
+msgstr "GIMP 未返回结果（退出代码 {0}）；请查看日志"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:341
+msgid "Run a THM GIMP Toolset tool on image files, without the GIMP UI."
+msgstr "在图像文件上运行 THM GIMP Toolset 工具，且不使用 GIMP UI。"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:342
+msgid ""
+"Worker tools run in this process: text-select, remove-background and super-"
+"resolution. randomize-filters runs in gimp-console (GIMP 3.2+); seed=0 picks"
+" a fresh seed per image. Prints one JSON line per input."
+msgstr ""
+"Worker 工具在此进程中运行：text-select、remove-background 和 super-resolution。randomize-"
+"filters 在 gimp-console (GIMP 3.2+) 中运行；seed=0 为每幅图像挑选全新的种子。每个输入输出一行 JSON。"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:353
+msgid "tool parameter, repeatable (e.g. intensity=0.5)"
+msgstr "工具参数，可重复（例如 intensity=0.5）"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:354
+msgid "path to gimp-console (GIMP tools only)"
+msgstr "gimp-console 路径（仅 GIMP 工具）"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:355
+msgid "seconds to wait for gimp-console (default: no limit)"
+msgstr "等待 gimp-console 的秒数（默认：无限）"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:374
+msgid ""
+"{0} looks like GIMP {1}.{2}; {3} needs GIMP {4}.{5}+ and will fail in it"
+msgstr "{0} 看起来像 GIMP {1}.{2}；{3} 需要 GIMP {4}.{5}+，在其中会失败"
+
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:52
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:278
+msgid "_Cancel"
+msgstr "_取消"
+
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:53
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:279
+msgid "_OK"
+msgstr "_OK"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:63
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:168
+msgid "intensity must be between {0} and {1}, got {2}"
+msgstr "强度必须在 {0} 到 {1} 之间，得到 {2}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:69
+msgid "seed must be between 0 and {0}, got {1}"
+msgstr "种子必须在0到{0}之间，得到 {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:71
+msgid "Randomize Filters works on layers, not on layer masks or channels."
+msgstr "随机化滤镜作用于图层，而不是图层蒙版或通道。"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:74
+msgid ""
+"Indexed images are not supported. Convert the image to RGB or grayscale "
+"first (Image > Mode)."
+msgstr "索引图像不受支持。请先将图像转换为 RGB 或灰度（图像 > 模式）。"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:82
+msgid "Randomize seed {0}: {1}"
+msgstr "随机种子 {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:99
+msgid "Could not read the GIMP version ({0!r})."
+msgstr "无法读取 GIMP 版本 ({0!r})。"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:102
+msgid "Randomize Filters needs GIMP {0} or newer; this is GIMP {1}."
+msgstr "Randomize Filters 需要 GIMP {0} 或更高版本；当前为 GIMP {1}。"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:116
+msgid "Skipping {0}: not available in this GIMP build"
+msgstr "跳过 {0}：此 GIMP 构建中不可用"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:121
+msgid "Skipping {0}: unknown properties {1}"
+msgstr "跳过 {0}: 未知属性 {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:129
+msgid "None of the GEGL operations Randomize Filters uses are available."
+msgstr "Randomize Filters 使用的所有 GEGL 操作均不可用。"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:154
+msgid "Clamped {0}={1} to GEGL's limits {2}"
+msgstr "已将 {0}={1} 限制到 GEGL 的上限 {2}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:46
+msgid "Could not export the layer on its own: {0}"
+msgstr "无法单独导出图层：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:71
+msgid "Saving layer to file: {0}"
+msgstr "正在将图层保存到文件：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:78
+msgid "Procedure 'file-png-export' not found"
+msgstr "未找到程序 'file-png-export'"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:101
+msgid "Could not set some PNG properties: {0}"
+msgstr "无法设置某些 PNG 属性：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:110
+msgid "Successfully saved layer to: {0}"
+msgstr "已成功保存图层至：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:113
+msgid "Export failed with status: {0}"
+msgstr "导出失败，状态：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:119
+msgid "Error saving layer to file: {0}"
+msgstr "保存图层到文件时出错: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:143
+msgid "Image has zero dimensions: {0}x{1}"
+msgstr "图像尺寸为零: {0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:148
+msgid "Image appears to be blank (fully transparent): {0}"
+msgstr "图像似乎为空（完全透明）：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:151
+msgid "Image appears to be blank (all pixels identical): {0}"
+msgstr "图像似乎为空（所有像素相同）：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:154
+msgid "Image validation passed: {0}x{1}"
+msgstr "图像验证通过: {0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:159
+msgid "PIL not available, skipping image validation"
+msgstr "PIL 不可用，跳过图像验证"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:162
+msgid "Could not validate image (assuming valid): {0}"
+msgstr "无法验证图像（假设有效）：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:185
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:216
+#: src\thm_gimp_toolset\tools\background_remove.py:151
+#: src\thm_gimp_toolset\tools\super_resolution.py:139
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:86
+msgid "Image file not found: {0}"
+msgstr "未找到图像文件：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:188
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:424
+msgid "Invalid image object"
+msgstr "无效的图像对象"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:191
+msgid "Loading image as layer: {0}"
+msgstr "加载图像为图层: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:200
+msgid "Error loading image as layer: {0}"
+msgstr "加载图像为图层时出错：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:220
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:243
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:560
+msgid "Could not find file-load procedure for: {0}"
+msgstr "找不到针对以下文件的加载过程: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:227
+msgid "Failed to load image file: {0}"
+msgstr "加载图像文件失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:252
+msgid "Failed to load image file"
+msgstr "加载图像文件失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:257
+msgid "Failed to load image file: status={0}"
+msgstr "加载图像文件失败: status={0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:261
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:578
+msgid "Load result missing image"
+msgstr "加载结果缺少图像"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:264
+msgid "No image returned from load"
+msgstr "加载未返回图像"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:276
+msgid "Loaded image has no layers"
+msgstr "已加载的图像没有图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:300
+msgid "Loaded Layer"
+msgstr "已加载的图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:325
+msgid "Copied pixel data using buffer copy with correct signature"
+msgstr "使用缓冲区复制并使用正确签名复制像素数据"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:328
+msgid "Could not copy pixel data using buffer: {0}"
+msgstr "无法使用缓冲区复制像素数据：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:346
+msgid "Copied layer using copy-visible/paste method"
+msgstr "使用复制可见/粘贴方法复制图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:348
+msgid "Could not copy layer: {0}"
+msgstr "无法复制图层：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:356
+msgid "Alternative loading failed: {0}"
+msgstr "备用加载失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:396
+msgid ""
+"Could not find procedure '{0}' for extension '{1}', trying generic 'file-"
+"load'"
+msgstr "未能找到扩展名为“{1}”的过程‘{0}’，正在尝试通用‘file-load’"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:421
+msgid "Mask file not found: {0}"
+msgstr "未找到掩码文件：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:431
+msgid "Creating selection from mask: {0}"
+msgstr "从掩码创建选区：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:437
+msgid "Failed to load mask as layer"
+msgstr "未能将遮罩加载为图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:442
+msgid "Mask layer dimensions: {0}x{1}"
+msgstr "遮罩图层尺寸：{0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:461
+msgid "threshold property not available"
+msgstr "阈值属性不可用"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:465
+msgid "Selection created via gimp-image-select-color"
+msgstr "已通过 gimp-image-select-color 创建选区"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:468
+msgid "Color selection failed: {0}"
+msgstr "颜色选择失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:498
+msgid "Selection created via contiguous color"
+msgstr "通过相邻颜色创建的选区"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:501
+msgid "Contiguous color selection failed: {0}"
+msgstr "连续颜色选择失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:529
+msgid "Could not delete channel: {0}"
+msgstr "无法删除频道：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:532
+msgid "Selection created via channel method"
+msgstr "通过通道方式创建的选择"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:535
+msgid "Channel method failed: {0}"
+msgstr "通道方法失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:538
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:857
+msgid "All selection creation methods failed"
+msgstr "所有选择创建方法均失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:541
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:165
+msgid "Failed to create selection from mask: {0}"
+msgstr "未能从掩码创建选择：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:569
+msgid "Failed to load mask image"
+msgstr "加载遮罩图像失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:574
+msgid "Failed to load mask image: status={0}"
+msgstr "加载遮罩图像失败: status={0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:581
+msgid "No mask image returned from load"
+msgstr "加载时未返回遮罩图像"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:592
+msgid "Mask image has no layers"
+msgstr "遮罩图像没有图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:598
+msgid "Attempting to copy mask layer to main image and create selection"
+msgstr "正在尝试将蒙版图层复制到主图像并创建选区"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:660
+msgid "Loaded mask file as layer in main image"
+msgstr "已将遮罩文件加载为主图像的图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:668
+msgid "Failed to load mask file as layer"
+msgstr "未能将遮罩文件加载为图层"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:670
+msgid "Failed to export mask layer"
+msgstr "导出蒙版图层失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:672
+msgid "file-png-export procedure not found"
+msgstr "未找到 file-png-export 过程"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:674
+msgid "File-based copy failed: {0}, trying direct buffer access"
+msgstr "基于文件的复制失败: {0}，尝试直接缓冲区访问"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:684
+msgid "Copied mask using direct buffer access"
+msgstr "已使用直接缓冲区访问复制掩码"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:686
+msgid "Could not get pixel data"
+msgstr "无法获取像素数据"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:688
+msgid "Direct buffer access also failed: {0}"
+msgstr "直接缓冲区访问也失败了：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:735
+msgid "Could not remove temp layer: {0}"
+msgstr "无法删除临时图层：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:739
+msgid "Successfully created selection from mask via channel: {0}"
+msgstr "已成功通过通道从遮罩创建选择：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:742
+msgid "Selection load failed with status: {0}"
+msgstr "加载选项失败，状态：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:744
+msgid "Channel-based selection failed: {0}"
+msgstr "基于通道的选择失败：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:761
+msgid ""
+"Selection created successfully via select-item, keeping temp layer visible"
+msgstr "通过 select-item 成功创建选区，保持临时图层可见"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:764
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:850
+msgid "Successfully created selection from mask: {0}"
+msgstr "已成功从掩码创建选择：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:765
+msgid "Note: Temporary mask layer left in image for reference"
+msgstr "注意：图像中保留了临时蒙版图层供参考"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:768
+msgid "Selection creation failed with status: {0}"
+msgstr "选择创建失败，状态：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:770
+msgid "Select-item approach failed: {0}"
+msgstr "选择项方法失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:784
+msgid "Layer copy approach failed: {0}"
+msgstr "图层复制方法失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:817
+msgid "Attempting copy/paste approach (fallback method)"
+msgstr "尝试复制/粘贴方法（备用方案）"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:821
+msgid "mask_layer is None or invalid - cannot proceed with copy/paste"
+msgstr "mask_layer 为 None 或无效 - 无法继续复制/粘贴"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:823
+msgid "Mask layer not available for copy/paste"
+msgstr "遮罩图层不可用于复制/粘贴"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:825
+msgid "mask_layer type: {0}, value: {1}"
+msgstr "遮罩层类型: {0}, 值: {1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:833
+msgid "Created drawables_array with {0} item(s), first item type: {1}"
+msgstr "已创建 drawables_array，包含 {0} 项，首项类型：{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:853
+msgid "Copy-paste failed: {0}"
+msgstr "复制粘贴失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:51
+msgid "Remove Background"
+msgstr "移除背景"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:71
+#: src\thm_gimp_toolset\plugin\gimp_tools\super_resolution_tool.py:71
+msgid "Output image not found: {0}"
+msgstr "未找到输出图像：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:73
+msgid "Background Removed"
+msgstr "背景已删除"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:78
+#: src\thm_gimp_toolset\tools\background_remove.py:228
+msgid "Failed to load processed image as layer"
+msgstr "加载已处理图像为图层失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\randomize_filters_tool.py:18
+msgid "Randomize Filters"
+msgstr "随机过滤器"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\randomize_filters_tool.py:19
+msgid "Randomize Filters failed"
+msgstr "随机过滤器失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\super_resolution_tool.py:51
+msgid "Super Resolution / Upscale"
+msgstr "超分辨率 / 放大"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:81
+msgid "Prompt History"
+msgstr "提示历史"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:82
+msgid "Select a previously used prompt (optional)"
+msgstr "选择之前使用的提示 (可选)"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:92
+msgid "Text Selection Tool"
+msgstr "文本选择工具"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:114
+msgid "Failed to persist prompt history: {0}"
+msgstr "保存提示历史记录失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:133
+msgid "No Selection Created"
+msgstr "未创建选择"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:134
+msgid ""
+"The tool processed the image but no mask file was generated.\n"
+"This may happen if:\n"
+"- The prompt didn't match anything in the image\n"
+"- The mask was empty\n"
+"\n"
+"Try adjusting your text prompt or threshold settings."
+msgstr ""
+"工具已处理图像，但未生成掩码文件。\n"
+"这可能是因为：\n"
+"- 提示词未匹配到图像中的任何内容\n"
+"- 掩码为空\n"
+"\n"
+"尝试调整文本提示或阈值设置。"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:156
+msgid "Debug: Copied mask to {0}"
+msgstr "调试：已将掩码复制到 {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:158
+msgid "Could not copy mask to debug directory: {0}"
+msgstr "无法将掩码复制到调试目录：{0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:163
+msgid "Successfully created selection from mask"
+msgstr "已成功从掩码创建选区"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:167
+msgid "Selection Creation Failed"
+msgstr "选择创建失败"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:168
+msgid ""
+"Could not create selection from mask:\n"
+"{0}\n"
+"\n"
+"The mask file was generated but GIMP could not convert it to a selection.\n"
+"Please check the debug/masks directory for the generated mask."
+msgstr ""
+"无法从蒙版创建选区：\n"
+"{0}\n"
+"\n"
+"已生成蒙版文件，但 GIMP 无法将其转换为选区。\n"
+"请检查 debug/masks 目录以获取生成的蒙版。"
+
+#: src\thm_gimp_toolset\plugin\prompt_history_store.py:63
+msgid "Failed to read prompt history: {0}"
+msgstr "读取提示历史失败：{0}"
+
+#: src\thm_gimp_toolset\plugin\prompt_history_store.py:84
+msgid "Failed to save prompt history: {0}"
+msgstr "保存提示历史失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:35
+msgid "Select by Text Prompt..."
+msgstr "按文本选择..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:41
+msgid "Remove Background..."
+msgstr "删除背景..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:47
+msgid "Super Resolution / Upscale..."
+msgstr "超级分辨率 / 放大..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:53
+msgid "Randomize Filters..."
+msgstr "随机筛选..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:61
+msgid "do_query_procedures() called, returning {0} procedures: {1}"
+msgstr "do_query_procedures() 被调用，返回 {0} 个过程：{1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:73
+msgid "do_create_procedure() called with name: {0}"
+msgstr "do_create_procedure() 使用名称 {0} 调用"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:75
+msgid "Unknown procedure name requested: {0}"
+msgstr "请求的未知过程名称: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:79
+msgid "Creating procedure for tool: {0} (module: {1}, class: {2})"
+msgstr "正在创建工具的过程：{0}（模块：{1}，类：{2}）"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:96
+msgid "Setting menu path: {0}"
+msgstr "设置菜单路径：{0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:102
+msgid "Could not register arguments for '{0}': {1}"
+msgstr "无法为“{0}”注册参数：{1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:105
+msgid "{0} tool"
+msgstr "{0} 工具"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:106
+msgid "Part of THM GIMP Toolset"
+msgstr "THM GIMP 工具集的一部分"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:111
+msgid "Successfully created procedure '{0}' with menu path: {1}"
+msgstr "已成功创建过程‘{0}’，菜单路径：{1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:117
+msgid "Loading {0} from {1}"
+msgstr "正在从 {1} 加载 {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:162
+msgid "tool_runner() called for tool: {0}, run_mode: {1}"
+msgstr "tool_runner() 被调用，工具：{0}，运行模式：{1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:169
+msgid "Instantiating {0}"
+msgstr "实例化 {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:171
+msgid "Running tool: {0}"
+msgstr "运行工具：{0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:183
+msgid "Error running tool {0}: {1}"
+msgstr "运行工具 {0} 出错: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:184
+msgid "Error in {0}: {1}"
+msgstr "错误 {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:77
+msgid ""
+"Could not find Python executable. Please set GIMP_TOOLSET_PYTHON environment"
+" variable or ensure venv is set up."
+msgstr "未找到 Python 可执行文件。请设置 GIMP_TOOLSET_PYTHON 环境变量或确保已配置 venv。"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:92
+msgid "Running subprocess: {0}"
+msgstr "正在运行子进程：{0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:105
+msgid "Subprocess stdout: {0}"
+msgstr "子进程 stdout：{0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:107
+msgid "Subprocess stderr: {0}"
+msgstr "子进程 stderr: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:111
+msgid "Subprocess failed with code {0}: {1}"
+msgstr "子进程失败，代码 {0}：{1}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:115
+msgid "Subprocess failed with code {0}"
+msgstr "子进程失败，错误代码 {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:129
+msgid "Worker reported success but exited with code {0}; using its outputs"
+msgstr "Worker 报告成功但以代码 {0} 退出；使用其输出"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:134
+msgid "Unknown error"
+msgstr "未知错误"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:144
+msgid "Output file not found: {0} (type: {1})"
+msgstr "未找到输出文件: {0}（类型: {1}）"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:147
+msgid "Output '{0}' is a list with {1} items"
+msgstr "输出 ‘{0}’ 是一个包含 {1} 项的列表"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:149
+msgid "Output '{0}' is {1} (not a file path)"
+msgstr "输出‘{0}’是{1}（不是文件路径）"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:154
+msgid "Tool '{0}' timed out after {1:g} seconds"
+msgstr "工具“{0}”在 {1:g} 秒后超时"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:156
+msgid "Failed to parse subprocess output: {0}"
+msgstr "解析子进程输出失败: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:157
+msgid "stdout: {0}"
+msgstr "stdout: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:158
+msgid "Failed to parse tool output: {0}"
+msgstr "解析工具输出失败：{0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:160
+msgid "Subprocess error: {0}"
+msgstr "子进程错误: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:161
+msgid "Failed to run tool '{0}': {1}"
+msgstr "运行工具“{0}”失败：{1}"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:156
+#: src\thm_gimp_toolset\tools\super_resolution.py:144
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:95
+msgid "Failed to load image: {0}"
+msgstr "加载图片失败: {0}"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:160
+#: src\thm_gimp_toolset\tools\super_resolution.py:148
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:99
+msgid "Invalid image dimensions"
+msgstr "图像尺寸无效"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:218
+#: src\thm_gimp_toolset\tools\super_resolution.py:182
+msgid "No output image path in results"
+msgstr "结果中没有输出图像路径"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:221
+#: src\thm_gimp_toolset\tools\super_resolution.py:185
+msgid "Output image file not found: {0}"
+msgstr "未找到输出图像文件: {0}"
+
+#: src\thm_gimp_toolset\tools\background_remove_worker.py:44
+msgid "Invalid background colour {0!r}; use hex such as #FFFFFF"
+msgstr "无效的背景颜色 {0!r}；请使用十六进制，例如 #FFFFFF"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:40
+msgid "AI processing failed"
+msgstr "AI处理失败"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:118
+msgid "{0}.run() called - run_mode: {1}, n_drawables: {2}"
+msgstr "{0}.run() 已调用 - run_mode: {1}, n_drawables: {2}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:122
+msgid "{0}: Showing interactive dialog"
+msgstr "{0}：显示交互式对话框"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:127
+msgid "{0}: User cancelled dialog"
+msgstr "{0}: 用户已取消对话框"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:131
+msgid "{0}: Dialog returned parameters: {1}"
+msgstr "{0}：对话框返回参数：{1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:135
+msgid "{0}: Non-interactive mode, parsing args"
+msgstr "{0}: 非交互模式，解析参数"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:140
+msgid "{0}: Invalid inputs - image: {1}, n_drawables: {2}"
+msgstr "{0}：无效输入 - 图像: {1}, n_drawables: {2}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:142
+msgid "Invalid image or drawable"
+msgstr "无效的图像或 drawable"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:175
+msgid "{0}: Tool execution completed successfully"
+msgstr "{0}: 工具执行成功完成"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:189
+msgid "{0}: Created temporary directory: {1}"
+msgstr "{0}：已创建临时目录：{1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:191
+msgid "{0}: Saving layer to temporary file"
+msgstr "{0}: 正在将图层保存到临时文件"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:195
+msgid "{0}: Layer saved to: {1}"
+msgstr "{0}: 图层已保存至: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:199
+msgid "Failed to create temporary image file"
+msgstr "创建临时图像文件失败"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:205
+msgid ""
+"Failed to save layer: The saved image appears to be blank. This may indicate"
+" an issue with layer copying or export."
+msgstr "保存图层失败：保存的图像似乎为空白。这可能表明图层复制或导出出现问题。"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:221
+msgid "Debug: Copied input image to {0}"
+msgstr "调试：已将输入图像复制到 {0}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:223
+msgid "Could not copy input image to debug directory: {0}"
+msgstr "无法将输入图像复制到调试目录: {0}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:226
+msgid "{0}: Starting AI processing with parameters: {1}"
+msgstr "{0}：使用参数 {1} 开始AI处理"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:239
+msgid "{0}: Processing complete, output files: {1}"
+msgstr "{0}: 处理完成，输出文件：{1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:243
+msgid "Processing returned no results"
+msgstr "处理未返回结果"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:246
+msgid "Processing returned invalid result format"
+msgstr "处理返回了无效的结果格式"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:249
+msgid "{0}: Loading results back into GIMP"
+msgstr "{0}: 正在将结果加载回 GIMP"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:251
+msgid "{0}: Successfully loaded results into GIMP"
+msgstr "{0}：已成功将结果加载到 GIMP"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:272
+msgid "Failed to save layer to temporary file: {0}"
+msgstr "未能将图层保存到临时文件: {0}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:290
+msgid "No output files to load"
+msgstr "没有可加载的输出文件"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:309
+msgid "No config value for '{0}', using the default: {1}"
+msgstr "没有'{0}'的配置值，使用默认值：{1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:324
+msgid "Could not store '{0}' in the procedure config: {1}"
+msgstr "无法在过程配置中存储 “{0}”：{1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:335
+msgid "Error"
+msgstr "错误"
+
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:170
+msgid "short_side must be at least 1, got {0}"
+msgstr "short_side 必须至少为 1，得到 {0}"
+
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:177
+msgid "catalogue is empty"
+msgstr "目录为空"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:50
+msgid "Invalid model name: {0}"
+msgstr "模型名称无效: {0}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:55
+msgid "Model '{0}' was previously loaded but is None"
+msgstr "模型 “{0}” 已经加载过，但为 None"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:65
+msgid "Unsupported model: {0}. Available models: {1}"
+msgstr "不支持的模型：{0}。可用模型：{1}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:70
+msgid "Model '{0}' loaded but returned None"
+msgstr "模型 '{0}' 已加载，但返回了 None"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:85
+msgid "CLIP-SAM dependencies are not installed: {0}"
+msgstr "CLIP-SAM 依赖未安装：{0}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:87
+msgid "Failed to load CLIP-SAM model: {0}"
+msgstr "加载 CLIP‑SAM 模型失败: {0}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:69
+msgid ""
+"CLIP-SAM needs torch, open_clip and mobile_sam. MobileSAM is not on PyPI; "
+"install it with: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+msgstr ""
+"CLIP-SAM 需要 torch、open_clip 和 mobile_sam。MobileSAM 不在 PyPI 上；使用以下方式安装：pip "
+"install git+https://github.com/ChaoningZhang/MobileSAM.git"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:130
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:83
+msgid "Unknown mask decoder {0!r}; choose one of {1}"
+msgstr "未知的面具解码器 {0!r}；请选择以下之一 {1}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:135
+msgid "Mask decoder {0!r} needs the {1!r} package ({2}): {3}"
+msgstr "掩码解码器 {0!r} 需要 {1!r} 包（{2}）：{3}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:146
+msgid "Failed to load {0} checkpoint from {1}: {2}"
+msgstr "未能从 {1} 加载 {0} 检查点：{2}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:312
+msgid "segment_with_boxes needs at least one box"
+msgstr "segment_with_boxes 至少需要一个盒子"
+
+#: src\thm_gimp_toolset\tools\models\owlv2_detector.py:41
+msgid "OWLv2 needs torch and transformers 4.35 or newer: {0}"
+msgstr "OWLv2 需要 Torch 和 Transformers 4.35 或更高版本: {0}"
+
+#: src\thm_gimp_toolset\tools\models\owlv2_detector.py:48
+msgid "Failed to load OWLv2 ({0}) into {1}: {2}"
+msgstr "加载 OWLv2 ({0}) 到 {1} 失败: {2}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:38
+msgid "Unknown removal method {0!r}; choose one of {1}"
+msgstr "未知的删除方法 {0!r}；请从 {1} 中选择一个"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:67
+msgid ""
+"Background removal dependencies are not installed: {0}. It needs rembg plus "
+"onnxruntime (CPU) or onnxruntime-gpu."
+msgstr "背景移除依赖未安装：{0}。需要 rembg 加上 onnxruntime（CPU）或 onnxruntime-gpu。"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:71
+msgid "Background removal dependencies are installed but failed to load: {0}"
+msgstr "已安装背景移除依赖项，但加载失败：{0}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:78
+msgid "Failed to load background removal model {0!r} from {1}: {2}"
+msgstr "未能从 {1} 加载背景移除模型 {0!r}: {2}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:81
+msgid "Loaded rembg model {0} (CPU only)"
+msgstr "已加载 rembg 模型 {0}（仅 CPU）"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:83
+msgid "Loaded rembg model {0}"
+msgstr "已加载 rembg 模型 {0}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:103
+msgid ""
+"torch not importable ({0}); onnxruntime-gpu has to find CUDA and cuDNN "
+"itself"
+msgstr "torch 无法导入 ({0})；onnxruntime-gpu 必须自行寻找 CUDA 和 cuDNN"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:124
+msgid ""
+"GPU background removal failed; running on the CPU instead. GPU error: {0}"
+msgstr "GPU 背景去除失败，改用 CPU。GPU 错误：{0}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:60
+msgid "{0} not found"
+msgstr "{0} 未找到"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:64
+msgid "{0} is not valid JSON: {1}"
+msgstr "{0} 不是有效的 JSON: {1}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:66
+msgid "{0} must be a non-empty list of cases"
+msgstr "{0} 必须是非空的案例列表"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:71
+msgid "case {0} in {1} is missing {2}"
+msgstr "案例{0}在{1}中缺少{2}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:75
+msgid "case {0}: {1} not found"
+msgstr "案例 {0}：{1} 未找到"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:158
+msgid "mask is {0}, truth is {1}"
+msgstr "面具是{0}，真相是{1}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "IoU"
+msgstr "IoU"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "case"
+msgstr "案例"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "edge F"
+msgstr "边缘 F"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "sec"
+msgstr "秒"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "variant"
+msgstr "变体"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "errors"
+msgstr "错误"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean IoU"
+msgstr "平均 IoU"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean edge F"
+msgstr "平均边缘 F"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean sec"
+msgstr "平均秒"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:34
+msgid "Mask cannot be None"
+msgstr "掩码不能为 None"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:37
+msgid "Mask cannot be empty"
+msgstr "掩码不能为空"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:40
+msgid "Mask must be 2D array, got shape {0}"
+msgstr "掩码必须是 2D 数组，形状为 {0}"
+
+#: src\thm_gimp_toolset\tools\super_resolution.py:191
+msgid "Failed to load upscaled image as layer"
+msgstr "未能将放大图像加载为图层"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:79
+msgid "Unknown prompt mode {0!r}; choose one of {1}"
+msgstr "未知的提示模式 {0!r}；请选择 {1} 中的一个"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:89
+msgid "Text prompt cannot be empty"
+msgstr "文本提示不能为空"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:106
+msgid "Invalid model name '{0}': {1}"
+msgstr "无效的模型名称‘{0}’: {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:108
+msgid "Failed to load model '{0}': {1}"
+msgstr "加载模型 '{0}' 失败：{1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:114
+msgid "Object detection failed: {0}"
+msgstr "对象检测失败：{0}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:115
+msgid "OWLv2 boxes for {0!r}: {1}"
+msgstr "OWLv2 箱子（{0!r}）: {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:122
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:129
+msgid "Segmentation failed: {0}"
+msgstr "分段失败：{0}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:133
+msgid "Model returned None mask"
+msgstr "模型返回了 None 掩码"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:135
+msgid "Model returned empty mask"
+msgstr "模型返回了空掩码"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:142
+msgid "Failed to convert mask to polygons: {0}"
+msgstr "无法将掩码转换为多边形：{0}"
+
+#: src\thm_gimp_toolset\tools\text_select.py:147
+#: src\thm_gimp_toolset\tools\text_select_worker.py:60
+msgid "Failed to create selection from prompt: {0}"
+msgstr "无法从提示创建选择: {0}"
+
+#: src\thm_gimp_toolset\tools\text_select.py:151
+#: src\thm_gimp_toolset\tools\text_select_worker.py:64
+msgid "Segmentation returned invalid result"
+msgstr "分段返回了无效的结果"
+
+#: src\thm_gimp_toolset\tools\text_select.py:160
+#: src\thm_gimp_toolset\tools\text_select_worker.py:71
+msgid "Received empty or invalid mask"
+msgstr "收到空的或无效的掩码"
+
+#: src\thm_gimp_toolset\tools\text_select.py:224
+msgid "Failed to create selection from results"
+msgstr "无法从结果中创建选择"
+
+#: src\thm_gimp_toolset\tools\text_select_worker.py:90
+msgid "Refine edges skipped: threshold 0 keeps a soft mask"
+msgstr "细化边缘已跳过：阈值 0 保持软蒙版"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:56
+msgid "{0} must be true or false, got {1!r}"
+msgstr "{0} 必须为 true 或 false，得到 {1!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:60
+msgid "{0} must be one of {1}, got {2!r}"
+msgstr "{0} 必须是 {1} 之一，得到 {2!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:66
+msgid "{0} must be {1}, got {2!r}"
+msgstr "{0} 必须是 {1}，得到 {2!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:69
+msgid "{0} must be between {1} and {2}, got {3}"
+msgstr "{0}必须在{1}和{2}之间，得到{3}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:76
+msgid "Describe what to select"
+msgstr "描述要选择的内容"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:76
+msgid "Text Prompt"
+msgstr "文本提示"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:77
+msgid "Confidence Threshold"
+msgstr "置信阈值"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:77
+msgid "Minimum confidence score"
+msgstr "最低置信分数"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:79
+msgid "Refine edges"
+msgstr "细化边缘"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:80
+msgid ""
+"Remove speckle and small stray regions, fill small holes, and smooth the "
+"outline"
+msgstr "去除噪点和小的散点区域，填补小孔洞，并平滑轮廓"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:81
+msgid "Object Finder"
+msgstr "对象查找器"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:82
+msgid ""
+"clip-points: CLIP picks image patches as SAM points. owlv2-boxes: OWLv2 "
+"finds the object's box, which gives SAM its extent and reports when nothing "
+"matches"
+msgstr ""
+"clip-points：CLIP 将图像块选为 SAM 点。owlv2-boxes：OWLv2 找到对象的框，提供给 SAM 其范围，并在无匹配时报告"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:85
+msgid "Detection Threshold"
+msgstr "检测阈值"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:86
+msgid ""
+"owlv2-boxes only: minimum OWLv2 score for a box; lower finds more, including"
+" wrong objects"
+msgstr "仅限 oWLV2‑box：盒子的最低 OWLv2 分数；分数越低发现的越多，包括错误对象"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:88
+msgid "Mask Model"
+msgstr "蒙版模型"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:89
+msgid ""
+"mobile-sam: fast. hq-sam-*: HQ-SAM, trained for finer boundaries; tiny is "
+"about as fast as mobile-sam, vit-b/l/h are larger and slower (use a GPU; "
+"first use downloads the weights)"
+msgstr ""
+"mobile-sam：快速。hq-sam-*: HQ-SAM，针对更细的边界进行训练；tiny 与 mobile-sam 的速度相当，vit-b/l/h"
+" 更大更慢（使用 GPU；首次使用时会下载权重）"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:94
+msgid "Removal Method"
+msgstr "移除方式"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:95
+msgid ""
+"auto uses isnet-general-use; birefnet-general has the best edges but is "
+"slowest"
+msgstr "auto 使用 isnet-general-use；birefnet-general 具有最佳边缘，但是最慢的"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:97
+msgid "Replace with color"
+msgstr "替换为颜色"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:98
+msgid "Replace background with solid color instead of transparency"
+msgstr "将背景替换为实色而非透明"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:99
+msgid "Background Color"
+msgstr "背景颜色"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:100
+msgid "Color to use if replacing background (hex format)"
+msgstr "替换背景时使用的颜色（十六进制格式）"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:101
+msgid "Amount of edge smoothing to apply"
+msgstr "要应用的边缘平滑量"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:101
+msgid "Edge Smoothing"
+msgstr "边缘平滑"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:105
+msgid "How much to upscale the image"
+msgstr "要将图像放大多少"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:105
+msgid "Scale Factor"
+msgstr "缩放因子"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:107
+msgid "Model"
+msgstr "模型"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:108
+msgid ""
+"auto picks the 2x model up to 2x and the 4x model above; bicubic uses no "
+"model"
+msgstr "自动在2倍以内选择2倍模型，超过时选择4倍模型；双三次不使用模型"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:112
+msgid "Intensity"
+msgstr "强度"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:113
+msgid "Strength of every filter; lower values stay closer to the original"
+msgstr "每个滤镜的强度；数值越低越接近原图"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:115
+msgid "Seed"
+msgstr "种子"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:116
+msgid ""
+"0 picks a new random seed; the seed used is shown in the new layer's name"
+msgstr "0 生成一个新的随机种子；使用的种子会显示在新图层的名称中"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:118
+msgid "New Layer"
+msgstr "新建图层"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:119
+msgid "Apply to a copy of the layer, leaving the original untouched"
+msgstr "应用于图层的副本，保持原始图层不变"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:120
+msgid "Merge Filters"
+msgstr "合并筛选"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:121
+msgid "Bake the filters into the pixels instead of keeping them editable"
+msgstr "将滤镜烘焙到像素中，而不是保持可编辑"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:59
+msgid "Unknown upscaling model {0!r}; choose one of {1}"
+msgstr "未知的上采样模型 {0!r}；请选择 {1} 中的一个"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:86
+msgid "Downloading {0} to {1}"
+msgstr "正在下载 {0} 到 {1}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:92
+msgid "Download complete: {0}"
+msgstr "下载完成：{0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:118
+msgid "Upscaling dependencies are not installed: {0}"
+msgstr "未安装上采样依赖项: {0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:121
+msgid "Upscaling dependencies are installed but failed to load: {0}"
+msgstr "已安装放大依赖项，但加载失败：{0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:127
+msgid "Failed to load upscaling model from {0}: {1}"
+msgstr "未能从 {0} 加载放大模型：{1}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:129
+msgid "{0} is not an image-to-image model"
+msgstr "{0} 不是图像到图像模型"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:139
+msgid "Loaded {0} ({1}x) on {2} fp16"
+msgstr "已加载 {0}（{1}x）在 {2} fp16"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:141
+msgid "Loaded {0} ({1}x) on {2}"
+msgstr "已加载 {0}（{1}×）于 {2}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:184
+msgid "GPU out of memory; retrying with {0} px tiles"
+msgstr "GPU 内存不足；正在使用 {0} 像素瓦片重试"
+
+#: src\thm_gimp_toolset\utils\translations.py:76
+msgid "Switched locale to: {0}"
+msgstr "已切换语言至: {0}"

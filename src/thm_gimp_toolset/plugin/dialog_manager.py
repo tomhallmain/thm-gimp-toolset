@@ -7,6 +7,8 @@ across all tools in the toolset using GIMP's Gtk-based dialog API.
 
 from gi.repository import Gtk, GObject, Gimp
 
+from ..utils.translations import _
+
 # Ensure Gtk is initialized (GIMP usually does this, but be safe)
 if not Gtk.init_check()[0]:
     Gtk.init([])
@@ -47,8 +49,8 @@ class DialogManager:
         )
 
         # Add buttons
-        dialog.add_button("_Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("_OK", Gtk.ResponseType.OK)
+        dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("_OK"), Gtk.ResponseType.OK)
 
         # Get content area
         content_area = dialog.get_content_area()
@@ -273,8 +275,8 @@ class DialogManager:
             destroy_with_parent=True,
         )
 
-        dialog.add_button("_Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("_OK", Gtk.ResponseType.OK)
+        dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("_OK"), Gtk.ResponseType.OK)
 
         content_area = dialog.get_content_area()
         content_area.set_spacing(12)

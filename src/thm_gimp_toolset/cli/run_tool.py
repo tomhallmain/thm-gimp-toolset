@@ -30,6 +30,7 @@ from pathlib import Path
 
 from ..tools import tool_params
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("cli.run_tool")
 
@@ -59,6 +60,8 @@ sys.path.insert(0, {src!r})
 JOBS = json.loads({jobs!r})
 PARAMS = json.loads({params!r})
 MARKER = {marker!r}
+IMPORT_ERROR = {import_error!r}
+EXPORT_ERROR = {export_error!r}
 
 
 def emit(result):
@@ -71,7 +74,7 @@ try:
     from thm_gimp_toolset.plugin.gegl_randomize import randomize_filters
 except Exception:
     for job in JOBS:
-        emit({{"index": job["index"], "error": "Could not import the toolset in GIMP: " + traceback.format_exc()}})
+        emit({{"index": job["index"], "error": IMPORT_ERROR.format(traceback.format_exc())}})
     JOBS = []
 
 for job in JOBS:
@@ -90,7 +93,7 @@ for job in JOBS:
             merge_filters=True,
         )
         if not Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, image, Gio.File.new_for_path(job["output"]), None):
-            raise RuntimeError("GIMP could not export " + job["output"])
+            raise RuntimeError(EXPORT_ERROR.format(job["output"]))
         emit({{
             "index": job["index"],
             "outputs": {{"image": job["output"]}},
@@ -119,12 +122,12 @@ def parse_params(tool, pairs):
     for pair in pairs:
         key, separator, text = pair.partition("=")
         if not separator:
-            raise ValueError(f"--param needs KEY=VALUE, got {pair!r}")
+            raise ValueError(_("--param needs KEY=VALUE, got {0!r}").format(pair))
         if key in fixed:
-            raise ValueError(f"{key} is fixed to {fixed[key]} for scripted {tool} runs")
+            raise ValueError(_("{0} is fixed to {1} for scripted {2} runs").format(key, fixed[key], tool))
         if key not in table:
             known = ", ".join(sorted(set(table) - set(fixed)))
-            raise ValueError(f"unknown parameter {key!r} for {tool}; known: {known}")
+            raise ValueError(_("unknown parameter {0!r} for {1}; known: {2}").format(key, tool, known))
         params[key] = table[key].parse(text)
     return params
 
@@ -141,8 +144,7 @@ def check_unique_names(inputs):
     for path in inputs:
         stem = Path(path).stem.lower()
         if stem in seen:
-            raise ValueError(f"inputs {seen[stem]} and {path} share the name {Path(path).stem!r}; "
-                             "their outputs would overwrite each other")
+            raise ValueError(_("inputs {0} and {1} share the name {2!r}; their outputs would overwrite each other").format(seen[stem], path, Path(path).stem))
         seen[stem] = path
 
 
@@ -159,7 +161,7 @@ def find_gimp_console(explicit=None, environ=None):
     for source, value in (("--gimp", explicit), ("GIMP_CONSOLE", environ.get("GIMP_CONSOLE"))):
         if value:
             if not Path(value).is_file():
-                raise FileNotFoundError(f"{source} points at {value}, which does not exist")
+                raise FileNotFoundError(_("{0} points at {1}, which does not exist").format(source, value))
             return Path(value)
     program_files = environ.get("ProgramFiles")
     if program_files:
@@ -171,7 +173,7 @@ def find_gimp_console(explicit=None, environ=None):
         found = shutil.which(name)
         if found:
             return Path(found)
-    raise FileNotFoundError("Could not find gimp-console. Pass --gimp PATH or set GIMP_CONSOLE.")
+    raise FileNotFoundError(_("Could not find gimp-console. Pass --gimp PATH or set GIMP_CONSOLE."))
 
 
 def console_version(path):
@@ -191,12 +193,12 @@ def run_worker_tool(tool, inputs, params, output_dir):
     for path in inputs:
         try:
             if not Path(path).is_file():
-                raise FileNotFoundError(f"input not found: {path}")
+                raise FileNotFoundError(_("input not found: {0}").format(path))
             with tempfile.TemporaryDirectory() as work_dir:
                 outputs = process(str(path), dict(params), work_dir)
                 results.append({"input": str(path), "outputs": _collect_outputs(outputs, path, tool, output_dir)})
         except Exception as e:
-            logger.error(f"{tool} failed on {path}: {e}", exc_info=True)
+            logger.error(_("{0} failed on {1}: {2}").format(tool, path, e), exc_info=True)
             results.append({"input": str(path), "error": f"{type(e).__name__}: {e}"})
     return results
 
@@ -231,8 +233,8 @@ def check_output_files(result):
     ]
     if not missing:
         return result
-    logger.error(f"{result['input']}: reported output files are missing: {missing}")
-    return {"input": result["input"], "error": f"output file missing after the run: {', '.join(missing)}"}
+    logger.error(_("{0}: reported output files are missing: {1}").format(result['input'], missing))
+    return {"input": result["input"], "error": _("output file missing after the run: {0}").format(", ".join(missing))}
 
 
 def _looks_like_output_file(value):
@@ -240,9 +242,15 @@ def _looks_like_output_file(value):
 
 
 def build_gimp_batch(jobs, params):
-    """Python source for ``python-fu-eval``: randomize and export each job."""
+    """
+    Python source for ``python-fu-eval``: randomize and export each job.
+    Its messages are translated here, since gettext extraction does not
+    look inside the generated source.
+    """
     return _RANDOMIZE_BATCH.format(
-        src=str(SRC_DIR), jobs=json.dumps(jobs), params=json.dumps(params), marker=RESULT_MARKER
+        src=str(SRC_DIR), jobs=json.dumps(jobs), params=json.dumps(params), marker=RESULT_MARKER,
+        import_error=_("Could not import the toolset in GIMP: {0}"),
+        export_error=_("GIMP could not export {0}"),
     )
 
 
@@ -266,7 +274,7 @@ def parse_result_lines(text, key="index"):
             result = json.loads(line[len(RESULT_MARKER):])
             results[result.pop(key)] = result
         except (ValueError, KeyError, AttributeError) as e:
-            logger.warning(f"Ignoring malformed result line {line!r}: {e}")
+            logger.warning(_("Ignoring malformed result line {0!r}: {1}").format(line, e))
     return results
 
 
@@ -279,14 +287,14 @@ def run_gimp_tool(tool, inputs, params, output_dir, gimp, timeout=None):
             output = Path(output_dir).resolve() / output_name(path, tool, "image", Path(path).suffix)
             jobs.append({"index": index, "input": str(Path(path).resolve()), "output": str(output)})
         else:
-            results[index] = {"input": str(path), "error": f"FileNotFoundError: input not found: {path}"}
+            results[index] = {"input": str(path), "error": "FileNotFoundError: " + _("input not found: {0}").format(path)}
     if jobs:
         for index, result in _run_gimp_batch(jobs, params, gimp, timeout).items():
             results[index] = {"input": str(inputs[index]), **result}
     # Errors from inside GIMP are otherwise only in the JSON lines.
     for result in results:
         if "error" in result:
-            logger.error(f"{tool} failed on {result['input']}: {result['error']}")
+            logger.error(_("{0} failed on {1}: {2}").format(tool, result['input'], result['error']))
     return results
 
 
@@ -304,7 +312,7 @@ def run_gimp_script(source, gimp, timeout=None):
         batch_path = Path(work_dir) / "thm_gimp_batch.py"
         batch_path.write_text(source, encoding="utf-8")
         command = gimp_command(gimp, batch_path)
-        logger.info(f"Running {command}")
+        logger.info(_("Running {0}").format(command))
         return subprocess.run(
             command, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout, env=env,
@@ -316,22 +324,22 @@ def _run_gimp_batch(jobs, params, gimp, timeout):
     try:
         completed = run_gimp_script(build_gimp_batch(jobs, params), gimp, timeout)
     except subprocess.TimeoutExpired:
-        return {job["index"]: {"error": f"GIMP did not finish within {timeout} s"} for job in jobs}
+        error = _("GIMP did not finish within {0} s").format(timeout)
+        return {job["index"]: {"error": error} for job in jobs}
     parsed = parse_result_lines(completed.stdout)
     missing = [job["index"] for job in jobs if job["index"] not in parsed]
     if missing:
-        logger.error(f"GIMP exited with code {completed.returncode} and returned no result for "
-                     f"{len(missing)} input(s).\nstdout:\n{completed.stdout}\nstderr:\n{completed.stderr}")
+        logger.error(_("GIMP exited with code {0} and returned no result for {1} input(s).\nstdout:\n{2}\nstderr:\n{3}").format(completed.returncode, len(missing), completed.stdout, completed.stderr))
     for index in missing:
-        parsed[index] = {"error": f"GIMP returned no result (exit code {completed.returncode}); see the log"}
+        parsed[index] = {"error": _("GIMP returned no result (exit code {0}); see the log").format(completed.returncode)}
     return parsed
 
 
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="run_tool.py",
-        description="Run a THM GIMP Toolset tool on image files, without the GIMP UI.",
-        epilog=(
+        description=_("Run a THM GIMP Toolset tool on image files, without the GIMP UI."),
+        epilog=_(
             "Worker tools run in this process: text-select, remove-background and "
             "super-resolution. "
             "randomize-filters runs in gimp-console (GIMP 3.2+); seed=0 picks a fresh "
@@ -342,9 +350,9 @@ def build_parser():
     parser.add_argument("inputs", nargs="+", type=Path, metavar="INPUT")
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
-                        help="tool parameter, repeatable (e.g. intensity=0.5)")
-    parser.add_argument("--gimp", help="path to gimp-console (GIMP tools only)")
-    parser.add_argument("--timeout", type=float, help="seconds to wait for gimp-console (default: no limit)")
+                        help=_("tool parameter, repeatable (e.g. intensity=0.5)"))
+    parser.add_argument("--gimp", help=_("path to gimp-console (GIMP tools only)"))
+    parser.add_argument("--timeout", type=float, help=_("seconds to wait for gimp-console (default: no limit)"))
     return parser
 
 
@@ -363,8 +371,7 @@ def main(argv=None, stdout=None):
     required = MIN_GIMP_VERSION.get(args.tool)
     found = console_version(gimp) if gimp else None
     if required and found and found < required:
-        logger.warning(f"{gimp.name} looks like GIMP {found[0]}.{found[1]}; {args.tool} needs "
-                       f"GIMP {required[0]}.{required[1]}+ and will fail in it")
+        logger.warning(_("{0} looks like GIMP {1}.{2}; {3} needs GIMP {4}.{5}+ and will fail in it").format(gimp.name, found[0], found[1], args.tool, required[0], required[1]))
 
     # Only the JSON result lines go to stdout, whatever the tools print.
     saved_stdout, sys.stdout = sys.stdout, sys.stderr

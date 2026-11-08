@@ -15,6 +15,7 @@ from ..gimp_bridge import GimpBridge
 from ..dialog_manager import DialogManager
 from ..prompt_history_store import PromptHistoryStore
 from ...utils.logging_setup import get_logger
+from ...utils.translations import _
 
 logger = get_logger("plugin.gimp_tools.text_select_tool")
 
@@ -77,8 +78,8 @@ class TextSelectTool(BaseTool):
         # Keep default as empty string to avoid accidental selection confusion.
         properties[self.HISTORY_PARAM_NAME] = (
             "select",
-            "Prompt History",
-            "Select a previously used prompt (optional)",
+            _("Prompt History"),
+            _("Select a previously used prompt (optional)"),
             "",
             GObject.ParamFlags.READWRITE,
         )
@@ -88,7 +89,7 @@ class TextSelectTool(BaseTool):
         default_values[self.HISTORY_PARAM_NAME] = ""
 
         result = DialogManager.create_parameter_dialog(
-            title="Text Selection Tool",
+            title=_("Text Selection Tool"),
             properties=properties,
             default_values=default_values,
             select_options={self.HISTORY_PARAM_NAME: history_options, **tool_params.select_options("text-select")},
@@ -110,7 +111,7 @@ class TextSelectTool(BaseTool):
         try:
             history_store.record_request(result)
         except Exception as exc:
-            logger.warning("Failed to persist prompt history: %s", exc)
+            logger.warning(_("Failed to persist prompt history: {0}").format(exc))
 
         return result
     
@@ -129,12 +130,14 @@ class TextSelectTool(BaseTool):
         mask_path = output_files.get("mask")
         if not mask_path or not os.path.exists(mask_path):
             raise ToolUserError(
-                "No Selection Created",
-                "The tool processed the image but no mask file was generated.\n"
-                "This may happen if:\n"
-                "- The prompt didn't match anything in the image\n"
-                "- The mask was empty\n\n"
-                "Try adjusting your text prompt or threshold settings."
+                _("No Selection Created"),
+                _(
+                    "The tool processed the image but no mask file was generated.\n"
+                    "This may happen if:\n"
+                    "- The prompt didn't match anything in the image\n"
+                    "- The mask was empty\n\n"
+                    "Try adjusting your text prompt or threshold settings."
+                ),
             )
         
         # Copy mask to debug directory for inspection
@@ -150,20 +153,22 @@ class TextSelectTool(BaseTool):
             
             # Copy the mask file
             shutil.copy2(mask_path, debug_mask_path)
-            logger.info(f"Debug: Copied mask to {debug_mask_path}")
+            logger.info(_("Debug: Copied mask to {0}").format(debug_mask_path))
         except Exception as e:
-            logger.debug(f"Could not copy mask to debug directory: {e}")
+            logger.debug(_("Could not copy mask to debug directory: {0}").format(e))
         
         try:
             # Use the mask-based selection method
             GimpBridge.create_selection_from_mask(image, mask_path)
-            logger.info("Successfully created selection from mask")
+            logger.info(_("Successfully created selection from mask"))
         except Exception as e:
-            logger.error(f"Failed to create selection from mask: {e}", exc_info=True)
+            logger.error(_("Failed to create selection from mask: {0}").format(e), exc_info=True)
             raise ToolUserError(
-                "Selection Creation Failed",
-                f"Could not create selection from mask:\n{str(e)}\n\n"
-                "The mask file was generated but GIMP could not convert it to a selection.\n"
-                "Please check the debug/masks directory for the generated mask."
+                _("Selection Creation Failed"),
+                _(
+                    "Could not create selection from mask:\n{0}\n\n"
+                    "The mask file was generated but GIMP could not convert it to a selection.\n"
+                    "Please check the debug/masks directory for the generated mask."
+                ).format(e),
             ) from e
 

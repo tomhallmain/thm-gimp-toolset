@@ -8,6 +8,7 @@ torch and transformers are imported on first use.
 from pathlib import Path
 
 from ...utils.logging_setup import get_logger
+from ...utils.translations import _
 
 logger = get_logger("tools.models.owlv2_detector")
 
@@ -37,14 +38,14 @@ class OWLv2Detector:
             import torch
             from transformers import Owlv2ForObjectDetection, Owlv2Processor
         except ImportError as e:
-            raise RuntimeError(f"OWLv2 needs torch and transformers 4.35 or newer: {e}") from e
+            raise RuntimeError(_("OWLv2 needs torch and transformers 4.35 or newer: {0}").format(e)) from e
         self._device = "cuda" if torch.cuda.is_available() else "cpu"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         try:
             self._processor = Owlv2Processor.from_pretrained(MODEL_ID, cache_dir=str(self.cache_dir))
             model = Owlv2ForObjectDetection.from_pretrained(MODEL_ID, cache_dir=str(self.cache_dir))
         except Exception as e:
-            raise RuntimeError(f"Failed to load OWLv2 ({MODEL_ID}) into {self.cache_dir}: {e}") from e
+            raise RuntimeError(_("Failed to load OWLv2 ({0}) into {1}: {2}").format(MODEL_ID, self.cache_dir, e)) from e
         self._model = model.to(self._device).eval()
         logger.info(f"Loaded OWLv2 on {self._device}")
         return self._processor, self._model

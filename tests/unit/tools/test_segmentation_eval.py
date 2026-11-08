@@ -1,15 +1,17 @@
 """Unit tests for the text-select evaluation: metrics, case loading, and the run loop with a fake worker."""
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from tests.helpers import box_mask
+from tests.helpers import box_mask, format_pattern
 from thm_gimp_toolset.tools import segmentation_eval
 from thm_gimp_toolset.tools.segmentation_eval import boundary_f_score, iou
+from thm_gimp_toolset.utils.translations import _
 
 SHAPE = (60, 80)
 
@@ -81,22 +83,25 @@ def test_load_cases(cases_dir):
 
 
 @pytest.mark.parametrize(
-    "listing, message",
+    "listing, pattern",
     [
-        (None, "not found"),
-        ("not json", "not valid JSON"),
-        ("[]", "non-empty list"),
-        ('[{"image": "dog.png"}]', "missing ['mask', 'prompt']"),
-        ('[{"image": "gone.png", "mask": "dog.mask.png", "prompt": "a dog"}]', "gone.png not found"),
+        (None, lambda folder: re.escape(_("{0} not found").format(folder / "cases.json"))),
+        ("not json", lambda folder: format_pattern(_("{0} is not valid JSON: {1}"))),
+        ("[]", lambda folder: re.escape(_("{0} must be a non-empty list of cases").format(folder / "cases.json"))),
+        ('[{"image": "dog.png"}]', lambda folder: re.escape(
+            _("case {0} in {1} is missing {2}").format(1, folder / "cases.json", ["mask", "prompt"])
+        )),
+        ('[{"image": "gone.png", "mask": "dog.mask.png", "prompt": "a dog"}]',
+         lambda folder: re.escape(_("case {0}: {1} not found").format(1, folder / "gone.png"))),
     ],
 )
-def test_bad_case_folders_are_rejected(cases_dir, listing, message):
+def test_bad_case_folders_are_rejected(cases_dir, listing, pattern):
     if listing is None:
         (cases_dir / "cases.json").unlink()
     else:
         (cases_dir / "cases.json").write_text(listing)
 
-    with pytest.raises(ValueError, match=message.replace("[", r"\[").replace("]", r"\]")):
+    with pytest.raises(ValueError, match=pattern(cases_dir)):
         segmentation_eval.load_cases(cases_dir)
 
 
@@ -163,4 +168,4 @@ def test_summary_and_table(cases_dir):
 
     assert summary["a"] == {"iou": 0.75, "boundary_f": 0.5, "seconds": 3.0, "errors": 1}
     assert summary["b"]["errors"] == 0
-    assert "boom" in table and "mean IoU" in table
+    assert "boom" in table and _("mean IoU") in table

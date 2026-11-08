@@ -9,6 +9,7 @@ import os
 from gi.repository import GObject
 
 from .base_tool import BaseTool
+from ..utils.translations import _
 # Note: text_prompt_tool imports are done inside process() method
 # to avoid loading heavy dependencies in GIMP's Python process
 
@@ -143,11 +144,11 @@ class TextSelectTool(BaseTool):
         try:
             result = create_selection_from_prompt(image_path, text_prompt)
         except Exception as e:
-            raise RuntimeError(f"Failed to create selection from prompt: {e}") from e
+            raise RuntimeError(_("Failed to create selection from prompt: {0}").format(e)) from e
 
         # Validate result
         if not result or "mask" not in result:
-            raise RuntimeError("Segmentation returned invalid result")
+            raise RuntimeError(_("Segmentation returned invalid result"))
 
         # Apply threshold if needed
         mask = result["mask"]
@@ -156,7 +157,7 @@ class TextSelectTool(BaseTool):
 
         # Validate mask
         if mask is None or mask.size == 0:
-            raise RuntimeError("Received empty or invalid mask")
+            raise RuntimeError(_("Received empty or invalid mask"))
 
         if threshold > 0.0:
             # Apply threshold to mask (assuming mask is normalized 0-1)
@@ -220,5 +221,5 @@ class TextSelectTool(BaseTool):
             "- No contour libraries are available\n\n"
             "Try adjusting your text prompt or threshold settings."
         )
-        raise RuntimeError("Failed to create selection from results")
+        raise RuntimeError(_("Failed to create selection from results"))
 

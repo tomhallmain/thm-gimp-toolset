@@ -23,14 +23,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from thm_gimp_toolset.cli import gegl_check  # noqa: E402
 from thm_gimp_toolset.cli.run_tool import find_gimp_console  # noqa: E402
+from thm_gimp_toolset.utils.translations import _  # noqa: E402
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=_(
+        "Check the GIMP/GEGL API that Randomize Filters relies on, in a headless "
+        "gimp-console (GIMP 3.2+). Applies each catalogue operation on its own and "
+        "writes the results to --output-dir for a visual check, plus report.json. "
+        "Exits 0 when every check passes."
+    ))
     parser.add_argument("--output-dir", required=True, type=Path)
-    parser.add_argument("--input", type=Path, help="image to filter (default: a generated test image)")
-    parser.add_argument("--gimp", help="path to gimp-console (default: GIMP_CONSOLE or the installed GIMP)")
-    parser.add_argument("--timeout", type=float, default=600, help="seconds to wait for gimp-console")
+    parser.add_argument("--input", type=Path, help=_("image to filter (default: a generated test image)"))
+    parser.add_argument("--gimp", help=_("path to gimp-console (default: GIMP_CONSOLE or the installed GIMP)"))
+    parser.add_argument("--timeout", type=float, default=600, help=_("seconds to wait for gimp-console"))
     args = parser.parse_args()
 
     try:
@@ -43,15 +49,15 @@ def main():
     try:
         results, completed = gegl_check.run_checks(source, args.output_dir, gimp, args.timeout)
     except subprocess.TimeoutExpired:
-        print(f"gimp-console did not finish within {args.timeout} s", file=sys.stderr)
+        print(_("gimp-console did not finish within {0} s").format(args.timeout), file=sys.stderr)
         return 1
 
     found = gegl_check.problems(results) + gegl_check.pixel_problems(source, results)
     (args.output_dir / "report.json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
     print(gegl_check.format_report(results, found))
     if found and not results:
-        print(f"\ngimp-console exit code {completed.returncode}\nstdout:\n{completed.stdout}\n"
-              f"stderr:\n{completed.stderr}", file=sys.stderr)
+        print("\n" + _("gimp-console exit code {0}").format(completed.returncode), file=sys.stderr)
+        print("stdout:\n{0}\nstderr:\n{1}".format(completed.stdout, completed.stderr), file=sys.stderr)
     return 1 if found else 0
 
 

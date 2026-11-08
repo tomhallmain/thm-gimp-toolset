@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .text_prompt_tool import CLIP_POINTS, OWLV2_BOXES
+from ..utils.translations import _
 
 # Edge pixels within this many pixels of the true edge count as correct.
 BOUNDARY_TOLERANCE = 2
@@ -56,22 +57,22 @@ def load_cases(folder):
     folder = Path(folder)
     listing = folder / "cases.json"
     if not listing.is_file():
-        raise ValueError(f"{listing} not found")
+        raise ValueError(_("{0} not found").format(listing))
     try:
         entries = json.loads(listing.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        raise ValueError(f"{listing} is not valid JSON: {e}") from None
+        raise ValueError(_("{0} is not valid JSON: {1}").format(listing, e)) from None
     if not isinstance(entries, list) or not entries:
-        raise ValueError(f"{listing} must be a non-empty list of cases")
+        raise ValueError(_("{0} must be a non-empty list of cases").format(listing))
     cases = []
     for number, entry in enumerate(entries, 1):
         missing = {"image", "mask", "prompt"} - set(entry if isinstance(entry, dict) else {})
         if missing:
-            raise ValueError(f"case {number} in {listing} is missing {sorted(missing)}")
+            raise ValueError(_("case {0} in {1} is missing {2}").format(number, listing, sorted(missing)))
         image, mask = folder / entry["image"], folder / entry["mask"]
         for path in (image, mask):
             if not path.is_file():
-                raise ValueError(f"case {number}: {path} not found")
+                raise ValueError(_("case {0}: {1} not found").format(number, path))
         cases.append(Case(Path(entry["image"]).stem, image, mask, entry["prompt"]))
     return cases
 
@@ -154,7 +155,7 @@ def evaluate(cases, variants, run, masks_dir=None, base_parameters=None):
                     outputs = run(str(case.image), {**base, **parameters, "text-prompt": case.prompt}, work_dir)
                     predicted = load_mask(outputs["mask"]) if "mask" in outputs else np.zeros_like(truth)
                     if predicted.shape != truth.shape:
-                        raise ValueError(f"mask is {predicted.shape[::-1]}, truth is {truth.shape[::-1]}")
+                        raise ValueError(_("mask is {0}, truth is {1}").format(predicted.shape[::-1], truth.shape[::-1]))
                     row.update(iou=iou(predicted, truth), boundary_f=boundary_f_score(predicted, truth))
                     if masks_dir and "mask" in outputs:
                         destination = Path(masks_dir) / variant / f"{case.name}.png"
@@ -181,13 +182,15 @@ def summarize(rows):
 
 def format_table(rows):
     """Per-case scores, then the mean per variant, as aligned text."""
-    lines = [f"{'variant':<14} {'case':<24} {'IoU':>6} {'edge F':>7} {'sec':>6}"]
+    lines = ["{0:<14} {1:<24} {2:>6} {3:>7} {4:>6}".format(_("variant"), _("case"), _("IoU"), _("edge F"), _("sec"))]
     for row in rows:
         note = f"  {row['error']}" if "error" in row else ""
         lines.append(f"{row['variant']:<14} {row['case']:<24} {row['iou']:6.3f} {row['boundary_f']:7.3f} "
                      f"{row['seconds']:6.1f}{note}")
     lines.append("")
-    lines.append(f"{'variant':<14} {'mean IoU':>9} {'mean edge F':>12} {'mean sec':>9} {'errors':>7}")
+    lines.append("{0:<14} {1:>9} {2:>12} {3:>9} {4:>7}".format(
+        _("variant"), _("mean IoU"), _("mean edge F"), _("mean sec"), _("errors")
+    ))
     for variant, scores in summarize(rows).items():
         lines.append(f"{variant:<14} {scores['iou']:9.3f} {scores['boundary_f']:12.3f} "
                      f"{scores['seconds']:9.1f} {scores['errors']:7d}")

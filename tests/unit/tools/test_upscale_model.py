@@ -6,9 +6,10 @@ import urllib.request
 import numpy as np
 import pytest
 
-from tests.helpers import nearest_upscale_run
+from tests.helpers import format_pattern, nearest_upscale_run
 from thm_gimp_toolset.tools import upscale_model
 from thm_gimp_toolset.tools.upscale_model import Upscaler
+from thm_gimp_toolset.utils.translations import _
 
 
 @pytest.mark.parametrize(
@@ -100,7 +101,7 @@ def test_gpu_out_of_memory_retries_with_smaller_tiles(monkeypatch):
 
 def test_out_of_memory_gives_up_at_the_minimum_tile(monkeypatch):
     monkeypatch.setattr(upscale_model, "_empty_cuda_cache", lambda: None)
-    run, _ = _oom_below(1)
+    run, _sizes = _oom_below(1)
 
     with pytest.raises(RuntimeError, match="out of memory"):
         upscale_model.upscale(Upscaler(2, run, on_gpu=True), np.zeros((300, 300, 3), np.float32))
@@ -156,5 +157,5 @@ def test_missing_dependencies_raise_a_named_error(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "spandrel", None)
     monkeypatch.setattr(upscale_model, "_loaded", {})
 
-    with pytest.raises(RuntimeError, match="not installed"):
+    with pytest.raises(RuntimeError, match=format_pattern(_("Upscaling dependencies are not installed: {0}"))):
         upscale_model.load("realesrgan-x2plus", tmp_path)

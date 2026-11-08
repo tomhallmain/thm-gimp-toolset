@@ -1,0 +1,2055 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: 1.0\n"
+"POT-Creation-Date: 2026-11-07 19:36-0500\n"
+"PO-Revision-Date: 2026-11-07 19:36-0500\n"
+"Last-Translator: Translator Name <translator@example.com>\n"
+"Language-Team: de Team <<EMAIL>>\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: scripts\check_gegl_api.py:30
+msgid ""
+"Check the GIMP/GEGL API that Randomize Filters relies on, in a headless "
+"gimp-console (GIMP 3.2+). Applies each catalogue operation on its own and "
+"writes the results to --output-dir for a visual check, plus report.json. "
+"Exits 0 when every check passes."
+msgstr ""
+"Prüfe die GIMP/GEGL-API, von der Randomize Filters abhängt, in einer "
+"headless gimp-console (GIMP 3.2+). Führt jede Katalogoperation einzeln aus "
+"und schreibt die Ergebnisse nach --output-dir für eine visuelle Prüfung, "
+"zusätzlich report.json. Beendet mit 0, wenn alle Prüfungen bestanden sind."
+
+#: scripts\check_gegl_api.py:37
+msgid "image to filter (default: a generated test image)"
+msgstr "Bild zum Filtern (Standard: ein generiertes Testbild)"
+
+#: scripts\check_gegl_api.py:38
+msgid "path to gimp-console (default: GIMP_CONSOLE or the installed GIMP)"
+msgstr ""
+"Pfad zu gimp-console (Standard: GIMP_CONSOLE oder das installierte GIMP)"
+
+#: scripts\check_gegl_api.py:39
+msgid "seconds to wait for gimp-console"
+msgstr "Sekunden, die auf gimp-console zu warten sind"
+
+#: scripts\check_gegl_api.py:52
+msgid "gimp-console did not finish within {0} s"
+msgstr "gimp-console hat nicht innerhalb von {0} s beendet"
+
+#: scripts\check_gegl_api.py:59
+msgid "gimp-console exit code {0}"
+msgstr "gimp-console Exit-Code {0}"
+
+#: scripts\download_models.py:26
+msgid "Downloading AI models..."
+msgstr "Lade KI-Modelle herunter..."
+
+#: scripts\download_models.py:36
+msgid "Models directory: {0}"
+msgstr "Modellverzeichnis: {0}"
+
+#: scripts\download_models.py:40
+msgid "[1/4] Downloading CLIP-SAM model..."
+msgstr "[1/4] Lade CLIP-SAM-Modell herunter..."
+
+#: scripts\download_models.py:43
+msgid "[OK] CLIP-SAM model loaded successfully"
+msgstr "[OK] CLIP‑SAM‑Modell erfolgreich geladen"
+
+#: scripts\download_models.py:47
+msgid "Triggering model initialization to download components..."
+msgstr ""
+"Modellinitialisierung wird ausgelöst, um Komponenten herunterzuladen..."
+
+#: scripts\download_models.py:60
+msgid "[OK] Model components downloaded and verified"
+msgstr "[OK] Modellkomponenten heruntergeladen und überprüft"
+
+#: scripts\download_models.py:63
+msgid "[WARN] Model test failed (expected): {0}"
+msgstr "[WARN] Modelltest fehlgeschlagen (erwartet): {0}"
+
+#: scripts\download_models.py:64
+msgid "[OK] Model components should be downloaded"
+msgstr "[OK] Modellkomponenten sollten heruntergeladen werden"
+
+#: scripts\download_models.py:66
+msgid "⚠ Could not verify model: {0}"
+msgstr "⚠ Modell konnte nicht verifiziert werden: {0}"
+
+#: scripts\download_models.py:67
+msgid "Model files may still be downloading..."
+msgstr "Modelldateien werden möglicherweise noch heruntergeladen..."
+
+#: scripts\download_models.py:73
+msgid "[OK] HQ-SAM tiny"
+msgstr "[OK] HQ‑SAM klein"
+
+#: scripts\download_models.py:75
+msgid "[WARN] HQ-SAM tiny not downloaded (downloads on first use): {0}"
+msgstr ""
+"[WARN] HQ-SAM tiny nicht heruntergeladen (Downloads beim ersten Gebrauch): "
+"{0}"
+
+#: scripts\download_models.py:78
+msgid "[ERROR] Failed to download CLIP-SAM model: {0}"
+msgstr "[FEHLER] Herunterladen des CLIP‑SAM‑Modells fehlgeschlagen: {0}"
+
+#: scripts\download_models.py:79 scripts\download_models.py:91
+#: scripts\download_models.py:103 scripts\download_models.py:115
+msgid "Models will be downloaded on first use instead."
+msgstr "Modelle werden stattdessen beim ersten Gebrauch heruntergeladen."
+
+#: scripts\download_models.py:83
+msgid "[2/4] Downloading Real-ESRGAN weights..."
+msgstr "[2/4] Lade Real-ESRGAN‑Gewichte herunter..."
+
+#: scripts\download_models.py:88 scripts\download_models.py:100
+msgid "[OK] {0}"
+msgstr "[OK] {0}"
+
+#: scripts\download_models.py:90
+msgid "[ERROR] Failed to download Real-ESRGAN weights: {0}"
+msgstr "[FEHLER] Fehler beim Herunterladen der Real-ESRGAN-Gewichte: {0}"
+
+#: scripts\download_models.py:95
+msgid "[3/4] Downloading background removal model..."
+msgstr "[3/4] Hintergrundentfernungs‑Modell wird heruntergeladen..."
+
+#: scripts\download_models.py:102
+msgid "[ERROR] Failed to download background removal model: {0}"
+msgstr ""
+"[FEHLER] Hintergrundentfernungsmodell konnte nicht heruntergeladen werden: "
+"{0}"
+
+#: scripts\download_models.py:107
+msgid "[4/4] Downloading OWLv2 detector..."
+msgstr "[4/4] OWLv2-Detektor wird heruntergeladen..."
+
+#: scripts\download_models.py:112
+msgid "[OK] OWLv2"
+msgstr "[OK] OWLv2"
+
+#: scripts\download_models.py:114
+msgid "[ERROR] Failed to download OWLv2: {0}"
+msgstr "[FEHLER] Herunterladen von OWLv2 fehlgeschlagen: {0}"
+
+#: scripts\download_models.py:120
+msgid "Model download complete!"
+msgstr "Modell-Download abgeschlossen!"
+
+#: scripts\download_models.py:122
+msgid "Models are stored in:"
+msgstr "Modelle werden gespeichert in:"
+
+#: scripts\download_models.py:127
+msgid "[ERROR] Model dependencies not installed: {0}"
+msgstr "[ERROR] Modellabhängigkeiten nicht installiert: {0}"
+
+#: scripts\download_models.py:129
+msgid "Install model dependencies first:"
+msgstr "Installieren Sie zuerst die Modellabhängigkeiten:"
+
+#: scripts\download_models.py:133
+msgid "[ERROR] Error downloading models: {0}"
+msgstr "[FEHLER] Fehler beim Herunterladen der Modelle: {0}"
+
+#: scripts\evaluate_segmentation.py:29
+msgid ""
+"Score text-select variants against hand-drawn masks (IoU and boundary "
+"F-score). See thm_gimp_toolset/tools/segmentation_eval.py for the case "
+"folder layout (images, masks and cases.json)."
+msgstr ""
+"Bewerten Sie Textauswahl‑Varianten anhand handgezeichneter Masken (IoU und "
+"Boundary‑F‑Score). Siehe thm_gimp_toolset/tools/segmentation_eval.py für die"
+" Ordnerstruktur des Falls (Bilder, Masken und cases.json)."
+
+#: scripts\evaluate_segmentation.py:34
+msgid "folder with cases.json, images and masks"
+msgstr "Ordner mit cases.json, Bildern und Masken"
+
+#: scripts\evaluate_segmentation.py:36
+msgid "variant to run, repeatable (default: all)"
+msgstr "auszuführende Variante, wiederholbar (Standard: alle)"
+
+#: scripts\evaluate_segmentation.py:37
+msgid "mask threshold for every variant"
+msgstr "Maskenschwelle für jede Variante"
+
+#: scripts\evaluate_segmentation.py:38
+msgid "OWLv2 box score threshold"
+msgstr "OWLv2-Box-Score‑Schwelle"
+
+#: scripts\evaluate_segmentation.py:40
+msgid "use this SAM model in every variant (e.g. hq-sam-vit-h)"
+msgstr ""
+"Verwenden Sie dieses SAM‑Modell in jeder Variante (z. B. hq-sam-vit-h)"
+
+#: scripts\evaluate_segmentation.py:41
+msgid "save predicted masks and results.json here"
+msgstr "Speichere vorhergesagte Masken und results.json hier"
+
+#: scripts\install_to_gimp.py:71
+msgid "Unsupported platform: {0}"
+msgstr "Nicht unterstützte Plattform: {0}"
+
+#: scripts\install_to_gimp.py:82
+msgid "Could not find GIMP installation."
+msgstr "GIMP-Installation nicht gefunden."
+
+#: scripts\install_to_gimp.py:83
+msgid "Please install GIMP 3.0 or specify the path manually."
+msgstr "Bitte installieren Sie GIMP 3.0 oder geben Sie den Pfad manuell an."
+
+#: scripts\install_to_gimp.py:86
+msgid "Found GIMP at: {0}"
+msgstr "GIMP gefunden unter: {0}"
+
+#: scripts\install_to_gimp.py:87
+msgid "GIMP plugins directory: {0}"
+msgstr "GIMP-Plugins-Verzeichnis: {0}"
+
+#: scripts\install_to_gimp.py:129
+msgid "Removing existing virtual environment at: {0}"
+msgstr "Entferne vorhandene virtuelle Umgebung bei: {0}"
+
+#: scripts\install_to_gimp.py:132
+msgid "Virtual environment removed."
+msgstr "Virtuelle Umgebung entfernt."
+
+#: scripts\install_to_gimp.py:134
+msgid "Error removing virtual environment: {0}"
+msgstr "Fehler beim Entfernen der virtuellen Umgebung: {0}"
+
+#: scripts\install_to_gimp.py:137
+msgid "Virtual environment already exists at: {0}"
+msgstr "Virtuelle Umgebung existiert bereits unter: {0}"
+
+#: scripts\install_to_gimp.py:138
+msgid "(Use --recreate-venv to recreate it)"
+msgstr "(Verwenden Sie --recreate-venv, um es neu zu erstellen)"
+
+#: scripts\install_to_gimp.py:140
+msgid ""
+"--base-python only applies when the venv is created; add --recreate-venv"
+msgstr ""
+"--base-python gilt nur, wenn das venv erstellt wird; füge --recreate-venv "
+"hinzu"
+
+#: scripts\install_to_gimp.py:143
+msgid "Creating virtual environment at: {0}"
+msgstr "Virtuelle Umgebung wird erstellt in: {0}"
+
+#: scripts\install_to_gimp.py:147
+msgid "Using {0} (Python {1}, based on {2})"
+msgstr "Verwendung von {0} (Python {1}, basierend auf {2})"
+
+#: scripts\install_to_gimp.py:151
+msgid "Virtual environment created successfully!"
+msgstr "Virtuelle Umgebung erfolgreich erstellt!"
+
+#: scripts\install_to_gimp.py:154
+msgid "Error creating virtual environment: {0}"
+msgstr "Fehler beim Erstellen der virtuellen Umgebung: {0}"
+
+#: scripts\install_to_gimp.py:165
+msgid "Warning: Python executable not found at {0}"
+msgstr "Warnung: Python‑Executable nicht gefunden bei {0}"
+
+#: scripts\install_to_gimp.py:198
+msgid "Detected NVIDIA GPU with CUDA {0}"
+msgstr "NVIDIA‑GPU mit CUDA {0} erkannt"
+
+#: scripts\install_to_gimp.py:200
+msgid "Detected NVIDIA GPU but could not determine CUDA version"
+msgstr "NVIDIA‑GPU erkannt, CUDA‑Version konnte nicht ermittelt werden"
+
+#: scripts\install_to_gimp.py:223 scripts\install_to_gimp.py:246
+msgid "Detected CUDA {0} installation"
+msgstr "CUDA {0}-Installation erkannt"
+
+#: scripts\install_to_gimp.py:282
+msgid "CUDA {0} (using 11.8 build)"
+msgstr "CUDA {0} (mit Build 11.8)"
+
+#: scripts\install_to_gimp.py:285
+msgid "CPU-only"
+msgstr "Nur CPU"
+
+#: scripts\install_to_gimp.py:299
+msgid "Installing dependencies into virtual environment..."
+msgstr "Abhängigkeiten in die virtuelle Umgebung installieren..."
+
+#: scripts\install_to_gimp.py:308
+msgid "Detecting system configuration for PyTorch..."
+msgstr "Systemkonfiguration für PyTorch wird ermittelt..."
+
+#: scripts\install_to_gimp.py:314
+msgid "Installing PyTorch ({0})..."
+msgstr "Installiere PyTorch ({0})..."
+
+#: scripts\install_to_gimp.py:316
+msgid "GPU detected with CUDA {0}"
+msgstr "GPU mit CUDA {0} erkannt"
+
+#: scripts\install_to_gimp.py:318
+msgid "GPU detected but CUDA version unclear - using CUDA 11.8 build"
+msgstr "GPU erkannt, aber CUDA-Version unklar – verwende CUDA‑Build 11.8"
+
+#: scripts\install_to_gimp.py:320
+msgid "No GPU detected - installing CPU-only version"
+msgstr "Keine GPU erkannt – installiere CPU‑nur-Version"
+
+#: scripts\install_to_gimp.py:321
+msgid "(For GPU support, install CUDA and reinstall PyTorch)"
+msgstr ""
+"(Für GPU‑Unterstützung installieren Sie CUDA und installieren Sie PyTorch "
+"erneut)"
+
+#: scripts\install_to_gimp.py:329
+msgid "PyTorch installed successfully!"
+msgstr "PyTorch wurde erfolgreich installiert!"
+
+#: scripts\install_to_gimp.py:331
+msgid "Warning: Failed to install PyTorch: {0}"
+msgstr "Warnung: Installation von PyTorch fehlgeschlagen: {0}"
+
+#: scripts\install_to_gimp.py:332
+msgid "You may need to install PyTorch manually based on your system."
+msgstr ""
+"Möglicherweise müssen Sie PyTorch manuell basierend auf Ihrem System "
+"installieren."
+
+#: scripts\install_to_gimp.py:333
+msgid "Visit: https://pytorch.org/get-started/locally/"
+msgstr "Besuchen Sie: https://pytorch.org/get-started/locally/"
+
+#: scripts\install_to_gimp.py:347
+msgid "Installing {0} (required for background removal)..."
+msgstr "Installation von {0} (erforderlich für die Hintergrundentfernung)..."
+
+#: scripts\install_to_gimp.py:357
+msgid "{0} installed successfully!"
+msgstr "{0} erfolgreich installiert!"
+
+#: scripts\install_to_gimp.py:359
+msgid "Warning: Failed to install {0}: {1}"
+msgstr "Warnung: Installation von {0} fehlgeschlagen: {1}"
+
+#: scripts\install_to_gimp.py:360
+msgid "Background removal will report an error until it is installed."
+msgstr ""
+"Die Hintergrundentfernung meldet einen Fehler, bis sie installiert ist."
+
+#: scripts\install_to_gimp.py:361
+msgid "Install manually with: pip install {0}"
+msgstr "Manuell installieren mit: pip install {0}"
+
+#: scripts\install_to_gimp.py:365
+msgid "Installing MobileSAM package (required for CLIP-SAM model)..."
+msgstr ""
+"Installation des MobileSAM-Pakets (erforderlich für das CLIP‑SAM-Modell)..."
+
+#: scripts\install_to_gimp.py:372
+msgid "MobileSAM package installed successfully!"
+msgstr "MobileSAM-Paket erfolgreich installiert!"
+
+#: scripts\install_to_gimp.py:374
+msgid "Warning: Failed to install MobileSAM package: {0}"
+msgstr "Warnung: Installation des MobileSAM-Pakets fehlgeschlagen: {0}"
+
+#: scripts\install_to_gimp.py:375
+msgid "The plugin will use placeholder models until MobileSAM is installed."
+msgstr ""
+"Das Plugin verwendet Platzhalter‑Modelle, bis MobileSAM installiert ist."
+
+#: scripts\install_to_gimp.py:376
+msgid ""
+"Install manually with: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+msgstr ""
+"Manuell installieren mit: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+
+#: scripts\install_to_gimp.py:379
+msgid "Dependencies installed successfully!"
+msgstr "Abhängigkeiten erfolgreich installiert!"
+
+#: scripts\install_to_gimp.py:382
+msgid "Error installing dependencies: {0}"
+msgstr "Fehler beim Installieren der Abhängigkeiten: {0}"
+
+#: scripts\install_to_gimp.py:383
+msgid "You may need to install them manually:"
+msgstr "Möglicherweise müssen Sie sie manuell installieren:"
+
+#: scripts\install_to_gimp.py:420
+msgid "Model download failed (will download on first use):"
+msgstr ""
+"Modell-Download fehlgeschlagen (wird beim ersten Gebrauch heruntergeladen):"
+
+#: scripts\install_to_gimp.py:426
+msgid "Model download timed out (will download on first use)"
+msgstr "Modell-Download-Timeout (wird beim ersten Gebrauch heruntergeladen)"
+
+#: scripts\install_to_gimp.py:429
+msgid "Could not download models: {0} (will download on first use)"
+msgstr ""
+"Modelle konnten nicht heruntergeladen werden: {0} (werden beim ersten "
+"Gebrauch heruntergeladen)"
+
+#: scripts\install_to_gimp.py:442
+msgid "Installing GIMP Toolset Plugin..."
+msgstr "GIMP‑Toolset‑Plugin wird installiert..."
+
+#: scripts\install_to_gimp.py:454
+msgid "Error: --recreate-venv can't delete {0} while running from it."
+msgstr ""
+"Fehler: --recreate-venv kann {0} nicht löschen, während es von dort "
+"ausgeführt wird."
+
+#: scripts\install_to_gimp.py:455
+msgid "Run this script with a Python outside the venv, e.g. {0}"
+msgstr ""
+"Führen Sie dieses Skript mit einem Python außerhalb des venv aus, z. B. {0}"
+
+#: scripts\install_to_gimp.py:458
+msgid "Error: --base-python {0} is inside the venv being recreated."
+msgstr ""
+"Fehler: --base-python {0} befindet sich im venv, das gerade neu erstellt "
+"wird."
+
+#: scripts\install_to_gimp.py:462
+msgid "[Step 1/3] Setting up virtual environment..."
+msgstr "[Schritt 1/3] Richte virtuelle Umgebung ein..."
+
+#: scripts\install_to_gimp.py:467
+msgid "Warning: Could not set up virtual environment."
+msgstr "Warnung: Virtuelle Umgebung konnte nicht eingerichtet werden."
+
+#: scripts\install_to_gimp.py:468
+msgid "You may need to create it manually: python -m venv venv"
+msgstr "Möglicherweise müssen Sie es manuell erstellen: python -m venv venv"
+
+#: scripts\install_to_gimp.py:478
+msgid "[Step 2/3] Installing dependencies..."
+msgstr "[Schritt 2/3] Installiere Abhängigkeiten..."
+
+#: scripts\install_to_gimp.py:480
+msgid "Warning: Dependency installation failed."
+msgstr "Warnung: Abhängigkeitsinstallation fehlgeschlagen."
+
+#: scripts\install_to_gimp.py:485
+msgid "[Step 2/3] Skipping dependency installation..."
+msgstr "[Schritt 2/3] Abhängigkeitsinstallation wird übersprungen..."
+
+#: scripts\install_to_gimp.py:486
+msgid "Dependencies already installed in existing virtual environment."
+msgstr ""
+"Abhängigkeiten bereits in vorhandener virtueller Umgebung installiert."
+
+#: scripts\install_to_gimp.py:487
+msgid "(Use --reinstall-deps to reinstall dependencies)"
+msgstr ""
+"(Verwenden Sie --reinstall-deps, um Abhängigkeiten neu zu installieren)"
+
+#: scripts\install_to_gimp.py:490
+msgid "[Step 3/4] Downloading AI models (optional)..."
+msgstr "[Schritt 3/4] KI-Modelle werden heruntergeladen (optional)..."
+
+#: scripts\install_to_gimp.py:493
+msgid "✓ Models downloaded successfully"
+msgstr "✓ Modelle erfolgreich heruntergeladen"
+
+#: scripts\install_to_gimp.py:495
+msgid "⚠ Model download skipped or failed (models will download on first use)"
+msgstr ""
+"⚠ Modell‑Download übersprungen oder fehlgeschlagen (Modelle werden beim "
+"ersten Gebrauch heruntergeladen)"
+
+#: scripts\install_to_gimp.py:498
+msgid "[Step 4/4] Installing plugin launcher to GIMP..."
+msgstr "[Schritt 4/4] Installiere Plugin‑Launcher für GIMP..."
+
+#: scripts\install_to_gimp.py:501
+msgid "Installation failed: Could not find GIMP plugins directory"
+msgstr "Installation fehlgeschlagen: GIMP-Plugin-Verzeichnis nicht gefunden"
+
+#: scripts\install_to_gimp.py:517
+msgid "Removed old plugin file: {0}"
+msgstr "Alte Plugin-Datei entfernt: {0}"
+
+#: scripts\install_to_gimp.py:519
+msgid "Warning: Could not remove old plugin file: {0}"
+msgstr "Warnung: Alte Plugin-Datei konnte nicht entfernt werden: {0}"
+
+#: scripts\install_to_gimp.py:525
+msgid "Removed old plugin directory: {0}"
+msgstr "Altes Plugin-Verzeichnis entfernt: {0}"
+
+#: scripts\install_to_gimp.py:527
+msgid "Warning: Could not remove old plugin directory: {0}"
+msgstr "Warnung: Der alte Plugin‑Ordner konnte nicht entfernt werden: {0}"
+
+#: scripts\install_to_gimp.py:636
+msgid "Created plugin launcher: {0}"
+msgstr "Plugin-Launcher erstellt: {0}"
+
+#: scripts\install_to_gimp.py:637
+msgid "-> Points to project at: {0}"
+msgstr "-> Verweist auf Projekt bei: {0}"
+
+#: scripts\install_to_gimp.py:639
+msgid "Error creating plugin launcher: {0}"
+msgstr "Fehler beim Erstellen des Plugin-Launchers: {0}"
+
+#: scripts\install_to_gimp.py:643
+msgid "Installation complete!"
+msgstr "Installation abgeschlossen!"
+
+#: scripts\install_to_gimp.py:644
+msgid "Next steps:"
+msgstr "Nächste Schritte:"
+
+#: scripts\install_to_gimp.py:645
+msgid "1. Restart GIMP"
+msgstr "1. GIMP neu starten"
+
+#: scripts\install_to_gimp.py:646
+msgid ""
+"2. The plugin should appear in: Tools > THM GIMP Toolset > Select by Text "
+"Prompt..."
+msgstr ""
+"2. Das Plugin sollte erscheinen unter: Werkzeuge > THM GIMP Toolset > "
+"Auswahl per Texteingabe..."
+
+#: scripts\install_to_gimp.py:647
+msgid "To activate the virtual environment for development:"
+msgstr "Um die virtuelle Umgebung für die Entwicklung zu aktivieren:"
+
+#: scripts\install_to_gimp.py:660
+msgid "Install GIMP Toolset Plugin"
+msgstr "GIMP-Toolset-Plugin installieren"
+
+#: scripts\install_to_gimp.py:662
+msgid ""
+"\n"
+"Examples:\n"
+"  python install_to_gimp.py                    # Use existing venv or create if missing\n"
+"  python install_to_gimp.py --recreate-venv    # Remove and recreate venv\n"
+"  python install_to_gimp.py --reinstall-deps   # Reinstall dependencies in existing venv\n"
+"  python install_to_gimp.py --recreate-venv --base-python C:\\path\\to\\python.exe\n"
+"                                               # Recreate the venv from another interpreter\n"
+"        "
+msgstr ""
+" Examples:\n"
+"  python install_to_gimp.py                    # Vorhandenes venv verwenden oder bei Bedarf erstellen\n"
+"  python install_to_gimp.py --recreate-venv    # venv entfernen und neu erstellen\n"
+"  python install_to_gimp.py --reinstall-deps   # Abhängigkeiten im bestehenden venv neu installieren\n"
+"  python install_to_gimp.py --recreate-venv --base-python C:\\\\path\\\\to\\\\python.exe\n"
+"                                               # venv mit einem anderen Interpreter neu erstellen         "
+
+#: scripts\install_to_gimp.py:674
+msgid "Remove and recreate the virtual environment if it exists"
+msgstr "Virtuelle Umgebung entfernen und neu erstellen, falls vorhanden"
+
+#: scripts\install_to_gimp.py:679
+msgid "Reinstall dependencies even if virtual environment already exists"
+msgstr ""
+"Abhängigkeiten neu installieren, selbst wenn die virtuelle Umgebung bereits "
+"existiert"
+
+#: scripts\install_to_gimp.py:685
+msgid ""
+"Interpreter to create the venv from (default: the one running this script)"
+msgstr ""
+"Interpreter, aus dem das venv erstellt wird (Standard: der, der dieses "
+"Skript ausführt)"
+
+#: src\thm_gimp_toolset\__init__.py:17
+msgid "GIMP Toolset v{0} initializing..."
+msgstr "GIMP-Toolset v{0} wird initialisiert..."
+
+#: src\thm_gimp_toolset\__init__.py:24
+msgid "Running in worker mode, skipping GIMP imports"
+msgstr "Im Worker‑Modus, GIMP‑Importe werden übersprungen"
+
+#: src\thm_gimp_toolset\__init__.py:33
+msgid "ToolsetPlugin imported successfully (GIMP environment)"
+msgstr "ToolsetPlugin erfolgreich importiert (GIMP-Umgebung)"
+
+#: src\thm_gimp_toolset\__init__.py:38
+msgid "Running in non-GIMP environment, skipping GIMP imports"
+msgstr "Läuft außerhalb von GIMP, GIMP-Importe werden übersprungen"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:217
+#: src\thm_gimp_toolset\cli\run_tool.py:252
+msgid "Could not import the toolset in GIMP: {0}"
+msgstr "Toolset konnte nicht in GIMP importiert werden: {0}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:218
+#: src\thm_gimp_toolset\cli\run_tool.py:253
+msgid "GIMP could not export {0}"
+msgstr "GIMP konnte {0} nicht exportieren"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:247
+msgid "{0}: no result (GIMP may have crashed; see its output)"
+msgstr ""
+"{0}: kein Ergebnis (GIMP ist möglicherweise abgestürzt; siehe die Ausgabe)"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:262
+msgid "version: GIMP {0} is older than {1}"
+msgstr "Version: GIMP {0} ist älter als {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:271
+msgid "apply:{0}: exported file missing: {1}"
+msgstr "apply:{0}: Exportierte Datei fehlt: {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:275
+msgid "append: layer lists {0} filters, expected {1}"
+msgstr "Anhängen: Ebenenlisten {0} Filter, erwartet {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:280
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:161
+msgid "Randomized (seed {0})"
+msgstr "Zufällig (Seed {0})"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:282
+msgid "randomize: image has {0} layers, expected 2"
+msgstr "Randomisieren: Bild hat {0} Ebenen, erwartet 2"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:284
+msgid "randomize: new layer is named {0!r}, expected {1!r}"
+msgstr "Randomisieren: neue Ebene heißt {0!r}, erwartet {1!r}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:286
+msgid "randomize: applied {0} operations"
+msgstr "Randomisieren: {0} Vorgänge angewendet"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:288
+msgid "randomize: layer lists {0} filters for {1} applied operations"
+msgstr "Randomisieren: Ebenenlisten {0} Filter für {1} angewandte Vorgänge"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:292
+msgid "indexed: randomize_filters accepted an indexed image"
+msgstr "indiziert: randomize_filters hat ein indiziertes Bild akzeptiert"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:318
+msgid "apply:{0}: output size differs from the input"
+msgstr "apply:{0}: Ausgabengröße weicht von der Eingabe ab"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:320
+msgid "apply:{0}: output barely differs from the input (mean change {1:.2f})"
+msgstr ""
+"apply:{0}: Ausgabe unterscheidet sich kaum vom Eingang (mittlere Änderung "
+"{1:.2f})"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:335
+msgid "catalogue: {0} is not available (similar: {1})"
+msgstr "Katalog: {0} ist nicht verfügbar (ähnlich: {1})"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:339
+msgid "catalogue: {0} is not available"
+msgstr "Katalog: {0} ist nicht verfügbar"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:342
+msgid "catalogue: {0} has no properties {1}"
+msgstr "Katalog: {0} hat keine Eigenschaften {1}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:349
+msgid "catalogue: {0} {1} range {2}-{3} is outside GEGL's {4}-{5}"
+msgstr "Katalog: {0} {1} Bereich {2}-{3} liegt außerhalb von GEGLs {4}-{5}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:372
+msgid "ok"
+msgstr "ok"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:374
+msgid "FAIL"
+msgstr "FEHLER"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:374
+msgid "no result"
+msgstr "Kein Ergebnis"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:376
+msgid "PROBLEM: {0}"
+msgstr "PROBLEM: {0}"
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:377
+msgid "All checks passed."
+msgstr "Alle Prüfungen bestanden."
+
+#: src\thm_gimp_toolset\cli\gegl_check.py:377
+msgid "{0} problem(s)."
+msgstr "{0} Problem(e)."
+
+#: src\thm_gimp_toolset\cli\run_tool.py:125
+msgid "--param needs KEY=VALUE, got {0!r}"
+msgstr "--param benötigt KEY=VALUE, erhalten {0!r}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:127
+msgid "{0} is fixed to {1} for scripted {2} runs"
+msgstr "{0} ist auf {1} festgelegt für skriptgesteuerte {2}-Durchläufe"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:130
+msgid "unknown parameter {0!r} for {1}; known: {2}"
+msgstr "Unbekannter Parameter {0!r} für {1}; bekannt: {2}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:147
+msgid ""
+"inputs {0} and {1} share the name {2!r}; their outputs would overwrite each "
+"other"
+msgstr ""
+"Eingaben {0} und {1} haben denselben Namen {2!r}; ihre Ausgaben würden sich "
+"überschreiben"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:164
+msgid "{0} points at {1}, which does not exist"
+msgstr "{0} verweist auf {1}, das nicht existiert"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:176
+msgid "Could not find gimp-console. Pass --gimp PATH or set GIMP_CONSOLE."
+msgstr ""
+"gimp-console wurde nicht gefunden. Verwenden Sie --gimp PATH oder setzen Sie"
+" GIMP_CONSOLE."
+
+#: src\thm_gimp_toolset\cli\run_tool.py:196
+#: src\thm_gimp_toolset\cli\run_tool.py:290
+msgid "input not found: {0}"
+msgstr "Eingabe nicht gefunden: {0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:201
+#: src\thm_gimp_toolset\cli\run_tool.py:297
+msgid "{0} failed on {1}: {2}"
+msgstr "{0} ist bei {1} fehlgeschlagen: {2}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:236
+msgid "{0}: reported output files are missing: {1}"
+msgstr "{0}: berichtete Ausgabedateien fehlen: {1}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:237
+msgid "output file missing after the run: {0}"
+msgstr "Ausgabedatei fehlt nach dem Durchlauf: {0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:277
+msgid "Ignoring malformed result line {0!r}: {1}"
+msgstr "Ignoriere fehlerhafte Ergebniszeile {0!r}: {1}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:315
+msgid "Running {0}"
+msgstr "Läuft {0}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:327
+msgid "GIMP did not finish within {0} s"
+msgstr "GIMP wurde nicht innerhalb von {0} s beendet"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:332
+msgid ""
+"GIMP exited with code {0} and returned no result for {1} input(s).\n"
+"stdout:\n"
+"{2}\n"
+"stderr:\n"
+"{3}"
+msgstr ""
+"GIMP wurde mit dem Code {0} beendet und lieferte kein Ergebnis für {1} Eingabe(n).\n"
+"stdout:\n"
+"{2}\n"
+"stderr:\n"
+"{3}"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:334
+msgid "GIMP returned no result (exit code {0}); see the log"
+msgstr ""
+"GIMP hat kein Ergebnis zurückgegeben (Exit‑Code {0}); siehe das Protokoll"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:341
+msgid "Run a THM GIMP Toolset tool on image files, without the GIMP UI."
+msgstr ""
+"Führen Sie ein THM GIMP Toolset Werkzeug auf Bilddateien aus, ohne die GIMP "
+"UI."
+
+#: src\thm_gimp_toolset\cli\run_tool.py:342
+msgid ""
+"Worker tools run in this process: text-select, remove-background and super-"
+"resolution. randomize-filters runs in gimp-console (GIMP 3.2+); seed=0 picks"
+" a fresh seed per image. Prints one JSON line per input."
+msgstr ""
+"Worker-Tools werden in diesem Prozess ausgeführt: text-select, remove-"
+"background und super-resolution. randomize-filters läuft in gimp-console "
+"(GIMP 3.2+); seed=0 wählt für jedes Bild einen neuen Seed. Gibt pro Eingabe "
+"eine JSON‑Zeile aus."
+
+#: src\thm_gimp_toolset\cli\run_tool.py:353
+msgid "tool parameter, repeatable (e.g. intensity=0.5)"
+msgstr "Werkzeugparameter, wiederholbar (z. B. intensity=0.5)"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:354
+msgid "path to gimp-console (GIMP tools only)"
+msgstr "Pfad zu gimp-console (nur GIMP‑Werkzeuge)"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:355
+msgid "seconds to wait for gimp-console (default: no limit)"
+msgstr "Sekunden, die auf gimp-console gewartet werden (Standard: unbegrenzt)"
+
+#: src\thm_gimp_toolset\cli\run_tool.py:374
+msgid ""
+"{0} looks like GIMP {1}.{2}; {3} needs GIMP {4}.{5}+ and will fail in it"
+msgstr ""
+"{0} scheint GIMP {1}.{2} zu sein; {3} benötigt GIMP {4}.{5}+ und wird darin "
+"fehlschlagen"
+
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:52
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:278
+msgid "_Cancel"
+msgstr "_Abbrechen"
+
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:53
+#: src\thm_gimp_toolset\plugin\dialog_manager.py:279
+msgid "_OK"
+msgstr "_OK"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:63
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:168
+msgid "intensity must be between {0} and {1}, got {2}"
+msgstr "Intensität muss zwischen {0} und {1} liegen, erhalten {2}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:69
+msgid "seed must be between 0 and {0}, got {1}"
+msgstr "Seed muss zwischen 0 und {0} liegen, erhalten {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:71
+msgid "Randomize Filters works on layers, not on layer masks or channels."
+msgstr ""
+"„Zufällige Filter“ wirkt auf Ebenen, nicht auf Ebenenmasken oder Kanäle."
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:74
+msgid ""
+"Indexed images are not supported. Convert the image to RGB or grayscale "
+"first (Image > Mode)."
+msgstr ""
+"Indizierte Bilder werden nicht unterstützt. Konvertieren Sie das Bild zuerst"
+" in RGB oder Graustufen (Bild > Modus)."
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:82
+msgid "Randomize seed {0}: {1}"
+msgstr "Zufalls‑Seed {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:99
+msgid "Could not read the GIMP version ({0!r})."
+msgstr "GIMP-Version ({0!r}) konnte nicht gelesen werden."
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:102
+msgid "Randomize Filters needs GIMP {0} or newer; this is GIMP {1}."
+msgstr "Randomize Filters benötigt GIMP {0} oder neuer; dies ist GIMP {1}."
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:116
+msgid "Skipping {0}: not available in this GIMP build"
+msgstr "Überspringe {0}: in dieser GIMP-Version nicht verfügbar"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:121
+msgid "Skipping {0}: unknown properties {1}"
+msgstr "Überspringe {0}: unbekannte Eigenschaften {1}"
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:129
+msgid "None of the GEGL operations Randomize Filters uses are available."
+msgstr ""
+"Keine der von Randomize Filters verwendeten GEGL-Operationen ist verfügbar."
+
+#: src\thm_gimp_toolset\plugin\gegl_randomize.py:154
+msgid "Clamped {0}={1} to GEGL's limits {2}"
+msgstr "Auf {0}={1} auf GEGL‑Grenzen {2} begrenzt"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:46
+msgid "Could not export the layer on its own: {0}"
+msgstr "Konnte die Ebene nicht einzeln exportieren: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:71
+msgid "Saving layer to file: {0}"
+msgstr "Speichere Ebene in Datei: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:78
+msgid "Procedure 'file-png-export' not found"
+msgstr "Prozedur 'file-png-export' nicht gefunden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:101
+msgid "Could not set some PNG properties: {0}"
+msgstr "Konnte einige PNG-Eigenschaften nicht setzen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:110
+msgid "Successfully saved layer to: {0}"
+msgstr "Ebene erfolgreich gespeichert unter: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:113
+msgid "Export failed with status: {0}"
+msgstr "Export fehlgeschlagen mit Status: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:119
+msgid "Error saving layer to file: {0}"
+msgstr "Fehler beim Speichern der Ebene in Datei: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:143
+msgid "Image has zero dimensions: {0}x{1}"
+msgstr "Bild hat Nullabmessungen: {0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:148
+msgid "Image appears to be blank (fully transparent): {0}"
+msgstr "Bild scheint leer zu sein (vollständig transparent): {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:151
+msgid "Image appears to be blank (all pixels identical): {0}"
+msgstr "Bild scheint leer zu sein (alle Pixel identisch): {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:154
+msgid "Image validation passed: {0}x{1}"
+msgstr "Bildvalidierung bestanden: {0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:159
+msgid "PIL not available, skipping image validation"
+msgstr "PIL nicht verfügbar, Bildvalidierung wird übersprungen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:162
+msgid "Could not validate image (assuming valid): {0}"
+msgstr "Bild konnte nicht validiert werden (als gültig angenommen): {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:185
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:216
+#: src\thm_gimp_toolset\tools\background_remove.py:151
+#: src\thm_gimp_toolset\tools\super_resolution.py:139
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:86
+msgid "Image file not found: {0}"
+msgstr "Bilddatei nicht gefunden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:188
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:424
+msgid "Invalid image object"
+msgstr "Ungültiges Bildobjekt"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:191
+msgid "Loading image as layer: {0}"
+msgstr "Bild wird als Ebene geladen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:200
+msgid "Error loading image as layer: {0}"
+msgstr "Fehler beim Laden des Bildes als Ebene: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:220
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:243
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:560
+msgid "Could not find file-load procedure for: {0}"
+msgstr "Datei‑Ladeprozedur für: {0} nicht gefunden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:227
+msgid "Failed to load image file: {0}"
+msgstr "Fehler beim Laden der Bilddatei: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:252
+msgid "Failed to load image file"
+msgstr "Bilddatei konnte nicht geladen werden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:257
+msgid "Failed to load image file: status={0}"
+msgstr "Fehler beim Laden der Bilddatei: status={0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:261
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:578
+msgid "Load result missing image"
+msgstr "Ladeergebnis: Bild fehlt"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:264
+msgid "No image returned from load"
+msgstr "Kein Bild vom Laden zurückgegeben"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:276
+msgid "Loaded image has no layers"
+msgstr "Geladenes Bild hat keine Ebenen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:300
+msgid "Loaded Layer"
+msgstr "Geladene Ebene"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:325
+msgid "Copied pixel data using buffer copy with correct signature"
+msgstr "Pixel-Daten mit Buffer‑Kopie und korrekter Signatur kopiert"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:328
+msgid "Could not copy pixel data using buffer: {0}"
+msgstr "Konnte Pixeldaten mit Puffer nicht kopieren: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:346
+msgid "Copied layer using copy-visible/paste method"
+msgstr "Ebene kopiert mit der Copy‑Visible-/Einfügen‑Methode"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:348
+msgid "Could not copy layer: {0}"
+msgstr "Konnte Ebene nicht kopieren: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:356
+msgid "Alternative loading failed: {0}"
+msgstr "Alternatives Laden fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:396
+msgid ""
+"Could not find procedure '{0}' for extension '{1}', trying generic 'file-"
+"load'"
+msgstr ""
+"Konnte die Prozedur '{0}' für die Erweiterung '{1}' nicht finden, versuche "
+"generisches 'file-load'"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:421
+msgid "Mask file not found: {0}"
+msgstr "Maskendatei nicht gefunden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:431
+msgid "Creating selection from mask: {0}"
+msgstr "Auswahl aus Maske erstellen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:437
+msgid "Failed to load mask as layer"
+msgstr "Laden der Maske als Ebene fehlgeschlagen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:442
+msgid "Mask layer dimensions: {0}x{1}"
+msgstr "Maskenlayer-Abmessungen: {0}x{1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:461
+msgid "threshold property not available"
+msgstr "Schwellwert‑Eigenschaft nicht verfügbar"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:465
+msgid "Selection created via gimp-image-select-color"
+msgstr "Auswahl erstellt via gimp-image-select-color"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:468
+msgid "Color selection failed: {0}"
+msgstr "Farbauswahl fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:498
+msgid "Selection created via contiguous color"
+msgstr "Auswahl erstellt mittels zusammenhängender Farbe"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:501
+msgid "Contiguous color selection failed: {0}"
+msgstr "Zusammenhängende Farbauswahl fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:529
+msgid "Could not delete channel: {0}"
+msgstr "Konnte Kanal nicht löschen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:532
+msgid "Selection created via channel method"
+msgstr "Auswahl erstellt über Kanalmethode"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:535
+msgid "Channel method failed: {0}"
+msgstr "Kanalmethode fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:538
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:857
+msgid "All selection creation methods failed"
+msgstr "Alle Methoden zur Erstellung der Auswahl sind fehlgeschlagen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:541
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:165
+msgid "Failed to create selection from mask: {0}"
+msgstr "Auswahl aus Maske konnte nicht erstellt werden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:569
+msgid "Failed to load mask image"
+msgstr "Maskenbild konnte nicht geladen werden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:574
+msgid "Failed to load mask image: status={0}"
+msgstr "Fehler beim Laden des Maskenbildes: status={0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:581
+msgid "No mask image returned from load"
+msgstr "Kein Maskenbild vom Laden zurückgegeben"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:592
+msgid "Mask image has no layers"
+msgstr "Maskenbild hat keine Ebenen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:598
+msgid "Attempting to copy mask layer to main image and create selection"
+msgstr ""
+"Versuche, Maskenebene zum Hauptbild zu kopieren und Auswahl zu erstellen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:660
+msgid "Loaded mask file as layer in main image"
+msgstr "Masken-Datei als Ebene im Hauptbild geladen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:668
+msgid "Failed to load mask file as layer"
+msgstr "Fehler beim Laden der Maskendatei als Ebene"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:670
+msgid "Failed to export mask layer"
+msgstr "Export des Masken‑Layers fehlgeschlagen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:672
+msgid "file-png-export procedure not found"
+msgstr "Datei-PNG-Export-Verfahren nicht gefunden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:674
+msgid "File-based copy failed: {0}, trying direct buffer access"
+msgstr ""
+"Dateibasierter Kopiervorgang fehlgeschlagen: {0}, versuche direkten "
+"Pufferzugriff"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:684
+msgid "Copied mask using direct buffer access"
+msgstr "Maske per Direktpufferzugriff kopiert"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:686
+msgid "Could not get pixel data"
+msgstr "Pixel-Daten konnten nicht abgerufen werden"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:688
+msgid "Direct buffer access also failed: {0}"
+msgstr "Direkter Pufferzugriff ist ebenfalls fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:735
+msgid "Could not remove temp layer: {0}"
+msgstr "Temporäre Ebene konnte nicht entfernt werden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:739
+msgid "Successfully created selection from mask via channel: {0}"
+msgstr "Auswahl aus Maske über Kanal erfolgreich erstellt: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:742
+msgid "Selection load failed with status: {0}"
+msgstr "Laden der Auswahl fehlgeschlagen mit Status: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:744
+msgid "Channel-based selection failed: {0}"
+msgstr "Kanalauswahl fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:761
+msgid ""
+"Selection created successfully via select-item, keeping temp layer visible"
+msgstr ""
+"Auswahl erfolgreich über select-item erstellt, temporäre Ebene bleibt "
+"sichtbar"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:764
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:850
+msgid "Successfully created selection from mask: {0}"
+msgstr "Auswahl aus Maske erfolgreich erstellt: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:765
+msgid "Note: Temporary mask layer left in image for reference"
+msgstr "Hinweis: Temporäre Maskenebene im Bild zur Referenz belassen"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:768
+msgid "Selection creation failed with status: {0}"
+msgstr "Erstellung der Auswahl fehlgeschlagen, Status: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:770
+msgid "Select-item approach failed: {0}"
+msgstr "Select-Item‑Ansatz fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:784
+msgid "Layer copy approach failed: {0}"
+msgstr "Layer-Kopiervorgang fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:817
+msgid "Attempting copy/paste approach (fallback method)"
+msgstr "Versuche Kopieren/Einfügen-Ansatz (Fallback-Methode)"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:821
+msgid "mask_layer is None or invalid - cannot proceed with copy/paste"
+msgstr "mask_layer ist None oder ungültig – Kopieren/Einfügen nicht möglich"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:823
+msgid "Mask layer not available for copy/paste"
+msgstr "Masken-Ebene nicht für Kopieren/Einfügen verfügbar"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:825
+msgid "mask_layer type: {0}, value: {1}"
+msgstr "Maskenlayer‑Typ: {0}, Wert: {1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:833
+msgid "Created drawables_array with {0} item(s), first item type: {1}"
+msgstr "drawables_array mit {0} Element(en) erstellt, erster Elementtyp: {1}"
+
+#: src\thm_gimp_toolset\plugin\gimp_bridge.py:853
+msgid "Copy-paste failed: {0}"
+msgstr "Kopieren-/Einfügen fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:51
+msgid "Remove Background"
+msgstr "Hintergrund entfernen"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:71
+#: src\thm_gimp_toolset\plugin\gimp_tools\super_resolution_tool.py:71
+msgid "Output image not found: {0}"
+msgstr "Ausgabe‑Bild nicht gefunden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:73
+msgid "Background Removed"
+msgstr "Hintergrund entfernt"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\background_remove_tool.py:78
+#: src\thm_gimp_toolset\tools\background_remove.py:228
+msgid "Failed to load processed image as layer"
+msgstr "Fehler beim Laden des verarbeiteten Bildes als Ebene"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\randomize_filters_tool.py:18
+msgid "Randomize Filters"
+msgstr "Filter mischen"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\randomize_filters_tool.py:19
+msgid "Randomize Filters failed"
+msgstr "Zufällige Filter fehlgeschlagen"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\super_resolution_tool.py:51
+msgid "Super Resolution / Upscale"
+msgstr "Superauflösung / Hochskalierung"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:81
+msgid "Prompt History"
+msgstr "Prompt‑Verlauf"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:82
+msgid "Select a previously used prompt (optional)"
+msgstr "Wählen Sie einen zuvor verwendeten Prompt (optional)"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:92
+msgid "Text Selection Tool"
+msgstr "Textauswahl‑Tool"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:114
+msgid "Failed to persist prompt history: {0}"
+msgstr "Fehler beim Speichern des Prompt-Verlaufs: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:133
+msgid "No Selection Created"
+msgstr "Keine Auswahl erstellt"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:134
+msgid ""
+"The tool processed the image but no mask file was generated.\n"
+"This may happen if:\n"
+"- The prompt didn't match anything in the image\n"
+"- The mask was empty\n"
+"\n"
+"Try adjusting your text prompt or threshold settings."
+msgstr ""
+"Das Tool hat das Bild verarbeitet, aber es wurde keine Maskendatei erstellt.\n"
+"Dies kann vorkommen, wenn:\n"
+"- Die Eingabeaufforderung nichts im Bild gefunden hat\n"
+"- Die Maske leer war\n"
+"\n"
+"Versuchen Sie, Ihre Texteingabe oder die Schwellenwerteinstellungen anzupassen."
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:156
+msgid "Debug: Copied mask to {0}"
+msgstr "Debug: Maske nach {0} kopiert"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:158
+msgid "Could not copy mask to debug directory: {0}"
+msgstr "Maske konnte nicht in das Debug-Verzeichnis kopiert werden: {0}"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:163
+msgid "Successfully created selection from mask"
+msgstr "Auswahl aus Maske erfolgreich erstellt"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:167
+msgid "Selection Creation Failed"
+msgstr "Auswahl‑Erstellung fehlgeschlagen"
+
+#: src\thm_gimp_toolset\plugin\gimp_tools\text_select_tool.py:168
+msgid ""
+"Could not create selection from mask:\n"
+"{0}\n"
+"\n"
+"The mask file was generated but GIMP could not convert it to a selection.\n"
+"Please check the debug/masks directory for the generated mask."
+msgstr ""
+"Konnte Auswahl nicht aus Maske erstellen:\n"
+"{0}\n"
+"\n"
+"Die Maskendatei wurde erstellt, aber GIMP konnte sie nicht in eine Auswahl umwandeln.\n"
+"Bitte prüfen Sie das Verzeichnis debug/masks auf die erzeugte Maske."
+
+#: src\thm_gimp_toolset\plugin\prompt_history_store.py:63
+msgid "Failed to read prompt history: {0}"
+msgstr "Fehler beim Lesen des Promptverlaufs: {0}"
+
+#: src\thm_gimp_toolset\plugin\prompt_history_store.py:84
+msgid "Failed to save prompt history: {0}"
+msgstr "Fehler beim Speichern der Prompt‑Historie: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:35
+msgid "Select by Text Prompt..."
+msgstr "Nach Texteingabe auswählen..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:41
+msgid "Remove Background..."
+msgstr "Hintergrund entfernen..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:47
+msgid "Super Resolution / Upscale..."
+msgstr "Superauflösung / Hochskalieren..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:53
+msgid "Randomize Filters..."
+msgstr "Filter mischen..."
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:61
+msgid "do_query_procedures() called, returning {0} procedures: {1}"
+msgstr "do_query_procedures() aufgerufen, gibt {0} Prozeduren zurück: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:73
+msgid "do_create_procedure() called with name: {0}"
+msgstr "do_create_procedure() aufgerufen mit Name: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:75
+msgid "Unknown procedure name requested: {0}"
+msgstr "Unbekannter Verfahrensname angefordert: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:79
+msgid "Creating procedure for tool: {0} (module: {1}, class: {2})"
+msgstr "Erstelle Vorgang für Werkzeug: {0} (Modul: {1}, Klasse: {2})"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:96
+msgid "Setting menu path: {0}"
+msgstr "Menüpfad festlegen: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:102
+msgid "Could not register arguments for '{0}': {1}"
+msgstr "Argumente für „{0}“ konnten nicht registriert werden: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:105
+msgid "{0} tool"
+msgstr "{0} Werkzeug"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:106
+msgid "Part of THM GIMP Toolset"
+msgstr "Teil des THM GIMP Toolsets"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:111
+msgid "Successfully created procedure '{0}' with menu path: {1}"
+msgstr "Verfahren '{0}' wurde erfolgreich erstellt mit Menüpfad: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:117
+msgid "Loading {0} from {1}"
+msgstr "Lade {0} von {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:162
+msgid "tool_runner() called for tool: {0}, run_mode: {1}"
+msgstr "tool_runner() aufgerufen für Werkzeug: {0}, Ausführungsmodus: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:169
+msgid "Instantiating {0}"
+msgstr "Instanziiere {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:171
+msgid "Running tool: {0}"
+msgstr "Werkzeug wird ausgeführt: {0}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:183
+msgid "Error running tool {0}: {1}"
+msgstr "Fehler beim Ausführen von {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\toolset_plugin.py:184
+msgid "Error in {0}: {1}"
+msgstr "Fehler in {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:77
+msgid ""
+"Could not find Python executable. Please set GIMP_TOOLSET_PYTHON environment"
+" variable or ensure venv is set up."
+msgstr ""
+"Python‑Ausführungsdatei nicht gefunden. Bitte setzen Sie die "
+"Umgebungsvariable GIMP_TOOLSET_PYTHON oder stellen Sie sicher, dass das venv"
+" eingerichtet ist."
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:92
+msgid "Running subprocess: {0}"
+msgstr "Unterprozess wird ausgeführt: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:105
+msgid "Subprocess stdout: {0}"
+msgstr "Subprozess-Stdout: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:107
+msgid "Subprocess stderr: {0}"
+msgstr "Subprozess‑stderr: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:111
+msgid "Subprocess failed with code {0}: {1}"
+msgstr "Unterprozess fehlgeschlagen mit Code {0}: {1}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:115
+msgid "Subprocess failed with code {0}"
+msgstr "Unterprozess fehlgeschlagen mit Code {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:129
+msgid "Worker reported success but exited with code {0}; using its outputs"
+msgstr ""
+"Worker meldete Erfolg, beendete jedoch mit Code {0}; verwende seine Ausgaben"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:134
+msgid "Unknown error"
+msgstr "Unbekannter Fehler"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:144
+msgid "Output file not found: {0} (type: {1})"
+msgstr "Ausgabedatei nicht gefunden: {0} (Typ: {1})"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:147
+msgid "Output '{0}' is a list with {1} items"
+msgstr "Ausgabe '{0}' ist eine Liste mit {1} Elementen"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:149
+msgid "Output '{0}' is {1} (not a file path)"
+msgstr "Ausgabe '{0}' ist {1} (kein Dateipfad)"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:154
+msgid "Tool '{0}' timed out after {1:g} seconds"
+msgstr "Werkzeug „{0}“ hat nach {1:g} Sekunden die Zeit überschritten"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:156
+msgid "Failed to parse subprocess output: {0}"
+msgstr "Fehler beim Parsen der Subprozess-Ausgabe: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:157
+msgid "stdout: {0}"
+msgstr "stdout: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:158
+msgid "Failed to parse tool output: {0}"
+msgstr "Fehler beim Parsen der Tool-Ausgabe: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:160
+msgid "Subprocess error: {0}"
+msgstr "Subprozess-Fehler: {0}"
+
+#: src\thm_gimp_toolset\plugin\worker_interface.py:161
+msgid "Failed to run tool '{0}': {1}"
+msgstr "Fehler beim Ausführen des Werkzeugs '{0}': {1}"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:156
+#: src\thm_gimp_toolset\tools\super_resolution.py:144
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:95
+msgid "Failed to load image: {0}"
+msgstr "Fehler beim Laden des Bildes: {0}"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:160
+#: src\thm_gimp_toolset\tools\super_resolution.py:148
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:99
+msgid "Invalid image dimensions"
+msgstr "Ungültige Bildabmessungen"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:218
+#: src\thm_gimp_toolset\tools\super_resolution.py:182
+msgid "No output image path in results"
+msgstr "Kein Ausgabebildpfad in den Ergebnissen"
+
+#: src\thm_gimp_toolset\tools\background_remove.py:221
+#: src\thm_gimp_toolset\tools\super_resolution.py:185
+msgid "Output image file not found: {0}"
+msgstr "Ausgabebilddatei nicht gefunden: {0}"
+
+#: src\thm_gimp_toolset\tools\background_remove_worker.py:44
+msgid "Invalid background colour {0!r}; use hex such as #FFFFFF"
+msgstr ""
+"Ungültige Hintergrundfarbe {0!r}; verwenden Sie ein Hex‑Format wie #FFFFFF"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:40
+msgid "AI processing failed"
+msgstr "KI-Verarbeitung fehlgeschlagen"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:118
+msgid "{0}.run() called - run_mode: {1}, n_drawables: {2}"
+msgstr "{0}.run() aufgerufen - run_mode: {1}, n_drawables: {2}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:122
+msgid "{0}: Showing interactive dialog"
+msgstr "{0}: Interaktiven Dialog anzeigen"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:127
+msgid "{0}: User cancelled dialog"
+msgstr "{0}: Benutzer hat Dialog abgebrochen"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:131
+msgid "{0}: Dialog returned parameters: {1}"
+msgstr "{0}: Dialog hat Parameter zurückgegeben: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:135
+msgid "{0}: Non-interactive mode, parsing args"
+msgstr "{0}: Nicht-interaktiver Modus, Argumente werden geparst"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:140
+msgid "{0}: Invalid inputs - image: {1}, n_drawables: {2}"
+msgstr "{0}: Ungültige Eingaben - Bild: {1}, n_drawables: {2}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:142
+msgid "Invalid image or drawable"
+msgstr "Ungültiges Bild oder Drawable"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:175
+msgid "{0}: Tool execution completed successfully"
+msgstr "{0}: Toolausführung erfolgreich abgeschlossen"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:189
+msgid "{0}: Created temporary directory: {1}"
+msgstr "{0}: Temporäres Verzeichnis erstellt: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:191
+msgid "{0}: Saving layer to temporary file"
+msgstr "{0}: Ebene in temporäre Datei speichern"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:195
+msgid "{0}: Layer saved to: {1}"
+msgstr "{0}: Ebene gespeichert unter: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:199
+msgid "Failed to create temporary image file"
+msgstr "Fehler beim Erstellen der temporären Bilddatei"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:205
+msgid ""
+"Failed to save layer: The saved image appears to be blank. This may indicate"
+" an issue with layer copying or export."
+msgstr ""
+"Fehler beim Speichern der Ebene: Das gespeicherte Bild scheint leer zu sein."
+" Dies könnte auf ein Problem beim Kopieren oder Exportieren der Ebene "
+"hinweisen."
+
+#: src\thm_gimp_toolset\tools\base_tool.py:221
+msgid "Debug: Copied input image to {0}"
+msgstr "Debug: Eingabebild nach {0} kopiert"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:223
+msgid "Could not copy input image to debug directory: {0}"
+msgstr "Konnte Eingabebild nicht in das Debug-Verzeichnis kopieren: {0}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:226
+msgid "{0}: Starting AI processing with parameters: {1}"
+msgstr "{0}: Starte KI-Verarbeitung mit Parametern: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:239
+msgid "{0}: Processing complete, output files: {1}"
+msgstr "{0}: Verarbeitung abgeschlossen, Ausgabedateien: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:243
+msgid "Processing returned no results"
+msgstr "Die Verarbeitung ergab keine Ergebnisse"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:246
+msgid "Processing returned invalid result format"
+msgstr "Verarbeitung ergab ungültiges Ergebnisformat"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:249
+msgid "{0}: Loading results back into GIMP"
+msgstr "{0}: Ergebnisse zurück in GIMP laden"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:251
+msgid "{0}: Successfully loaded results into GIMP"
+msgstr "{0}: Ergebnisse erfolgreich in GIMP geladen"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:272
+msgid "Failed to save layer to temporary file: {0}"
+msgstr "Fehler beim Speichern der Ebene in einer temporären Datei: {0}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:290
+msgid "No output files to load"
+msgstr "Keine Ausgabedateien zum Laden"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:309
+msgid "No config value for '{0}', using the default: {1}"
+msgstr ""
+"Kein Konfigurationswert für '{0}', es wird der Standardwert verwendet: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:324
+msgid "Could not store '{0}' in the procedure config: {1}"
+msgstr "Konnte '{0}' nicht in der Verfahrenskonfiguration speichern: {1}"
+
+#: src\thm_gimp_toolset\tools\base_tool.py:335
+msgid "Error"
+msgstr "Fehler"
+
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:170
+msgid "short_side must be at least 1, got {0}"
+msgstr "short_side muss mindestens 1 betragen, erhalten {0}"
+
+#: src\thm_gimp_toolset\tools\gegl_randomizer.py:177
+msgid "catalogue is empty"
+msgstr "Katalog ist leer"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:50
+msgid "Invalid model name: {0}"
+msgstr "Ungültiger Modellname: {0}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:55
+msgid "Model '{0}' was previously loaded but is None"
+msgstr "Modell '{0}' wurde bereits geladen, ist aber None"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:65
+msgid "Unsupported model: {0}. Available models: {1}"
+msgstr "Modell nicht unterstützt: {0}. Verfügbare Modelle: {1}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:70
+msgid "Model '{0}' loaded but returned None"
+msgstr "Modell '{0}' geladen, aber None zurückgegeben"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:85
+msgid "CLIP-SAM dependencies are not installed: {0}"
+msgstr "CLIP-SAM-Abhängigkeiten sind nicht installiert: {0}"
+
+#: src\thm_gimp_toolset\tools\model_manager.py:87
+msgid "Failed to load CLIP-SAM model: {0}"
+msgstr "Fehler beim Laden des CLIP‑SAM‑Modells: {0}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:69
+msgid ""
+"CLIP-SAM needs torch, open_clip and mobile_sam. MobileSAM is not on PyPI; "
+"install it with: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+msgstr ""
+"CLIP-SAM benötigt torch, open_clip und mobile_sam. MobileSAM ist nicht auf "
+"PyPI; installiere es mit: pip install "
+"git+https://github.com/ChaoningZhang/MobileSAM.git"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:130
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:83
+msgid "Unknown mask decoder {0!r}; choose one of {1}"
+msgstr "Unbekannter Maskendecoder {0!r}; wählen Sie einen aus {1}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:135
+msgid "Mask decoder {0!r} needs the {1!r} package ({2}): {3}"
+msgstr "Masken-Dekodierer {0!r} benötigt das {1!r}-Paket ({2}): {3}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:146
+msgid "Failed to load {0} checkpoint from {1}: {2}"
+msgstr "Fehler beim Laden des {0}-Checkpoints von {1}: {2}"
+
+#: src\thm_gimp_toolset\tools\models\clip_sam_model.py:312
+msgid "segment_with_boxes needs at least one box"
+msgstr "segment_with_boxes benötigt mindestens eine Box"
+
+#: src\thm_gimp_toolset\tools\models\owlv2_detector.py:41
+msgid "OWLv2 needs torch and transformers 4.35 or newer: {0}"
+msgstr "OWLv2 benötigt Torch und Transformers 4.35 oder neuer: {0}"
+
+#: src\thm_gimp_toolset\tools\models\owlv2_detector.py:48
+msgid "Failed to load OWLv2 ({0}) into {1}: {2}"
+msgstr "Laden von OWLv2 ({0}) in {1} fehlgeschlagen: {2}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:38
+msgid "Unknown removal method {0!r}; choose one of {1}"
+msgstr "Unbekannte Entfernmethode {0!r}; wählen Sie eine aus {1}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:67
+msgid ""
+"Background removal dependencies are not installed: {0}. It needs rembg plus "
+"onnxruntime (CPU) or onnxruntime-gpu."
+msgstr ""
+"Hintergrundentfernungs-Abhängigkeiten sind nicht installiert: {0}. Es werden"
+" rembg sowie onnxruntime (CPU) oder onnxruntime-gpu benötigt."
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:71
+msgid "Background removal dependencies are installed but failed to load: {0}"
+msgstr ""
+"Abhängigkeiten für die Hintergrundentfernung sind installiert, konnten aber "
+"nicht geladen werden: {0}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:78
+msgid "Failed to load background removal model {0!r} from {1}: {2}"
+msgstr ""
+"Fehler beim Laden des Hintergrundentfernungs‑Modells {0!r} von {1}: {2}"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:81
+msgid "Loaded rembg model {0} (CPU only)"
+msgstr "rembg-Modell {0} geladen (nur CPU)"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:83
+msgid "Loaded rembg model {0}"
+msgstr "Rembg-Modell {0} geladen"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:103
+msgid ""
+"torch not importable ({0}); onnxruntime-gpu has to find CUDA and cuDNN "
+"itself"
+msgstr ""
+"torch nicht importierbar ({0}); onnxruntime-gpu muss CUDA und cuDNN selbst "
+"finden"
+
+#: src\thm_gimp_toolset\tools\rembg_model.py:124
+msgid ""
+"GPU background removal failed; running on the CPU instead. GPU error: {0}"
+msgstr ""
+"GPU-Hintergrundentfernung fehlgeschlagen; stattdessen wird die CPU "
+"verwendet. GPU-Fehler: {0}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:60
+msgid "{0} not found"
+msgstr "{0} nicht gefunden"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:64
+msgid "{0} is not valid JSON: {1}"
+msgstr "{0} ist kein gültiges JSON: {1}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:66
+msgid "{0} must be a non-empty list of cases"
+msgstr "{0} muss eine nicht‑leere Liste von Fällen sein"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:71
+msgid "case {0} in {1} is missing {2}"
+msgstr "Fall {0} in {1} fehlt {2}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:75
+msgid "case {0}: {1} not found"
+msgstr "Fall {0}: {1} nicht gefunden"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:158
+msgid "mask is {0}, truth is {1}"
+msgstr "Maske ist {0}, Wahrheit ist {1}"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "IoU"
+msgstr "IoU"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "case"
+msgstr "Fall"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "edge F"
+msgstr "Kante F"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+msgid "sec"
+msgstr "Sek"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:185
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "variant"
+msgstr "Variante"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "errors"
+msgstr "Fehler"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean IoU"
+msgstr "Durchschnittlicher IoU"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean edge F"
+msgstr "Mittelwert Kante F"
+
+#: src\thm_gimp_toolset\tools\segmentation_eval.py:192
+msgid "mean sec"
+msgstr "Mittel sek"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:34
+msgid "Mask cannot be None"
+msgstr "Maske darf nicht None sein"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:37
+msgid "Mask cannot be empty"
+msgstr "Maske darf nicht leer sein"
+
+#: src\thm_gimp_toolset\tools\selection_converter.py:40
+msgid "Mask must be 2D array, got shape {0}"
+msgstr "Maske muss 2D-Array sein, Form {0}"
+
+#: src\thm_gimp_toolset\tools\super_resolution.py:191
+msgid "Failed to load upscaled image as layer"
+msgstr "Fehler beim Laden des hochskalierten Bildes als Ebene"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:79
+msgid "Unknown prompt mode {0!r}; choose one of {1}"
+msgstr "Unbekannter Prompt‑Modus {0!r}; wählen Sie einen von {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:89
+msgid "Text prompt cannot be empty"
+msgstr "Texteingabe darf nicht leer sein"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:106
+msgid "Invalid model name '{0}': {1}"
+msgstr "Ungültiger Modellname '{0}': {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:108
+msgid "Failed to load model '{0}': {1}"
+msgstr "Fehler beim Laden des Modells '{0}': {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:114
+msgid "Object detection failed: {0}"
+msgstr "Objekterkennung fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:115
+msgid "OWLv2 boxes for {0!r}: {1}"
+msgstr "OWLv2-Boxen für {0!r}: {1}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:122
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:129
+msgid "Segmentation failed: {0}"
+msgstr "Segmentierung fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:133
+msgid "Model returned None mask"
+msgstr "Modell hat None-Maske zurückgegeben"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:135
+msgid "Model returned empty mask"
+msgstr "Modell hat leere Maske zurückgegeben"
+
+#: src\thm_gimp_toolset\tools\text_prompt_tool.py:142
+msgid "Failed to convert mask to polygons: {0}"
+msgstr "Konvertierung der Maske in Polygone fehlgeschlagen: {0}"
+
+#: src\thm_gimp_toolset\tools\text_select.py:147
+#: src\thm_gimp_toolset\tools\text_select_worker.py:60
+msgid "Failed to create selection from prompt: {0}"
+msgstr "Fehler beim Erstellen der Auswahl aus der Eingabeaufforderung: {0}"
+
+#: src\thm_gimp_toolset\tools\text_select.py:151
+#: src\thm_gimp_toolset\tools\text_select_worker.py:64
+msgid "Segmentation returned invalid result"
+msgstr "Segmentierung hat ungültiges Ergebnis zurückgegeben"
+
+#: src\thm_gimp_toolset\tools\text_select.py:160
+#: src\thm_gimp_toolset\tools\text_select_worker.py:71
+msgid "Received empty or invalid mask"
+msgstr "Leere oder ungültige Maske erhalten"
+
+#: src\thm_gimp_toolset\tools\text_select.py:224
+msgid "Failed to create selection from results"
+msgstr "Auswahl aus den Ergebnissen konnte nicht erstellt werden"
+
+#: src\thm_gimp_toolset\tools\text_select_worker.py:90
+msgid "Refine edges skipped: threshold 0 keeps a soft mask"
+msgstr "Kantenverfeinerung übersprungen: Schwelle 0 behält weiche Maske"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:56
+msgid "{0} must be true or false, got {1!r}"
+msgstr "{0} muss True oder False sein, bekam {1!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:60
+msgid "{0} must be one of {1}, got {2!r}"
+msgstr "{0} muss einer von {1} sein, erhalten {2!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:66
+msgid "{0} must be {1}, got {2!r}"
+msgstr "{0} muss {1} sein, bekam {2!r}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:69
+msgid "{0} must be between {1} and {2}, got {3}"
+msgstr "{0} muss zwischen {1} und {2} liegen, erhalten {3}"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:76
+msgid "Describe what to select"
+msgstr "Beschreiben Sie, was ausgewählt werden soll"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:76
+msgid "Text Prompt"
+msgstr "Texteingabe"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:77
+msgid "Confidence Threshold"
+msgstr "Vertrauensschwelle"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:77
+msgid "Minimum confidence score"
+msgstr "Mindest‑Vertrauenswert"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:79
+msgid "Refine edges"
+msgstr "Kanten verfeinern"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:80
+msgid ""
+"Remove speckle and small stray regions, fill small holes, and smooth the "
+"outline"
+msgstr ""
+"Korn und kleine verstreute Bereiche entfernen, kleine Löcher füllen und "
+"Kontur glätten"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:81
+msgid "Object Finder"
+msgstr "Objektfinder"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:82
+msgid ""
+"clip-points: CLIP picks image patches as SAM points. owlv2-boxes: OWLv2 "
+"finds the object's box, which gives SAM its extent and reports when nothing "
+"matches"
+msgstr ""
+"clip-points: CLIP wählt Bildausschnitte als SAM‑Punkte. owlv2-boxes: OWLv2 "
+"findet die Objektbox, die SAM seine Ausdehnung gibt und meldet, wenn nichts "
+"passt"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:85
+msgid "Detection Threshold"
+msgstr "Erkennungsschwelle"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:86
+msgid ""
+"owlv2-boxes only: minimum OWLv2 score for a box; lower finds more, including"
+" wrong objects"
+msgstr ""
+"Nur oWLV2-Boxen: Minimaler OWLv2-Score für eine Box; ein niedrigerer Wert "
+"findet mehr, einschließlich falscher Objekte"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:88
+msgid "Mask Model"
+msgstr "Maskenmodell"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:89
+msgid ""
+"mobile-sam: fast. hq-sam-*: HQ-SAM, trained for finer boundaries; tiny is "
+"about as fast as mobile-sam, vit-b/l/h are larger and slower (use a GPU; "
+"first use downloads the weights)"
+msgstr ""
+"mobile-sam: schnell. hq-sam-*: HQ-SAM, für feinere Grenzen trainiert; tiny "
+"ist etwa so schnell wie mobile-sam, vit-b/l/h sind größer und langsamer (GPU"
+" verwenden; beim ersten Gebrauch werden die Gewichte heruntergeladen)"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:94
+msgid "Removal Method"
+msgstr "Entfernungsmethode"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:95
+msgid ""
+"auto uses isnet-general-use; birefnet-general has the best edges but is "
+"slowest"
+msgstr ""
+"auto verwendet isnet-general-use; birefnet-general hat die besten Kanten, "
+"ist aber am langsamsten"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:97
+msgid "Replace with color"
+msgstr "Ersetzen durch Farbe"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:98
+msgid "Replace background with solid color instead of transparency"
+msgstr "Hintergrund durch eine Vollfarbe ersetzen statt Transparenz"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:99
+msgid "Background Color"
+msgstr "Hintergrundfarbe"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:100
+msgid "Color to use if replacing background (hex format)"
+msgstr ""
+"Farbe, die verwendet werden soll, wenn der Hintergrund ersetzt wird (Hex-"
+"Format)"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:101
+msgid "Amount of edge smoothing to apply"
+msgstr "Menge der Kantenglättung"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:101
+msgid "Edge Smoothing"
+msgstr "Kantenglättung"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:105
+msgid "How much to upscale the image"
+msgstr "Wie stark das Bild hochskalieren"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:105
+msgid "Scale Factor"
+msgstr "Skalenfaktor"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:107
+msgid "Model"
+msgstr "Modell"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:108
+msgid ""
+"auto picks the 2x model up to 2x and the 4x model above; bicubic uses no "
+"model"
+msgstr ""
+"Auto wählt das 2‑x‑Modell bis zu 2 x und das 4‑x‑Modell darüber; Bicubic "
+"verwendet kein Modell"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:112
+msgid "Intensity"
+msgstr "Intensität"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:113
+msgid "Strength of every filter; lower values stay closer to the original"
+msgstr "Stärke jedes Filters; niedrigere Werte bleiben dem Original näher"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:115
+msgid "Seed"
+msgstr "Saat"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:116
+msgid ""
+"0 picks a new random seed; the seed used is shown in the new layer's name"
+msgstr ""
+"0 wählt einen neuen Zufalls‑Seed; der verwendete Seed wird im Namen der "
+"neuen Ebene angezeigt"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:118
+msgid "New Layer"
+msgstr "Neue Ebene"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:119
+msgid "Apply to a copy of the layer, leaving the original untouched"
+msgstr "Auf eine Kopie der Ebene anwenden, das Original unverändert lassen"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:120
+msgid "Merge Filters"
+msgstr "Filter zusammenführen"
+
+#: src\thm_gimp_toolset\tools\tool_params.py:121
+msgid "Bake the filters into the pixels instead of keeping them editable"
+msgstr "Filter in die Pixel einbetten, statt sie bearbeitbar zu lassen"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:59
+msgid "Unknown upscaling model {0!r}; choose one of {1}"
+msgstr "Unbekanntes Upscaling‑Modell {0!r}; wählen Sie eines aus {1}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:86
+msgid "Downloading {0} to {1}"
+msgstr "Lade {0} nach {1} herunter"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:92
+msgid "Download complete: {0}"
+msgstr "Download abgeschlossen: {0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:118
+msgid "Upscaling dependencies are not installed: {0}"
+msgstr "Upscaling-Abhängigkeiten sind nicht installiert: {0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:121
+msgid "Upscaling dependencies are installed but failed to load: {0}"
+msgstr ""
+"Upscaling-Abhängigkeiten sind installiert, konnten jedoch nicht geladen "
+"werden: {0}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:127
+msgid "Failed to load upscaling model from {0}: {1}"
+msgstr "Fehler beim Laden des Upscaling‑Modells von {0}: {1}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:129
+msgid "{0} is not an image-to-image model"
+msgstr "{0} ist kein Bild-zu-Bild-Modell"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:139
+msgid "Loaded {0} ({1}x) on {2} fp16"
+msgstr "Geladen {0} ({1}x) auf {2} fp16"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:141
+msgid "Loaded {0} ({1}x) on {2}"
+msgstr "Geladen {0} ({1}x) am {2}"
+
+#: src\thm_gimp_toolset\tools\upscale_model.py:184
+msgid "GPU out of memory; retrying with {0} px tiles"
+msgstr "GPU hat keinen Speicher mehr; Wiederholung mit {0} px‑Kacheln"
+
+#: src\thm_gimp_toolset\utils\translations.py:76
+msgid "Switched locale to: {0}"
+msgstr "Sprache umgestellt auf: {0}"

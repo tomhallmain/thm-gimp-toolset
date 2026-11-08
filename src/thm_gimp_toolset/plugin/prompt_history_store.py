@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("plugin.prompt_history_store")
 
@@ -59,7 +60,7 @@ class PromptHistoryStore:
             with self._history_path.open("r", encoding="utf-8") as handle:
                 data = json.load(handle)
         except Exception as exc:
-            logger.warning("Failed to read prompt history: %s", exc)
+            logger.warning(_("Failed to read prompt history: {0}").format(exc))
             return default_data
 
         if not isinstance(data, dict):
@@ -80,7 +81,7 @@ class PromptHistoryStore:
                 json.dump(data, handle, indent=2)
             temp_path.replace(self._history_path)
         except Exception as exc:
-            logger.warning("Failed to save prompt history: %s", exc)
+            logger.warning(_("Failed to save prompt history: {0}").format(exc))
             try:
                 if temp_path.exists():
                     temp_path.unlink()
@@ -140,7 +141,7 @@ class PromptHistoryStore:
 
     def get_most_recent_request(self):
         """Return the last-request dict for the most recent entry, or None."""
-        _, entries = self._get_entries()
+        _data, entries = self._get_entries()
         if not entries:
             return None
         sorted_entries = sorted(
@@ -154,7 +155,7 @@ class PromptHistoryStore:
 
     def get_most_frequent_values(self, limit=None):
         """Return primary-field values sorted by frequency, then by recency."""
-        _, entries = self._get_entries()
+        _data, entries = self._get_entries()
         sorted_entries = sorted(
             entries,
             key=lambda item: (

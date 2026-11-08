@@ -18,6 +18,7 @@ from gi.repository import GimpUi
 from gi.repository import GLib
 
 from ..utils.logging_setup import get_logger
+from ..utils.translations import _
 
 logger = get_logger("plugin.toolset_plugin")
 
@@ -31,25 +32,25 @@ class ToolsetPlugin(Gimp.PlugIn):
         "text-select": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.text_select_tool",
             "class": "TextSelectTool",
-            "menu_label": "Select by Text Prompt...",
+            "menu_label": _("Select by Text Prompt..."),
             "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
         "remove-background": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.background_remove_tool",
             "class": "BackgroundRemoveTool",
-            "menu_label": "Remove Background...",
+            "menu_label": _("Remove Background..."),
             "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
         "super-resolution": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.super_resolution_tool",
             "class": "SuperResolutionTool",
-            "menu_label": "Super Resolution / Upscale...",
+            "menu_label": _("Super Resolution / Upscale..."),
             "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
         "randomize-filters": {
             "module": "thm_gimp_toolset.plugin.gimp_tools.randomize_filters_tool",
             "class": "RandomizeFiltersTool",
-            "menu_label": "Randomize Filters...",
+            "menu_label": _("Randomize Filters..."),
             "menu_path": "<Image>/Tools/THM GIMP Toolset/",
         },
     }
@@ -57,22 +58,27 @@ class ToolsetPlugin(Gimp.PlugIn):
     def do_query_procedures(self):
         """Return list of all procedures exposed by this plugin."""
         procedures = list(self._TOOL_REGISTRY.keys())
-        logger.debug(f"do_query_procedures() called, returning {len(procedures)} procedures: {procedures}")
+        logger.debug(_("do_query_procedures() called, returning {0} procedures: {1}").format(len(procedures), procedures))
         return procedures
 
     def do_set_i18n(self, name):
-        """Handle internationalization - return False for default."""
+        """
+        Disable GIMP's own gettext lookup for this plug-in: labels are
+        translated in Python with ``_()`` before they are registered.
+        """
         return False
 
     def do_create_procedure(self, name):
         """Create a procedure for the requested tool."""
-        logger.debug(f"do_create_procedure() called with name: {name}")
+        logger.debug(_("do_create_procedure() called with name: {0}").format(name))
         if name not in self._TOOL_REGISTRY:
-            logger.warning(f"Unknown procedure name requested: {name}")
+            logger.warning(_("Unknown procedure name requested: {0}").format(name))
             return None
 
         tool_info = self._TOOL_REGISTRY[name]
-        logger.debug(f"Creating procedure for tool: {name} (module: {tool_info['module']}, class: {tool_info['class']})")
+        logger.debug(_("Creating procedure for tool: {0} (module: {1}, class: {2})").format(
+            name, tool_info["module"], tool_info["class"]
+        ))
 
         # Create procedure using Gimp.ImageProcedure.new (GIMP 3.0 style)
         procedure = Gimp.ImageProcedure.new(
@@ -87,28 +93,28 @@ class ToolsetPlugin(Gimp.PlugIn):
         procedure.set_image_types("*")  # Accept any image type
         procedure.set_menu_label(tool_info["menu_label"])
         procedure.add_menu_path(tool_info["menu_path"])
-        logger.info("Setting menu path: " + str(tool_info["menu_path"]))
+        logger.info(_("Setting menu path: {0}").format(tool_info["menu_path"]))
 
         # A failure here leaves the procedure usable interactively.
         try:
             self._add_arguments(procedure, self._load_tool_class(name)().get_properties())
         except Exception as e:
-            logger.warning(f"Could not register arguments for '{name}': {e}")
+            logger.warning(_("Could not register arguments for '{0}': {1}").format(name, e))
 
         procedure.set_documentation(
-            f"{name.replace('-', ' ')} tool",
-            "Part of THM GIMP Toolset",
+            _("{0} tool").format(name.replace("-", " ")),
+            _("Part of THM GIMP Toolset"),
             name,
         )
         procedure.set_attribution("THM GIMP Toolset Plugin", "", "0.1.0")
 
-        logger.info(f"Successfully created procedure '{name}' with menu path: {tool_info['menu_path']}")
+        logger.info(_("Successfully created procedure '{0}' with menu path: {1}").format(name, tool_info["menu_path"]))
         return procedure
 
     def _load_tool_class(self, tool_name):
         """Import and return the GIMP tool wrapper class registered for ``tool_name``."""
         tool_info = self._TOOL_REGISTRY[tool_name]
-        logger.debug(f"Loading {tool_info['class']} from {tool_info['module']}")
+        logger.debug(_("Loading {0} from {1}").format(tool_info["class"], tool_info["module"]))
         module = importlib.import_module(tool_info["module"])
         return getattr(module, tool_info["class"])
 
@@ -153,16 +159,16 @@ class ToolsetPlugin(Gimp.PlugIn):
             Tools currently use: (procedure, run_mode, image, n_drawables, drawables, args, data)
             We adapt between the two signatures here.
             """
-            logger.info(f"tool_runner() called for tool: {tool_name}, run_mode: {run_mode}")
+            logger.info(_("tool_runner() called for tool: {0}, run_mode: {1}").format(tool_name, run_mode))
             try:
                 # Dynamically load the tool module
                 tool_info = self._TOOL_REGISTRY[tool_name]
                 tool_class = self._load_tool_class(tool_name)
 
                 # Create tool instance
-                logger.debug(f"Instantiating {tool_info['class']}")
+                logger.debug(_("Instantiating {0}").format(tool_info["class"]))
                 tool = tool_class()
-                logger.info(f"Running tool: {tool_name}")
+                logger.info(_("Running tool: {0}").format(tool_name))
 
                 # Adapt GIMP 3.0 signature to tool's expected signature
                 # GIMP 3.0: drawables is already an array, config replaces args, run_data replaces data
@@ -174,8 +180,8 @@ class ToolsetPlugin(Gimp.PlugIn):
                     procedure, run_mode, image, n_drawables, drawables, config, run_data
                 )
             except Exception as e:
-                logger.error(f"Error running tool {tool_name}: {e}", exc_info=True)
-                Gimp.message(f"Error in {tool_name}: {str(e)}")
+                logger.error(_("Error running tool {0}: {1}").format(tool_name, e), exc_info=True)
+                Gimp.message(_("Error in {0}: {1}").format(tool_name, e))
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.EXECUTION_ERROR,
                     GLib.Error()
